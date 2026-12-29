@@ -122,6 +122,8 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             Constants.MANAGER_WORK_MODE_LOADING
         }
 
+        UserService.service = this
+
         if (searchDataDir()) {
             loadFilterCount()
             reloadConfigFromFile()
@@ -130,7 +132,11 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             saveModuleStatus()
 
             if (managerWorkMode != Constants.MANAGER_WORK_MODE_NO_HOOKS) {
-                loadPresetCache()
+                try {
+                    loadPresetCache()
+                } catch (cause: Throwable) {
+                    logE(TAG, cause) { "Failed to load preset cache, continuing hook setup" }
+                }
                 installHooks()
 
                 if (hooker.hooksWasCrashed) {
@@ -161,8 +167,6 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
 
             appUid = findAndVerifyAppSignature(pms)
         }
-
-        UserService.service = this
     }
 
     private fun searchDataDir() = try {

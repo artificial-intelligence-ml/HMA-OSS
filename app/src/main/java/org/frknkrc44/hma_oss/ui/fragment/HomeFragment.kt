@@ -50,10 +50,14 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private var statsBarJob: Job? = null
     private var dialogJob: Job? = null
     private var activeDialog: androidx.appcompat.app.AlertDialog? = null
-    private val numberFormat by lazy { NumberFormat.getIntegerInstance() }
+    private var numberFormatInstance: NumberFormat? = null
+    private val numberFormat: NumberFormat
+        get() = numberFormatInstance ?: NumberFormat.getIntegerInstance().also { numberFormatInstance = it }
+    private var prevLightStatusBars: Boolean? = null
+    private var prevLightNavBars: Boolean? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        // Keep the live wallpaper visible when enabled; otherwise draw the static obsidian/aurora canvas.
+        // Keep the live wallpaper visible when enabled; otherwise draw the rich obsidian/aurora canvas.
         if (PrefManager.systemWallpaper) {
             binding.root.background = null
         } else {
@@ -68,6 +72,17 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     override fun onStart() {
         super.onStart()
+
+        // Home uses the dark obsidian Liquid Glass canvas in both system themes,
+        // so keep status/navigation bar icons crisp white while Home is visible.
+        view?.let { v ->
+            val window = activity?.window ?: return@let
+            val controller = androidx.core.view.WindowInsetsControllerCompat(window, v)
+            prevLightStatusBars = controller.isAppearanceLightStatusBars
+            prevLightNavBars = controller.isAppearanceLightNavigationBars
+            controller.isAppearanceLightStatusBars = false
+            controller.isAppearanceLightNavigationBars = false
+        }
 
         bindTile(
             tile = binding.manageApps,
@@ -116,6 +131,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     override fun onStop() {
+        view?.let { v ->
+            val window = activity?.window ?: return@let
+            val controller = androidx.core.view.WindowInsetsControllerCompat(window, v)
+            prevLightStatusBars?.let { controller.isAppearanceLightStatusBars = it }
+            prevLightNavBars?.let { controller.isAppearanceLightNavigationBars = it }
+        }
         serviceWaitJob?.cancel()
         serviceWaitJob = null
         statsBarJob?.cancel()
@@ -138,23 +159,42 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         tile.root.setOnClickListener { onClick() }
     }
 
+    private fun findLayer(drawable: android.graphics.drawable.Drawable?, @androidx.annotation.IdRes id: Int): GradientDrawable? {
+        val mutated = drawable?.mutate() ?: return null
+        return if (mutated is android.graphics.drawable.LayerDrawable) {
+            mutated.findDrawableByLayerId(id) as? GradientDrawable
+        } else {
+            mutated as? GradientDrawable
+        }
+    }
+
     private fun applyRingAccent(@ColorInt accent: Int) {
-        val strokePx = 1.dpToPx.toInt().coerceAtLeast(1)
-        val innerStrokePx = (1.5f * resources.displayMetrics.density).toInt().coerceAtLeast(1)
+        val strokePx = (1.2f * resources.displayMetrics.density).toInt().coerceAtLeast(1)
+        val innerStrokePx = (1.8f * resources.displayMetrics.density).toInt().coerceAtLeast(1)
 
         with(binding.statusCard) {
             statusIcon.imageTintList = ColorStateList.valueOf(accent)
-            (statusRingOuter.background?.mutate() as? GradientDrawable)?.apply {
-                setColor(ColorUtils.setAlphaComponent(accent, 0x16))
-                setStroke(strokePx, ColorUtils.setAlphaComponent(accent, 0x44))
+            findLayer(statusRingOuter.background, R.id.glass_ring_outer_glow)?.colors = intArrayOf(
+                ColorUtils.setAlphaComponent(accent, 0x48),
+                android.graphics.Color.TRANSPARENT,
+            )
+            findLayer(statusRingOuter.background, R.id.glass_ring_outer_stroke)?.apply {
+                setColor(ColorUtils.setAlphaComponent(accent, 0x1C))
+                setStroke(strokePx, ColorUtils.setAlphaComponent(accent, 0x66))
             }
-            (statusRingInner.background?.mutate() as? GradientDrawable)?.apply {
-                setColor(ColorUtils.setAlphaComponent(accent, 0x26))
+            findLayer(statusRingInner.background, R.id.glass_ring_inner_stroke)?.apply {
+                setColor(ColorUtils.setAlphaComponent(accent, 0x2E))
                 setStroke(innerStrokePx, accent)
             }
-            (root.background?.mutate() as? GradientDrawable)?.apply {
-                setStroke(strokePx, ColorUtils.setAlphaComponent(accent, 0x4A))
-            }
+            findLayer(root.background, R.id.glass_hero_glow_layer)?.colors = intArrayOf(
+                ColorUtils.setAlphaComponent(accent, 0x48),
+                android.graphics.Color.TRANSPARENT,
+            )
+            findLayer(root.background, R.id.glass_hero_border)?.colors = intArrayOf(
+                ColorUtils.setAlphaComponent(accent, 0x80),
+                0x2AFFFFFF,
+                ColorUtils.setAlphaComponent(accent, 0x50),
+            )
         }
     }
 

@@ -1,26 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Dark Obsidian Liquid Glass palette (static, zero-blur, low-end friendly) -->
-    <color name="glass_bg_base">#070A12</color>
-    <color name="glass_aurora_start">#48134E4A</color>
-    <color name="glass_aurora_mid">#22122645</color>
-    <color name="glass_card_top">#20FFFFFF</color>
-    <color name="glass_card_bottom">#0CFFFFFF</color>
+    <!-- Original Obsidian Liquid Glass palette -->
+    <color name="glass_bg_base">#050810</color>
+    <color name="glass_aurora_start">#66146E6A</color>
+    <color name="glass_aurora_mid">#2E0F2942</color>
+    <color name="glass_aurora_corner">#401D7A72</color>
+    <color name="glass_aurora_bottom">#3A11304A</color>
+    <color name="glass_card_top">#D21D2837</color>
+    <color name="glass_card_bottom">#C2101723</color>
+    <color name="glass_card_sheen_top">#24FFFFFF</color>
+    <color name="glass_card_sheen_mid">#08FFFFFF</color>
+    <color name="glass_card_border_top">#68FFFFFF</color>
+    <color name="glass_card_border_mid">#20FFFFFF</color>
+    <color name="glass_card_border_bottom">#3C5EEAD4</color>
     <color name="glass_card_stroke">#2EFFFFFF</color>
-    <color name="glass_hero_top">#2C366B69</color>
-    <color name="glass_hero_bottom">#14131B26</color>
-    <color name="glass_hero_stroke">#4A5EEAD4</color>
-    <color name="glass_dock_bg">#D4121924</color>
-    <color name="glass_dock_stroke">#30FFFFFF</color>
-    <color name="glass_pill_bg">#1F2DD4BF</color>
-    <color name="glass_pill_stroke">#445EEAD4</color>
-    <color name="glass_divider">#24FFFFFF</color>
+    <color name="glass_hero_top">#DC223A40</color>
+    <color name="glass_hero_mid">#CE151E2A</color>
+    <color name="glass_hero_bottom">#D80E141F</color>
+    <color name="glass_hero_glow">#482DD4BF</color>
+    <color name="glass_hero_border_top">#78C4FFF5</color>
+    <color name="glass_hero_border_mid">#2AFFFFFF</color>
+    <color name="glass_hero_border_bottom">#505EEAD4</color>
+    <color name="glass_dock_top">#D81A2534</color>
+    <color name="glass_dock_bottom">#D20C131E</color>
+    <color name="glass_dock_border_top">#5CFFFFFF</color>
+    <color name="glass_dock_border_bottom">#26FFFFFF</color>
+    <color name="glass_pill_bg">#2A2DD4BF</color>
+    <color name="glass_pill_stroke">#725EEAD4</color>
+    <color name="glass_divider">#2BFFFFFF</color>
     <color name="glass_accent">#5EEAD4</color>
-    <color name="glass_accent_muted">#262DD4BF</color>
-    <color name="glass_accent_halo">#142DD4BF</color>
+    <color name="glass_accent_muted">#2E2DD4BF</color>
+    <color name="glass_accent_halo">#1C2DD4BF</color>
     <color name="glass_text_primary">#F8FAFC</color>
-    <color name="glass_text_secondary">#94A3B8</color>
-    <color name="glass_bar_inactive">#385EEAD4</color>
+    <color name="glass_text_secondary">#9FB0C4</color>
+    <color name="glass_bar_inactive">#3D5EEAD4</color>
     <color name="glass_status_loading">#38BDF8</color>
     <color name="glass_status_mismatch">#F87171</color>
     <color name="glass_status_sick">#FBBF24</color>

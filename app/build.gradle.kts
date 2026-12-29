@@ -114,6 +114,9 @@ android {
 
     defaultConfig {
         buildConfigField("String[]", "SUPPORTED_LOCALES", generateSupportedLocales())
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
     }
 
     buildFeatures {

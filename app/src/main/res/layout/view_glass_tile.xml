@@ -7,6 +7,7 @@
     android:background="@drawable/bg_glass_card"
     android:clickable="true"
     android:clipToOutline="true"
+    android:elevation="4dp"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
     android:gravity="center_vertical"

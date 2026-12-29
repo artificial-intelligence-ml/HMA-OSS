@@ -134,6 +134,46 @@ androidComponents {
             generateSignInfo,
             GenerateSignInfoTask::outputDir,
         )
+
+        tasks.matching { it.name == "mergeMagisk$variantCapped" }.configureEach {
+            doLast {
+                val mergedDir = layout.buildDirectory
+                    .dir("intermediates/merged_magisk/$variantLowered")
+                    .get().asFile
+                if (!mergedDir.isDirectory) return@doLast
+
+                // Keep only arm64-v8a native libraries
+                listOf(
+                    "zygisk/armeabi-v7a.so",
+                    "zygisk/x86.so",
+                    "zygisk/x86_64.so",
+                    "lib/armeabi-v7a",
+                    "lib/x86",
+                    "lib/x86_64",
+                ).forEach { rel ->
+                    mergedDir.resolve(rel).deleteRecursively()
+                }
+
+                val customizeDir = mergedDir.resolve("customize.d")
+                if (customizeDir.isDirectory) {
+                    customizeDir.resolve("11-enforce-arch.sh").writeText(
+                        """
+                        # Enforce arm64 device arch only
+                        [ "${'$'}ARCH" != "arm64" ] && abort "! Only arm64 devices are supported (got: ${'$'}ARCH)"
+                        ui_print "- Device arch: ${'$'}ARCH"
+                        """.trimIndent() + "\n"
+                    )
+                    customizeDir.resolve("30-place-libraries.sh").writeText(
+                        """
+                        # Place arm64 Zygisk library
+                        if [ "${'$'}ARCH" = "arm64" ]; then
+                          ui_print "- Placing arm64 library"
+                        fi
+                        """.trimIndent() + "\n"
+                    )
+                }
+            }
+        }
     }
 }
 
