@@ -11,7 +11,6 @@ import icu.nullptr.hidemyapplist.data.AppConstants
 import icu.nullptr.hidemyapplist.ui.util.get
 import icu.nullptr.hidemyapplist.util.PackageHelper.findEnabledAppComponent
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.runBlocking
 
 object PrefManager {
 
@@ -32,18 +31,16 @@ object PrefManager {
     private const val PREF_APP_FILTER_SHOW_SYSTEM = "app_filter_show_system"
     private const val PREF_APP_FILTER_SORT_METHOD = "app_filter_sort_method"
     private const val PREF_APP_FILTER_REVERSE_ORDER = "app_filter_reverse_order"
-    private const val PREF_LOG_FILTER_LEVEL = "log_filter_level"
-    private const val PREF_LOG_FILTER_REVERSE_ORDER = "log_filter_reverse_order"
 
     enum class SortMethod {
         BY_LABEL, BY_PACKAGE_NAME, BY_INSTALL_TIME, BY_UPDATE_TIME
     }
 
     private val pref = hmaApp.getSharedPreferences("settings", MODE_PRIVATE)
-    val isLauncherIconInvisible = MutableSharedFlow<Boolean>(replay = 1)
+    val isLauncherIconInvisible = MutableSharedFlow<Boolean>(replay = 1, extraBufferCapacity = 1)
 
     var locale: String
-        get() = pref.getString(PREF_LOCALE, "SYSTEM")!!
+        get() = pref.getString(PREF_LOCALE, "SYSTEM") ?: "SYSTEM"
         set(value) = pref.edit { putString(PREF_LOCALE, value) }
 
     var darkTheme: Int
@@ -67,7 +64,7 @@ object PrefManager {
         set(value) = pref.edit { putBoolean(PREF_FOLLOW_SYSTEM_ACCENT, value) }
 
     var themeColor: String
-        get() = pref.getString(PREF_THEME_COLOR, "MATERIAL_BLUE")!!
+        get() = pref.getString(PREF_THEME_COLOR, "MATERIAL_BLUE") ?: "MATERIAL_BLUE"
         set(value) = pref.edit { putString(PREF_THEME_COLOR, value) }
 
     var hideIcon: Boolean
@@ -88,7 +85,7 @@ object PrefManager {
                 )
             }
 
-            runBlocking { isLauncherIconInvisible.emit(value) }
+            isLauncherIconInvisible.tryEmit(value)
         }
 
     var bypassRiskyPackageWarning: Boolean
@@ -124,18 +121,12 @@ object PrefManager {
         set(value) = pref.edit { putBoolean(PREF_APP_FILTER_SHOW_SYSTEM, value) }
 
     var appFilter_sortMethod: SortMethod
-        get() = SortMethod.entries[pref.getInt(PREF_APP_FILTER_SORT_METHOD, SortMethod.BY_LABEL.ordinal)]
+        get() = SortMethod.entries.getOrElse(
+            pref.getInt(PREF_APP_FILTER_SORT_METHOD, SortMethod.BY_LABEL.ordinal)
+        ) { SortMethod.BY_LABEL }
         set(value) = pref.edit { putInt(PREF_APP_FILTER_SORT_METHOD, value.ordinal) }
 
     var appFilter_reverseOrder: Boolean
         get() = pref.getBoolean(PREF_APP_FILTER_REVERSE_ORDER, false)
         set(value) = pref.edit { putBoolean(PREF_APP_FILTER_REVERSE_ORDER, value) }
-
-    var logFilter_level: Int
-        get() = pref.getInt(PREF_LOG_FILTER_LEVEL, 0)
-        set(value) = pref.edit { putInt(PREF_LOG_FILTER_LEVEL, value) }
-
-    var logFilter_reverseOrder: Boolean
-        get() = pref.getBoolean(PREF_LOG_FILTER_REVERSE_ORDER, false)
-        set(value) = pref.edit { putBoolean(PREF_LOG_FILTER_REVERSE_ORDER, value) }
 }

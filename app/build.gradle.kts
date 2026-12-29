@@ -2,7 +2,7 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import org.jose4j.json.internal.json_simple.JSONObject
 import java.net.HttpURLConnection
-import java.net.URL
+import java.net.URI
 
 plugins {
     alias(libs.plugins.agp.app)
@@ -32,16 +32,15 @@ abstract class GenerateTranslatorsTask : DefaultTask() {
 
         val apiKey = crowdinApiKey.get()
         val projectId = crowdinProjectId.get()
-        @Suppress("DEPRECATION")
         val urlConnection = if (apiKey.isNotBlank()) {
             logger.lifecycle("Found Crowdin API key")
 
-            val url = URL("https://crowdin.com/api/v2/projects/$projectId/members")
+            val url = URI.create("https://crowdin.com/api/v2/projects/$projectId/members").toURL()
             (url.openConnection() as HttpURLConnection).apply {
                 setRequestProperty("authorization", "Bearer $apiKey")
             }
         } else {
-            val url = URL("https://github.com/frknkrc44/HMA-OSS/releases/latest/download/translators.json")
+            val url = URI.create("https://github.com/frknkrc44/HMA-OSS/releases/latest/download/translators.json").toURL()
             url.openConnection() as HttpURLConnection
         }
 
@@ -140,7 +139,7 @@ base {
 }
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(25)
 }
 
 // Inspired from https://github.com/XayahSuSuSu/Android-DataBackup/pull/260

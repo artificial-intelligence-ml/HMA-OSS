@@ -214,8 +214,8 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         }
 
         // remove stale runtime logs / debug dumps left by older builds
-        runCatching { File(dataDir, "log").deleteRecursively() }
-        runCatching { File(dataDir, "maps_module_thread.txt").delete() }
+        try { File(dataDir, "log").deleteRecursively() } catch (_: Throwable) {}
+        try { File(dataDir, "maps_module_thread.txt").delete() } catch (_: Throwable) {}
 
         true
     } catch (cause: Throwable) {
@@ -405,10 +405,10 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         val presets = appConfig.applySettingsPresets
         if (presets.isNotEmpty()) {
             for (presetName in presets) {
-                val preset = SettingsPresets.instance.getPresetByName(presetName)
-                var replacement = preset?.getSpoofedValue(name)
+                val preset = SettingsPresets.instance.getPresetByName(presetName) ?: continue
+                var replacement = preset.getSpoofedValue(name)
                 if (replacement?.connectToHook == true) {
-                    val hookRepl = getConnectedHookResult(preset!!, caller, replacement)
+                    val hookRepl = getConnectedHookResult(preset, caller, replacement)
 
                     hookRepl?.let { replacement = hookRepl }
                 }
@@ -646,12 +646,13 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
                      */
                     val isDefConfigApplied = synchronized(configLock) {
                         val cache = getConfig()
-                        if (cache.defaultConfig != null &&
+                        val defConfig = cache.defaultConfig
+                        if (defConfig != null &&
                             packageName != BuildConfig.APP_PACKAGE_NAME &&
                             extras?.getBoolean(Intent.EXTRA_REPLACING) != true &&
                             !cache.scope.containsKey(packageName)) {
                             config.set(cache.copy(scope = LinkedHashMap(cache.scope).apply {
-                                put(packageName, cache.defaultConfig!!)
+                                put(packageName, defConfig)
                             }))
 
                             true
@@ -712,9 +713,10 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         AppPresets.instance.getPresetByName(presetName)?.packages?.toTypedArray()
 
     override fun forceStop(packageName: String?, userId: Int) {
+        val pkg = packageName ?: return
         binderLocalScope {
             try {
-                ActivityManagerUtils.forceStopPackage(packageName!!, userId)
+                ActivityManagerUtils.forceStopPackage(pkg, userId)
             } catch (cause: Throwable) {
                 logE(TAG, cause) { "An error occurred while force stopping the package" }
             }

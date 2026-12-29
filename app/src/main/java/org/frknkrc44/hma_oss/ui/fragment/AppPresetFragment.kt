@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.View
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.navArgs
-import icu.nullptr.hidemyapplist.MyApp.Companion.hmaApp
 import icu.nullptr.hidemyapplist.common.CollectionUtils.sync
 import icu.nullptr.hidemyapplist.service.PrefManager
 import icu.nullptr.hidemyapplist.ui.fragment.AppSelectFragment
@@ -24,16 +23,14 @@ class AppPresetFragment : AppSelectFragment() {
     override fun getFragmentTitle() = args.value.title
 
     override fun sortList() {
-        hmaApp.globalScope.launch {
-            sortPresetList()
-
-            lifecycleScope.launch {
-                applyFilter()
-            }
+        viewLifecycleOwner.lifecycleScope.launch {
+            val packages = sortPresetList()
+            adapter.packages.sync(packages)
+            applyFilter()
         }
     }
 
-    fun sortPresetList() {
+    private suspend fun sortPresetList(): List<String> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
         var comparator = when (PrefManager.appFilter_sortMethod) {
             PrefManager.SortMethod.BY_LABEL -> Comparators.byLabel
             PrefManager.SortMethod.BY_PACKAGE_NAME -> Comparators.byPackageName
@@ -42,11 +39,7 @@ class AppPresetFragment : AppSelectFragment() {
         }
         if (PrefManager.appFilter_reverseOrder) comparator = comparator.reversed()
 
-        val packages = adapter.packages.sortedWith(firstComparator.then(comparator))
-
-        lifecycleScope.launch {
-            adapter.packages.sync(packages)
-        }
+        adapter.packages.sortedWith(firstComparator.then(comparator))
     }
 
     override fun invalidateCache() {
@@ -57,7 +50,7 @@ class AppPresetFragment : AppSelectFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             binding.swipeRefresh.isRefreshing = true
             adapter.updateList()
             sortList()

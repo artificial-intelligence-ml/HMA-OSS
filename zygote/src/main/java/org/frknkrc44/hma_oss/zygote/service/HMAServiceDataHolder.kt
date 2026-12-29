@@ -84,11 +84,7 @@ class HMAServiceDataHolder {
         if (caller == null || amount < 1) return
 
         synchronized(filterCountLock) {
-            if (!filterHolder.filterCounts.containsKey(caller)) {
-                filterHolder.filterCounts[caller] = FilterHolder.FilterCount()
-            }
-
-            val filterCount = filterHolder.filterCounts[caller]!!
+            val filterCount = filterHolder.filterCounts.getOrPut(caller) { FilterHolder.FilterCount() }
             when (filterType) {
                 FilterHolder.FilterType.PACKAGE_MANAGER -> filterCount.packageManagerCount += amount
                 FilterHolder.FilterType.ACTIVITY_LAUNCH -> filterCount.activityLaunchCount += amount

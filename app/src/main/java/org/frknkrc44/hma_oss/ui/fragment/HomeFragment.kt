@@ -411,7 +411,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         styleGroupedSection(binding.groupSystem, binding.sectionSystemLabel)
     }
 
-    private fun loadDialogs() {
+    private suspend fun loadDialogs() {
         if (PrefManager.enableInternet == ENABLE_INTERNET_UNKNOWN) {
             loadEnableInternetDialog()
             return
@@ -427,7 +427,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             .setMessage(R.string.settings_enable_internet_summary)
             .setPositiveButton(R.string.yes) { _, _ ->
                 PrefManager.enableInternet = ENABLE_INTERNET_ON
-                loadUpdateDialog()
+                viewLifecycleOwner.lifecycleScope.launch {
+                    loadUpdateDialog()
+                }
             }
             .setNegativeButton(R.string.no) { _, _ ->
                 PrefManager.enableInternet = ENABLE_INTERNET_OFF
@@ -435,35 +437,32 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             .show()
     }
 
-    private fun loadUpdateDialog() {
+    private suspend fun loadUpdateDialog() {
         if (PrefManager.enableInternet != ENABLE_INTERNET_ON ||
             hmaApp.updateDialogSkipped || PrefManager.disableUpdate || isTestBuild) {
             return
         }
 
-        fetchLatestUpdate { updateInfo ->
-            if (updateInfo.versionName != BuildConfig.VERSION_NAME) {
-                withContext(Dispatchers.Main) {
-                    if (!isAdded || context == null) return@withContext
-                    MaterialAlertDialogBuilder(requireContext())
-                        .setCancelable(false)
-                        .setTitle(getString(R.string.home_new_update, updateInfo.versionName))
-                        .setMessage(updateInfo.content)
-                        .setPositiveButton(getString(R.string.home_update, updateInfo.versionName)) { _, _ ->
-                            startActivity(
-                                Intent(
-                                    Intent.ACTION_VIEW,
-                                    updateInfo.downloadUrl.toUri()
-                                )
-                            )
-                        }
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .setOnDismissListener {
-                            hmaApp.updateDialogSkipped = true
-                        }
-                        .show()
+        val updateInfo = fetchLatestUpdate() ?: return
+        if (updateInfo.versionName != BuildConfig.VERSION_NAME) {
+            if (!isAdded || context == null) return
+            MaterialAlertDialogBuilder(requireContext())
+                .setCancelable(false)
+                .setTitle(getString(R.string.home_new_update, updateInfo.versionName))
+                .setMessage(updateInfo.content)
+                .setPositiveButton(getString(R.string.home_update, updateInfo.versionName)) { _, _ ->
+                    startActivity(
+                        Intent(
+                            Intent.ACTION_VIEW,
+                            updateInfo.downloadUrl.toUri()
+                        )
+                    )
                 }
-            }
+                .setNegativeButton(android.R.string.cancel, null)
+                .setOnDismissListener {
+                    hmaApp.updateDialogSkipped = true
+                }
+                .show()
         }
     }
 

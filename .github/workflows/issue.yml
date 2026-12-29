@@ -9,7 +9,7 @@ on:
 jobs:
   build:
 
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
     - name: Check title and version requirement
       if: github.event_name == 'issues'
@@ -24,8 +24,8 @@ jobs:
           });
           let data = response['data'];
           data.forEach(function(issue){
-            var title = issue['title'];
-            var body = issue['body'];
+            var title = issue['title'] || '';
+            var body = issue['body'] || '';
             var labels = issue['labels'];
             var spam = false;
             var invalid = false;
@@ -36,7 +36,7 @@ jobs:
                   }
                  if(body.search("### Version requirement/版本要求\n\nPublic release/beta version/公开发布/测试版\n\n") != -1 || body.search("### Version requirement/版本要求\n\nOther/其他\n\n") != -1){
                       invalid = true;
-                 }
+                  }
               }
             }
             if(spam){
@@ -115,7 +115,7 @@ jobs:
                 github.rest.issues.lock({
                   owner: context.repo.owner,
                   repo: context.repo.repo,
-                  issue_number: id,
+                  issue_number: lid,
                   lock_reason: "spam"
                 });
             }                

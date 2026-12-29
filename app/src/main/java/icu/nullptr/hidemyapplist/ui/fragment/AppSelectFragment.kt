@@ -43,7 +43,7 @@ abstract class AppSelectFragment : Fragment(R.layout.fragment_app_select) {
     }
 
     protected open fun sortList() {
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             PackageHelper.sortList(firstComparator)
             applyFilter()
         }
