@@ -24,15 +24,9 @@ class ContentProviderAuthorityHook : IFrameworkHook {
     }
 
     override fun load() {
-        val targetClass = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            CONTENT_PROVIDER_HELPER_CLASS
-        } else {
-            ACTIVITY_MANAGER_SERVICE_CLASS
-        }
-
         hooker.apply {
             hookBeforeNAfter(
-                targetClass,
+                CONTENT_PROVIDER_HELPER_CLASS,
                 "getContentProviderImpl",
                 handleAfterThrows = true,
                 hookBefore = hookBefore@{ _, frame, hookData ->

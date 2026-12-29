@@ -13,7 +13,7 @@ interface IHMAService {
 
     // String getLogs() = 4;
 
-    void clearLogs() = 5;
+    // void clearLogs() = 5;
 
     void handlePackageEvent(String eventType, String packageName, in Bundle extras) = 6;
 
@@ -23,7 +23,7 @@ interface IHMAService {
 
     void forceStop(String packageName, int userId) = 9;
 
-    void log(int level, String tag, String message) = 10;
+    // void log(int level, String tag, String message) = 10;
 
     String[] getPackageNames(int userId) = 11;
 
@@ -31,7 +31,7 @@ interface IHMAService {
 
     String[] listAllSettings(String databaseName) = 13;
 
-    String getLogFileLocation() = 14;
+    // String getLogFileLocation() = 14;
 
     void reloadPresetsFromScratch() = 15;
 

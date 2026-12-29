@@ -43,7 +43,6 @@ import icu.nullptr.hidemyapplist.util.ConfigUtils.getLocale
 import icu.nullptr.hidemyapplist.util.PackageHelper.findEnabledAppComponent
 import icu.nullptr.hidemyapplist.util.SuUtils
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import org.frknkrc44.hma_oss.BuildConfig
 import org.frknkrc44.hma_oss.R
 import org.frknkrc44.hma_oss.databinding.FragmentSettingsBinding
@@ -71,7 +70,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
             // isTitleCentered = true
         }
 
-        runBlocking {
+        lifecycleScope.launch {
             PrefManager.isLauncherIconInvisible.emit(findEnabledAppComponent(hmaApp) == null)
         }
 
@@ -100,8 +99,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
                 "followSystemAccent" -> PrefManager.followSystemAccent
                 "systemWallpaper" -> PrefManager.systemWallpaper
                 "blackDarkTheme" -> PrefManager.blackDarkTheme
-                "detailLog" -> ConfigManager.detailLog
-                "errorOnlyLog" -> ConfigManager.errorOnlyLog
                 "hideIcon" -> PrefManager.hideIcon
                 "bypassRiskyPackageWarning" -> PrefManager.bypassRiskyPackageWarning
                 "appDataIsolation" -> ConfigManager.altAppDataIsolation
@@ -120,14 +117,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
                 "language" -> PrefManager.locale
                 "themeColor" -> PrefManager.themeColor
                 "darkTheme" -> PrefManager.darkTheme.toString()
-                "maxLogSize" -> ConfigManager.maxLogSize.toString()
-                "loggingLevel" -> {
-                    when {
-                        ConfigManager.detailLog -> "0"
-                        ConfigManager.errorOnlyLog -> "2"
-                        else -> "1"
-                    }
-                }
                 else -> throw IllegalArgumentException("Invalid key: $key")
             }
         }
@@ -151,8 +140,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
                 "followSystemAccent" -> PrefManager.followSystemAccent = value
                 "systemWallpaper" -> PrefManager.systemWallpaper = value
                 "blackDarkTheme" -> PrefManager.blackDarkTheme = value
-                "detailLog" -> ConfigManager.detailLog = value
-                "errorOnlyLog" -> ConfigManager.errorOnlyLog = value
                 "forceMountData" -> ConfigManager.forceMountData = value
                 "enableInternet" -> PrefManager.setEnableInternet(value)
                 "disableUpdate" -> PrefManager.disableUpdate = value
@@ -171,12 +158,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
                 "language" -> PrefManager.locale = value!!
                 "themeColor" -> PrefManager.themeColor = value!!
                 "darkTheme" -> PrefManager.darkTheme = value!!.toInt()
-                "maxLogSize" -> ConfigManager.maxLogSize = value!!.toInt()
-                "loggingLevel" -> {
-                    ConfigManager.detailLog = value == "0"
-                    ConfigManager.errorOnlyLog = value == "2"
-                    ConfigManager.saveConfig()
-                }
                 else -> throw IllegalArgumentException("Invalid key: $key")
             }
         }
@@ -257,13 +238,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
             findPreference<Preference>("categoryVoldAppDataIsolation")?.let {
                 it.isVisible = !OSUtils.isSamsung()
             }
-        }
-    }
-
-    class LoggingPreferenceFragment(private val preferenceDataStore: PreferenceDataStore) : EdgeToEdgePreferenceFragment() {
-        override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
-            preferenceManager.preferenceDataStore = preferenceDataStore
-            setPreferencesFromResource(R.xml.settings_logging, rootKey)
         }
     }
 
@@ -380,23 +354,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
                     true
                 }
             }
-            findPreference<Preference>("logging")?.let {
-                it.setOnPreferenceClickListener { _ ->
-                    parentFragmentManager.beginTransaction()
-                        .withAnimations()
-                        .replace(
-                            R.id.settings_container,
-                            LoggingPreferenceFragment(
-                                preferenceManager.preferenceDataStore!!
-                            )
-                        )
-                        .addToBackStack(null)
-                        .commit()
-
-                    true
-                }
-            }
-
             lifecycleScope.launch {
                 PrefManager.isLauncherIconInvisible
                     .flowWithLifecycle(lifecycle)
@@ -420,8 +377,9 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
                             progressDialog.show()
 
                             ConfigManager.clearUninstalledAppConfigs { isSuccess ->
+                                if (!isAdded) return@clearUninstalledAppConfigs
                                 lifecycleScope.launch {
-                                    progressDialog.dismiss()
+                                    if (progressDialog.isShowing) progressDialog.dismiss()
 
                                     if (isSuccess) {
                                         showToast(android.R.string.ok)
@@ -462,13 +420,13 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
             configureDataIsolation()
 
             findPreference<MultiSelectListPreference>("disableHooks")?.apply {
-                val allHooks = (ConfigManager.disabledHooks + (ServiceClient.loadedHooks?.map { JsonConfig.HookItem.parse(it) } ?: listOf())).let {
-                    it.sortedWith { item1, item2 ->
+                val allHooks = (ConfigManager.disabledHooks + (ServiceClient.loadedHooks?.map { JsonConfig.HookItem.parse(it) } ?: listOf()))
+                    .distinctBy { it.toString() }
+                    .sortedWith { item1, item2 ->
                         fun JsonConfig.HookItem.comparator() = "${className.substringAfterLast('.')}##$methodName"
 
                         item1.comparator().compareTo(item2.comparator())
                     }
-                }
 
                 entries = allHooks.map {
                     val displayedArgCount = if (it.argumentCount >= 0) { "${it.argumentCount} args" } else { "..." }

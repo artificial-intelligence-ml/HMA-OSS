@@ -30,19 +30,7 @@ object ServiceUtils {
     @Throws(InterruptedException::class)
     fun waitForService(name: String?): IBinder? {
         logD(TAG) { "Waiting for $name service" }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            return ServiceManager.waitForService(name)
-        }
-
-        var service: IBinder? = null
-        var count = 0
-
-        do {
-            Thread.sleep(250)
-        } while ((ServiceManager.getService(name).also { service = it }) == null && ++count < 100)
-
-        return service
+        return ServiceManager.waitForService(name)
     }
 
     fun findAndVerifyAppSignature(pms: IPackageManager): Int {

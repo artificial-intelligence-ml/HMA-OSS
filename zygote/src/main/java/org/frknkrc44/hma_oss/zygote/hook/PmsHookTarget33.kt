@@ -20,35 +20,18 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
     @Suppress("UNCHECKED_CAST")
     override fun load() {
         hooker.apply {
-            // Samsung related fix
-            if (OSUtils.isSamsung()) {
-                hookAfter(
-                    COMPUTER_ENGINE_CLASS,
-                    "generatePackageInfo",
-                ) { methodName, frame, hookData ->
-                    applyPackageHiding(
-                        methodName,
-                        hookData,
-                        { Binder.getCallingUid() },
-                        { getPackageName(frame.getArgument(1)) },
-                        ::getPackagesForUidLocal,
-                        null,
-                    )
-                }
-            } else {
-                hookBefore(
-                    COMPUTER_ENGINE_CLASS,
-                    "addPackageHoldingPermissions",
-                ) { methodName, frame, hookData ->
-                    applyPackageHiding(
-                        methodName,
-                        hookData,
-                        { Binder.getCallingUid() },
-                        { getPackageName(frame.getArgument(2)) },
-                        ::getPackagesForUidLocal,
-                        null,
-                    )
-                }
+            hookBefore(
+                COMPUTER_ENGINE_CLASS,
+                "addPackageHoldingPermissions",
+            ) { methodName, frame, hookData ->
+                applyPackageHiding(
+                    methodName,
+                    hookData,
+                    { Binder.getCallingUid() },
+                    { getPackageName(frame.getArgument(2)) },
+                    ::getPackagesForUidLocal,
+                    null,
+                )
             }
 
             hookAfter(

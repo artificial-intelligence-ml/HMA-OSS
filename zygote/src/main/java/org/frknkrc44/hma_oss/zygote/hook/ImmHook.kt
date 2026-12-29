@@ -65,7 +65,10 @@ class ImmHook : IFrameworkHook {
 
     fun getFakeInputMethodInfo(caller: String): InputMethodInfo {
         val component = getFakeInputMethodComponent(caller)
+        return resolveInputMethodInfo(component)
+    }
 
+    private fun resolveInputMethodInfo(component: ComponentName): InputMethodInfo {
         return resolveIMInfo(component.packageName) ?: try {
             val appInfo = packageManager.getApplicationInfo(component.packageName, 0)
 
@@ -76,11 +79,12 @@ class ImmHook : IFrameworkHook {
                 null,
             )
         } catch (_: Throwable) {
-            if (component.packageName == GBOARD_PACKAGE_NAME) {
-                defaultReturn
-            } else {
-                resolveIMInfo(GBOARD_PACKAGE_NAME) ?: defaultReturn
-            }
+            resolveIMInfo(GBOARD_PACKAGE_NAME)
+                ?: binderLocalScope {
+                    imManager?.enabledInputMethodList?.firstOrNull()
+                        ?: imManager?.inputMethodList?.firstOrNull()
+                }
+                ?: defaultReturn
         }
     }
 
@@ -251,6 +255,17 @@ class ImmHook : IFrameworkHook {
         caller: String,
         replacementItem: ReplacementItem
     ): ReplacementItem? {
+        if (replacementItem.name == Settings.Secure.DEFAULT_INPUT_METHOD) {
+            val component = replacementItem.value?.let(ComponentName::unflattenFromString)
+                ?: ComponentName(GBOARD_PACKAGE_NAME, GBOARD_CLASS_NAME)
+            val resolved = resolveInputMethodInfo(component)
+            return ReplacementItem(
+                replacementItem.name,
+                resolved.id,
+                replacementItem.database,
+            )
+        }
+
         val fakeIMInfo = getFakeInputMethodInfo(caller)
         if (!isIMExists(fakeIMInfo.packageName)) {
             warnNotInstalledKeyboard("handleSettings", fakeIMInfo.packageName)

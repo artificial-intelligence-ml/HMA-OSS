@@ -10,25 +10,6 @@ data class JsonConfig(
     var configVersion: Int = BuildConfig.CONFIG_VERSION,
 
     /**
-     * Enable/disable debug (and verbose for debug builds) logging
-     */
-    var detailLog: Boolean = false,
-
-    /**
-     * Enable/disable error-only logging
-     *
-     * It will disable all log channels except the error channel
-     */
-    var errorOnlyLog: Boolean = false,
-
-    /**
-     * Maximum log size in KBs.
-     *
-     * Increasing it much will cause Binder issues for now
-     */
-    var maxLogSize: Int = 512,
-
-    /**
      * Enable/disable target SDK 30+ restrictions for all apps
      */
     var forceMountData: Boolean = true,

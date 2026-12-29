@@ -10,6 +10,7 @@ import android.os.ServiceManager
 import android.view.textservice.SpellCheckerInfo
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.callMethod
+import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.APP_HIBERNATION_SERVICE_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.LOCALE_MANAGER_SERVICE_CLASS
@@ -181,6 +182,91 @@ class MiscServicesHook : IFrameworkHook {
                     service.increasePMFilterCount(caller)
                     hookData.result = LocaleList.getEmptyLocaleList()
                 }
+            }
+
+            // RoleManager.isRoleHeld
+            hookAllAfter(
+                serviceClasses("role", ROLE_MANAGER_SERVICE_CLASS),
+                arrayOf("isRoleHeld"),
+            ) { methodName, frame, hookData ->
+                if (hookData.result != true) return@hookAllAfter
+                val pkg = frame.dumpArgs(skipFirst = true).firstOrNull { it is String } as? String
+                val callingPkgs = getPackagesForUidLocal()
+                val caller = callingPkgs.firstOrNull { service.isHookEnabled(it) } ?: return@hookAllAfter
+                if (pkg != null && pkg != caller && service.shouldHide(caller, pkg)) {
+                    logD(TAG) { "@$methodName: hiding role held by $pkg from $caller" }
+                    service.increasePMFilterCount(caller)
+                    hookData.result = false
+                }
+            }
+
+            // DreamManager (screensaver components)
+            hookAllAfter(
+                serviceClasses("dreams", "com.android.server.dreams.DreamManagerService"),
+                arrayOf("getDreamComponents", "getDreamComponentsForUser"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val arr = hookData.result as? Array<ComponentName> ?: return@hookAllAfter
+                val filtered = arr.filterNot { service.shouldHide(caller, it.packageName) }
+                val count = arr.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count dream components for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = filtered.toTypedArray()
+                }
+            }
+
+            // CompanionDeviceManager (associated packages)
+            hookAllAfter(
+                serviceClasses("companiondevice", "com.android.server.companion.CompanionDeviceManagerService"),
+                arrayOf("getAssociations"),
+            ) { methodName, frame, hookData ->
+                val targetPkg = frame.getArgument(1) as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(targetPkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding companion associations of $targetPkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = emptyList<Any>()
+            }
+
+            // MediaSessionManager (active sessions)
+            hookAllAfter(
+                serviceClasses("media_session", "com.android.server.media.MediaSessionService"),
+                arrayOf("getSessions"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val list = hookData.result as? List<Any?> ?: return@hookAllAfter
+                if (list.isEmpty()) return@hookAllAfter
+                val filtered = list.filterNot { token ->
+                    if (token == null) return@filterNot false
+                    val pkg = runCatching {
+                        callMethod(token, "getPackageName") as? String
+                    }.getOrNull()
+                    service.shouldHide(caller, pkg)
+                }
+                val count = list.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count media sessions for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = filtered
+                }
+            }
+
+            // CrossProfileApps
+            hookAllAfter(
+                serviceClasses("crossprofileapps", "com.android.server.pm.CrossProfileAppsServiceImpl"),
+                arrayOf("getTargetUserProfiles"),
+            ) { methodName, frame, hookData ->
+                val targetPkg = frame.getArgument(1) as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(targetPkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding cross-profile targets for $targetPkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = emptyList<Any>()
             }
         }
     }

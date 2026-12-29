@@ -47,10 +47,6 @@
                 android:layout_height="match_parent">
 
                 <include
-                    android:id="@+id/how_to_use"
-                    layout="@layout/view_home_item" />
-
-                <include
                     android:id="@+id/manage_apps"
                     layout="@layout/view_home_item" />
 

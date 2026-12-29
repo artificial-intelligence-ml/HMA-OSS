@@ -101,11 +101,6 @@
             android:icon="@drawable/outline_storage_24"
             android:key="dataIsolation"
             android:title="@string/settings_data_isolation" />
-        <Preference
-            app:widgetLayout="@layout/preference_sub_menu_indicator"
-            android:icon="@drawable/inbox_text_24"
-            android:key="logging"
-            android:title="@string/settings_logging" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/settings_service">

@@ -1,13 +1,11 @@
 package icu.nullptr.hidemyapplist.service
 
 import android.os.Build
-import android.util.Log
 import icu.nullptr.hidemyapplist.common.CollectionUtils.removeIfWithCount
 import icu.nullptr.hidemyapplist.common.CollectionUtils.sync
 import icu.nullptr.hidemyapplist.common.JsonConfig
 import icu.nullptr.hidemyapplist.common.PropertyUtils
 import icu.nullptr.hidemyapplist.common.settings_presets.ReplacementItem
-import icu.nullptr.hidemyapplist.service.ServiceClient.log
 import icu.nullptr.hidemyapplist.util.PackageHelper
 import org.frknkrc44.hma_oss.common.BuildConfig
 
@@ -55,25 +53,6 @@ object ConfigManager {
     fun saveConfig() {
         ServiceClient.config = config.toString()
     }
-
-    var detailLog: Boolean
-        get() = config.detailLog
-        set(value) {
-            config.detailLog = value
-        }
-
-    var errorOnlyLog: Boolean
-        get() = config.errorOnlyLog
-        set(value) {
-            config.errorOnlyLog = value
-        }
-
-    var maxLogSize: Int
-        get() = config.maxLogSize
-        set(value) {
-            config.maxLogSize = value
-            saveConfig()
-        }
 
     var forceMountData: Boolean
         get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && config.forceMountData
@@ -177,13 +156,11 @@ object ConfigManager {
     }
 
     fun updateTemplate(name: String, template: JsonConfig.Template) {
-        log(Log.DEBUG, TAG, "updateTemplate: $name list = ${template.appList}")
         config.templates[name] = template
         saveConfig()
     }
 
     fun updateTemplateAppliedApps(name: String, appliedList: List<String>) {
-        log(Log.DEBUG, TAG, "updateTemplateAppliedApps: $name list = $appliedList")
         config.scope.forEach { (app, appInfo) ->
             if (appliedList.contains(app)) appInfo.applyTemplates.add(name)
             else appInfo.applyTemplates.remove(name)
@@ -227,13 +204,11 @@ object ConfigManager {
     }
 
     fun updateSettingTemplate(name: String, template: JsonConfig.SettingsTemplate) {
-        log(Log.DEBUG, TAG, "updateSettingTemplate: $name list = ${template.settingsList}")
         config.settingsTemplates[name] = template
         saveConfig()
     }
 
     fun updateSettingTemplateAppliedApps(name: String, appliedList: List<String>) {
-        log(Log.DEBUG, TAG, "updateSettingTemplateAppliedApps: $name list = $appliedList")
         config.scope.forEach { (app, appInfo) ->
             if (appliedList.contains(app)) appInfo.applySettingTemplates.add(name)
             else appInfo.applySettingTemplates.remove(name)
@@ -292,7 +267,6 @@ object ConfigManager {
                 }
 
                 if ((scopeRemoveCount > 0 || cleanedAppCount > 0) && inConfig == config) {
-                    log(Log.INFO, TAG, "Pruned $scopeRemoveCount app configs and $cleanedAppCount app entries")
                     saveConfig()
                 }
 

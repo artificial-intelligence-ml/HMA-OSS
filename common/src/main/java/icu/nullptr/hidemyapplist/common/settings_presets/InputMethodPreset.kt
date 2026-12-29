@@ -13,6 +13,7 @@ class InputMethodPreset : BasePreset(NAME) {
             Settings.Secure.DEFAULT_INPUT_METHOD,
             "com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
             Constants.SETTINGS_SECURE,
+            connectToHook = true,
         ),
         ReplacementItem(
             Settings.Secure.TTS_DEFAULT_SYNTH,

@@ -102,10 +102,7 @@ object PackageHelper {
                             if (packageName in Constants.packagesShouldNotHide) continue
                             val packageInfo = try {
                                 ServiceClient.getPackageInfo(packageName, userProfile)!!
-                            } catch (e: Throwable) {
-                                ServiceClient.log(Log.DEBUG, TAG,
-                                    "Cannot get package details for $packageName\n${e.stackTraceToString()}")
-
+                            } catch (_: Throwable) {
                                 continue
                             }
                             packageInfo.applicationInfo?.let { appInfo ->
@@ -190,9 +187,7 @@ object PackageHelper {
         } else {
             try {
                 appInfo.loadIcon(hmaApp.packageManager)
-            } catch (x: Throwable) {
-                ServiceClient.log(Log.ERROR, TAG, x.stackTraceToString())
-
+            } catch (_: Throwable) {
                 return ResourcesCompat.getDrawable(
                     hmaApp.resources,
                     android.R.drawable.sym_def_app_icon,

@@ -2,16 +2,11 @@ package org.frknkrc44.hma_oss.ui.fragment
 
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
-import android.os.SystemClock.elapsedRealtime
-import android.view.Gravity
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Chronometer
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -44,62 +39,26 @@ import icu.nullptr.hidemyapplist.ui.util.isTestBuild
 import icu.nullptr.hidemyapplist.ui.util.navigate
 import icu.nullptr.hidemyapplist.ui.util.setupToolbar
 import icu.nullptr.hidemyapplist.ui.util.showToast
-import icu.nullptr.hidemyapplist.util.WikiUtils
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.frknkrc44.hma_oss.BuildConfig
 import org.frknkrc44.hma_oss.R
 import org.frknkrc44.hma_oss.databinding.FragmentHomeBinding
-import kotlin.concurrent.thread
 
-/**
- * A simple [Fragment] subclass.
- * Use the [HomeFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
 class HomeFragment : Fragment(R.layout.fragment_home) {
     private val binding by viewBinding(FragmentHomeBinding::bind)
+    private var serviceWaitJob: Job? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        with(binding.toolbar) {
-            setupToolbar(
-                toolbar = this,
-                title = getString(R.string.app_name),
-                menuRes = R.menu.menu_home,
-                onMenuOptionSelected = ::onMenuOptionSelected,
-            )
-            // isTitleCentered = true
-
-            setOnLongClickListener {
-                val dialog = MaterialAlertDialogBuilder(context)
-                    .setTitle(R.string.app_name)
-                    .create()
-
-                dialog.setView(Chronometer(context).apply {
-                    layoutParams = ViewGroup.LayoutParams(-1, -2)
-                    base = elapsedRealtime() + 3000
-                    textSize = 24.dpToPx
-                    gravity = Gravity.CENTER
-                    typeface = Typeface.SERIF
-                    onChronometerTickListener = {
-                        if (elapsedRealtime() >= base) {
-                            stop()
-                            dialog.dismiss()
-
-                            // is it really final countdown?
-                            isTheFinalCountDown
-                        }
-                    }
-                    isCountDown = true
-                    start()
-                })
-
-                dialog.show()
-
-                true
-            }
-        }
+        setupToolbar(
+            toolbar = binding.toolbar,
+            title = getString(R.string.app_name),
+            menuRes = R.menu.menu_home,
+            onMenuOptionSelected = {},
+        )
 
         binding.root.applyPageWindowInsets(binding.homeScroll)
     }
@@ -109,159 +68,88 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         waitForService()
 
-        with(binding.howToUse.root.parent as ViewGroup) {
+        with(binding.manageApps.root.parent as ViewGroup) {
             val childCount = childCount
-
             val softCorner = 24.dpToPx
             val squareCorner = 8.dpToPx
             val pad = 16.dpToPx.toInt()
+            val textColor = themeColor(com.google.android.material.R.attr.colorOnSurface)
 
-            for (i in 0..< childCount) {
+            for (i in 0..<childCount) {
                 getChildAt(i).apply {
                     (this as ViewGroup).apply {
-                        val textColor = themeColor(
-                            com.google.android.material.R.attr.colorOnSurface,
-                        )
-
                         findViewById<TextView>(android.R.id.text1).setTextColor(textColor)
                         findViewById<ImageView>(android.R.id.icon).setColorFilter(textColor)
                     }
 
-                    (layoutParams as LinearLayout.LayoutParams).apply {
-                        setMargins(pad, 0, pad, 0)
-                    }
+                    (layoutParams as LinearLayout.LayoutParams).setMargins(pad, 0, pad, 0)
 
-                    val backgroundDrawable = GradientDrawable()
-                    backgroundDrawable.setColor(homeItemBackgroundColor())
-
-                    when (i) {
-                        0 -> {
-                            backgroundDrawable.cornerRadii = floatArrayOf(
-                                softCorner,
-                                softCorner,
-                                softCorner,
-                                softCorner,
-                                squareCorner,
-                                squareCorner,
-                                squareCorner,
-                                squareCorner
+                    val backgroundDrawable = GradientDrawable().apply {
+                        setColor(homeItemBackgroundColor())
+                        cornerRadii = when (i) {
+                            0 -> floatArrayOf(
+                                softCorner, softCorner, softCorner, softCorner,
+                                squareCorner, squareCorner, squareCorner, squareCorner
                             )
-                        }
-                        childCount - 1 -> {
-                            backgroundDrawable.cornerRadii = floatArrayOf(
-                                squareCorner,
-                                squareCorner,
-                                squareCorner,
-                                squareCorner,
-                                softCorner,
-                                softCorner,
-                                softCorner,
-                                softCorner
+                            childCount - 1 -> floatArrayOf(
+                                squareCorner, squareCorner, squareCorner, squareCorner,
+                                softCorner, softCorner, softCorner, softCorner
                             )
-                        }
-                        else -> {
-                            backgroundDrawable.cornerRadii = floatArrayOf(
-                                squareCorner,
-                                squareCorner,
-                                squareCorner,
-                                squareCorner,
-                                squareCorner,
-                                squareCorner,
-                                squareCorner,
-                                squareCorner
-                            )
+                            else -> FloatArray(8) { squareCorner }
                         }
                     }
 
                     val ripple = attrDrawable(android.R.attr.selectableItemBackground)
-                    val layerDrawable = LayerDrawable(arrayOf(
-                        backgroundDrawable,
-                        ripple,
-                    ))
-
-                    background = layerDrawable
+                    background = LayerDrawable(arrayOf(backgroundDrawable, ripple))
                     clipToOutline = true
                 }
-
-            }
-        }
-
-        with(binding.howToUse) {
-            text1.text = getString(R.string.about_how_to_use_title)
-            icon.setImageResource(R.drawable.baseline_help_outline_24)
-            root.setOnClickListener {
-                MaterialAlertDialogBuilder(requireContext())
-                    .setTitle(R.string.about_how_to_use_title)
-                    .setMessage(
-                        getString(R.string.about_how_to_use_description_1) +
-                                "\n\n" +
-                                getString(R.string.about_how_to_use_description_2) +
-                                "\n\n" +
-                                getString(R.string.about_how_to_use_description_3))
-                    .setNegativeButton(android.R.string.ok, null)
-                    .show()
             }
         }
 
         with(binding.manageApps) {
             text1.text = getString(R.string.title_app_manage)
             icon.setImageResource(R.drawable.outline_android_24)
-            root.setOnClickListener {
-                navigate(R.id.nav_app_manage)
-            }
+            root.setOnClickListener { navigate(R.id.nav_app_manage) }
         }
 
         with(binding.manageTemplates) {
             text1.text = getString(R.string.title_template_manage)
             icon.setImageResource(R.drawable.ic_outline_layers_24)
-            root.setOnClickListener {
-                navigate(R.id.nav_template_manage)
-            }
+            root.setOnClickListener { navigate(R.id.nav_template_manage) }
         }
 
         with(binding.managePresets) {
             text1.text = getString(R.string.title_preset_manage)
             icon.setImageResource(R.drawable.baseline_my_location_24)
-            root.setOnClickListener {
-                navigate(R.id.nav_presets)
-            }
+            root.setOnClickListener { navigate(R.id.nav_presets) }
         }
 
         with(binding.navBulkConfigWizard) {
             text1.text = getString(R.string.title_bulk_config_wizard)
             icon.setImageResource(R.drawable.outline_storage_24)
-            root.setOnClickListener {
-                navigate(R.id.nav_bulk_config_wizard)
-            }
+            root.setOnClickListener { navigate(R.id.nav_bulk_config_wizard) }
         }
 
         with(binding.navLogs) {
-            text1.text = getString(R.string.title_logs)
+            text1.text = getString(R.string.title_filter_logs)
             icon.setImageResource(R.drawable.outline_assignment_24)
-            root.setOnClickListener {
-                navigate(R.id.nav_logs)
-            }
+            root.setOnClickListener { navigate(R.id.nav_logs) }
         }
 
         with(binding.navSettings) {
             text1.text = getString(R.string.title_settings)
             icon.setImageResource(R.drawable.outline_settings_24)
-            root.setOnClickListener {
-                navigate(R.id.nav_settings)
-            }
+            root.setOnClickListener { navigate(R.id.nav_settings) }
         }
 
         with(binding.navAbout) {
             text1.text = getString(R.string.title_about)
             icon.setImageResource(R.drawable.outline_info_24)
-            root.setOnClickListener {
-                navigate(R.id.nav_about)
-            }
+            root.setOnClickListener { navigate(R.id.nav_about) }
         }
 
         with(binding.backupConfig) {
             if (PrefManager.systemWallpaper) background.alpha = 0xAA
-
             setOnClickListener {
                 navigate(
                     R.id.nav_backup_restore,
@@ -272,7 +160,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         with(binding.restoreConfig) {
             if (PrefManager.systemWallpaper) background.alpha = 0xAA
-
             setOnClickListener {
                 navigate(
                     R.id.nav_backup_restore,
@@ -281,37 +168,41 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             }
         }
 
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             loadDialogs()
         }
     }
 
-    fun waitForService() {
+    override fun onStop() {
+        serviceWaitJob?.cancel()
+        serviceWaitJob = null
+        super.onStop()
+    }
+
+    private fun waitForService() {
+        serviceWaitJob?.cancel()
         var serviceVersion = ServiceClient.serviceVersion
-        var workMode = ServiceClient.managerWorkMode
+        val workMode = ServiceClient.managerWorkMode
         loadEnabledIndicator(serviceVersion, workMode)
-        if (serviceVersion > 0) {
-            return
-        }
+        if (serviceVersion > 0) return
 
-        thread {
+        serviceWaitJob = viewLifecycleOwner.lifecycleScope.launch {
             var count = 0
-
-            while (ServiceClient.serviceVersion.also { serviceVersion = it } <= 0 && count++ < 100) {
-                Thread.sleep(100)
-            }
-
-            if (serviceVersion > 0) {
-                workMode = ServiceClient.managerWorkMode
-
-                lifecycleScope.launch {
-                    loadEnabledIndicator(serviceVersion, workMode)
+            while (count++ < 100) {
+                delay(100)
+                serviceVersion = withContext(Dispatchers.IO) { ServiceClient.serviceVersion }
+                if (serviceVersion > 0) {
+                    val mode = withContext(Dispatchers.IO) { ServiceClient.managerWorkMode }
+                    if (isAdded && view != null) {
+                        loadEnabledIndicator(serviceVersion, mode)
+                    }
+                    break
                 }
             }
         }
     }
 
-    fun loadEnabledIndicator(serviceVersion: Int, workMode: Int) {
+    private fun loadEnabledIndicator(serviceVersion: Int, workMode: Int) {
         hmaApp.loadConfiguration()
 
         val isWorking = serviceVersion > 0 && workMode != MANAGER_WORK_MODE_UNKNOWN
@@ -336,7 +227,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             if (isWorking) {
                 if (isNoHooks) {
                     val colorError = ColorStateList.valueOf(
-                        getColor(R.color.md_theme_material_amber_dark_error))
+                        getColor(R.color.md_theme_material_amber_dark_error)
+                    )
 
                     moduleStatus.setText(R.string.sick_mode_title)
                     moduleStatus.setTextColor(colorError)
@@ -368,7 +260,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     root.setOnLongClickListener {
                         ServiceClient.reloadConfigFromFile()
                         showToast(android.R.string.ok)
-
                         true
                     }
 
@@ -385,8 +276,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 filterCount.isVisible = false
             }
 
-            TextViewCompat.setCompoundDrawableTintList(
-                moduleStatus, moduleStatus.textColors)
+            TextViewCompat.setCompoundDrawableTintList(moduleStatus, moduleStatus.textColors)
         }
 
         val isHooks = !isNoHooks && isWorking
@@ -438,6 +328,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         fetchLatestUpdate { updateInfo ->
             if (updateInfo.versionName != BuildConfig.VERSION_NAME) {
                 withContext(Dispatchers.Main) {
+                    if (!isAdded || context == null) return@withContext
                     MaterialAlertDialogBuilder(requireContext())
                         .setCancelable(false)
                         .setTitle(getString(R.string.home_new_update, updateInfo.versionName))
@@ -456,16 +347,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                         }
                         .show()
                 }
-            }
-        }
-    }
-
-    private fun onMenuOptionSelected(item: MenuItem) {
-        when (item.itemId) {
-            R.id.menu_info -> {
-                startActivity(Intent(Intent.ACTION_VIEW).apply {
-                    data = WikiUtils.mainPageURL
-                })
             }
         }
     }

@@ -216,9 +216,8 @@ class AppSettingsV2Fragment : Fragment(R.layout.fragment_settings) {
 
             try {
                 ServiceClient.startMainActivityAsUser(packageName, userId)
-            } catch (e: Throwable) {
+            } catch (_: Throwable) {
                 showToast(R.string.app_launch_failed)
-                ServiceClient.log(Log.ERROR, TAG, e.stackTraceToString())
             }
         }
 

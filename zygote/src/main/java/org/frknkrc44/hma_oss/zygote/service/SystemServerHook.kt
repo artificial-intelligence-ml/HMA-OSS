@@ -39,41 +39,15 @@ object SystemServerHook {
 
     @JvmStatic
     fun init() {
-        thread {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                logI(TAG) { "Trying to invoke 12+ mode" }
-
-                try {
-                    val loader = callStaticMethod(
-                        Class.forName(ZYGOTE_INIT_CLASS),
-                        "getOrCreateSystemServerClassLoader"
-                    )
-
-                    classLoader = loader as ClassLoader
-                } catch (cause: Throwable) {
-                    logE(TAG, cause) { "An exception occurred while trying 12+ mode" }
-                    // falls back to 11- mode
-                }
-            }
-
-            if (!this::classLoader.isInitialized) {
-                var count = 0
-
-                logI(TAG) { "Trying to invoke 11- mode" }
-
-                while (!this::classLoader.isInitialized && count++ < 100) {
-                    try {
-                        Looper.getMainLooper()?.thread?.contextClassLoader?.apply {
-                            loadClass(SYSTEM_SERVER_CLASS)
-
-                            classLoader = this
-
-                            break
-                        }
-                    } catch (_: Throwable) {}
-
-                    Thread.sleep(100)
-                }
+        thread(isDaemon = true, name = "hma-init") {
+            try {
+                val loader = callStaticMethod(
+                    Class.forName(ZYGOTE_INIT_CLASS),
+                    "getOrCreateSystemServerClassLoader"
+                )
+                classLoader = loader as ClassLoader
+            } catch (cause: Throwable) {
+                logE(TAG, cause) { "An exception occurred while getting system_server class loader" }
             }
 
             if (this::classLoader.isInitialized) {
