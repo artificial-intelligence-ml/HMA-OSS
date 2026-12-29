@@ -52,7 +52,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:backgroundTint="@color/glass_accent"
+            android:backgroundTint="?attr/colorPrimary"
             android:paddingHorizontal="28dp"
             android:text="@string/apply"
             android:textColor="@color/glass_on_accent"

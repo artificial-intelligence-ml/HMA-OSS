@@ -7,7 +7,7 @@
             <gradient
                 android:angle="315"
                 android:centerColor="@color/glass_card_border_mid"
-                android:endColor="@color/glass_card_border_bottom"
+                android:endColor="?attr/colorPrimary"
                 android:startColor="@color/glass_card_border_top"
                 android:type="linear" />
         </shape>

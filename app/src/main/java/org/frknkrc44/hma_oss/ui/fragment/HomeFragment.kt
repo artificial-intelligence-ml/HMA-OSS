@@ -2,13 +2,13 @@ package org.frknkrc44.hma_oss.ui.fragment
 
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.View
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
-import androidx.core.graphics.ColorUtils
 import androidx.core.net.toUri
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -27,12 +27,12 @@ import icu.nullptr.hidemyapplist.data.fetchLatestUpdate
 import icu.nullptr.hidemyapplist.service.ConfigManager
 import icu.nullptr.hidemyapplist.service.PrefManager
 import icu.nullptr.hidemyapplist.service.ServiceClient
-import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.getColor
 import icu.nullptr.hidemyapplist.ui.util.applyPageWindowInsets
 import icu.nullptr.hidemyapplist.ui.util.dpToPx
 import icu.nullptr.hidemyapplist.ui.util.isTestBuild
 import icu.nullptr.hidemyapplist.ui.util.navigate
 import icu.nullptr.hidemyapplist.ui.util.showToast
+import icu.nullptr.hidemyapplist.util.PackageHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -42,6 +42,11 @@ import org.frknkrc44.hma_oss.BuildConfig
 import org.frknkrc44.hma_oss.R
 import org.frknkrc44.hma_oss.databinding.FragmentHomeBinding
 import org.frknkrc44.hma_oss.databinding.ViewGlassTileBinding
+import org.frknkrc44.hma_oss.ui.activity.MainActivity
+import org.frknkrc44.hma_oss.ui.glass.GlassDrawables
+import org.frknkrc44.hma_oss.ui.glass.GlassPalette
+import org.frknkrc44.hma_oss.ui.glass.GlassPanelDrawable
+import org.frknkrc44.hma_oss.ui.glass.GlassStyle
 import java.text.NumberFormat
 
 class HomeFragment : Fragment(R.layout.fragment_home) {
@@ -54,19 +59,20 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private val numberFormat: NumberFormat
         get() = numberFormatInstance ?: NumberFormat.getIntegerInstance().also { numberFormatInstance = it }
 
+    private var heroPanel: GlassPanelDrawable? = null
+
+    private val palette: GlassPalette
+        get() = (activity as? MainActivity)?.glassPalette ?: GlassPalette.from(requireContext())
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        // Keep the live wallpaper visible when enabled; otherwise inherit the obsidian/aurora canvas.
-        if (PrefManager.systemWallpaper) {
-            binding.root.background = null
-        } else {
-            binding.root.setBackgroundResource(R.drawable.bg_glass_canvas)
-        }
+        // Inherit the MainActivity window's GlassCanvasDrawable (or live wallpaper) to cut overdraw.
+        binding.root.background = null
 
         val headerTop = binding.headerBar.paddingTop
         val headerLeft = binding.headerBar.paddingLeft
         val headerRight = binding.headerBar.paddingRight
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.headerBar) { bar, insets ->
-            val topBars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars() or androidx.core.view.WindowInsetsCompat.Type.displayCutout())
+        ViewCompat.setOnApplyWindowInsetsListener(binding.headerBar) { bar, insets ->
+            val topBars = insets.getInsets(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout())
             bar.setPadding(
                 headerLeft + topBars.left,
                 headerTop + topBars.top,
@@ -78,13 +84,64 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         binding.root.applyPageWindowInsets(binding.homeScroll)
 
         binding.versionPill.text = BuildConfig.VERSION_NAME
+        applyGlassTheme(palette)
+    }
+
+    private fun applyGlassTheme(p: GlassPalette) {
+        val ctx = requireContext()
+
+        // Top header bar
+        binding.headerTitle.setTextColor(p.textPrimary)
+        binding.versionPill.background = GlassDrawables.panel(ctx, p, GlassStyle.PILL, 100f)
+        binding.versionPill.setTextColor(p.textPrimary)
+        binding.navSettings.background = GlassDrawables.panel(ctx, p, GlassStyle.ICON_BUTTON, 100f, ripple = true)
+        binding.navSettingsIcon.imageTintList = ColorStateList.valueOf(p.textPrimary)
+
+        // Hero panel + recessed inner metric capsule
+        with(binding.statusCard) {
+            val panel = GlassPanelDrawable(
+                palette = p,
+                style = GlassStyle.HERO,
+                cornerRadiusPx = 30.dpToPx,
+                density = resources.displayMetrics.density,
+            )
+            heroPanel = panel
+            root.background = panel
+
+            moduleStatus.setTextColor(p.textPrimary)
+            serviceStatus.setTextColor(p.textSecondary)
+
+            statsStrip.background = GlassDrawables.panel(ctx, p, GlassStyle.INSET_WELL, 18f)
+            statsDivider1.setBackgroundColor(p.divider)
+            statsDivider2.setBackgroundColor(p.divider)
+            filterCount.setTextColor(p.textPrimary)
+            protectedCount.setTextColor(p.textPrimary)
+            templatesCount.setTextColor(p.textPrimary)
+            filterCountLabel.setTextColor(p.textSecondary)
+            protectedCountLabel.setTextColor(p.textSecondary)
+            templatesCountLabel.setTextColor(p.textSecondary)
+        }
+
+        // Wide Filter logs pill + mini bar chart on left
+        binding.navLogs.background = GlassDrawables.panel(ctx, p, GlassStyle.PILL, 22f, ripple = true)
+        binding.navLogsTitle.setTextColor(p.textPrimary)
+        binding.navLogsChevron.imageTintList = ColorStateList.valueOf(p.textSecondary)
+        val barDrawableRadius = 4.dpToPx
+        val barViews = arrayOf(binding.barPm, binding.barAl, binding.barSet, binding.barInst, binding.barOther)
+        for (i in barViews.indices) {
+            val barColor = if (i % 2 == 0) p.accent else p.accentSecondary
+            barViews[i].background = GlassDrawables.miniBar(barColor, p.primary, barDrawableRadius)
+        }
     }
 
     override fun onStart() {
         super.onStart()
+        val p = palette
 
         bindTile(
             tile = binding.manageApps,
+            palette = p,
+            accent = p.accent,
             title = getString(R.string.title_app_manage),
             subtitle = getString(R.string.home_subtitle_apps),
             iconRes = R.drawable.outline_android_24,
@@ -92,6 +149,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         bindTile(
             tile = binding.manageTemplates,
+            palette = p,
+            accent = p.accentSecondary,
             title = getString(R.string.title_template_manage),
             subtitle = getString(R.string.home_subtitle_templates),
             iconRes = R.drawable.ic_outline_layers_24,
@@ -99,6 +158,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         bindTile(
             tile = binding.managePresets,
+            palette = p,
+            accent = p.accent,
             title = getString(R.string.title_preset_manage),
             subtitle = getString(R.string.home_subtitle_presets_short),
             iconRes = R.drawable.baseline_my_location_24,
@@ -106,6 +167,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         bindTile(
             tile = binding.navBulkConfigWizard,
+            palette = p,
+            accent = p.accentSecondary,
             title = getString(R.string.title_bulk_config_wizard),
             subtitle = getString(R.string.home_subtitle_wizard_short),
             iconRes = R.drawable.outline_storage_24,
@@ -140,53 +203,36 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private fun bindTile(
         tile: ViewGlassTileBinding,
+        palette: GlassPalette,
+        @ColorInt accent: Int,
         title: String,
         subtitle: String,
         @DrawableRes iconRes: Int,
         onClick: () -> Unit,
     ) {
-        tile.text1.text = title
-        tile.text2.text = subtitle
+        val ctx = requireContext()
+        tile.root.background = GlassDrawables.panel(ctx, palette, GlassStyle.CARD, 24f, accentOverride = accent, ripple = true)
+        tile.iconBadge.background = GlassDrawables.panel(ctx, palette, GlassStyle.CIRCLE_BADGE, 100f, accentOverride = accent)
         tile.icon.setImageResource(iconRes)
+        val iconTint = if (palette.isNight || palette.isWallpaper) {
+            androidx.core.graphics.ColorUtils.blendARGB(accent, 0xFFFFFFFF.toInt(), 0.30f)
+        } else {
+            accent
+        }
+        tile.icon.imageTintList = ColorStateList.valueOf(iconTint)
+        tile.text1.text = title
+        tile.text1.setTextColor(palette.textPrimary)
+        tile.text2.text = subtitle
+        tile.text2.setTextColor(palette.textSecondary)
         tile.root.setOnClickListener { onClick() }
     }
 
-    private fun findLayer(drawable: android.graphics.drawable.Drawable?, @androidx.annotation.IdRes id: Int): GradientDrawable? {
-        val mutated = drawable?.mutate() ?: return null
-        return if (mutated is android.graphics.drawable.LayerDrawable) {
-            mutated.findDrawableByLayerId(id) as? GradientDrawable
-        } else {
-            mutated as? GradientDrawable
-        }
-    }
-
-    private fun applyRingAccent(@ColorInt accent: Int) {
-        val strokePx = (1.2f * resources.displayMetrics.density).toInt().coerceAtLeast(1)
-        val innerStrokePx = (1.8f * resources.displayMetrics.density).toInt().coerceAtLeast(1)
-
+    private fun applyHeroAccent(p: GlassPalette, @ColorInt accent: Int, showLensRing: Boolean) {
+        heroPanel?.setAccent(accent)
         with(binding.statusCard) {
+            statusShieldEmblem.configure(accent, p.isNight || p.isWallpaper, showLensRing)
             statusIcon.imageTintList = ColorStateList.valueOf(accent)
-            findLayer(statusRingOuter.background, R.id.glass_ring_outer_glow)?.colors = intArrayOf(
-                ColorUtils.setAlphaComponent(accent, 0x48),
-                android.graphics.Color.TRANSPARENT,
-            )
-            findLayer(statusRingOuter.background, R.id.glass_ring_outer_stroke)?.apply {
-                setColor(ColorUtils.setAlphaComponent(accent, 0x1C))
-                setStroke(strokePx, ColorUtils.setAlphaComponent(accent, 0x66))
-            }
-            findLayer(statusRingInner.background, R.id.glass_ring_inner_stroke)?.apply {
-                setColor(ColorUtils.setAlphaComponent(accent, 0x2E))
-                setStroke(innerStrokePx, accent)
-            }
-            findLayer(root.background, R.id.glass_hero_glow_layer)?.colors = intArrayOf(
-                ColorUtils.setAlphaComponent(accent, 0x48),
-                android.graphics.Color.TRANSPARENT,
-            )
-            findLayer(root.background, R.id.glass_hero_border)?.colors = intArrayOf(
-                ColorUtils.setAlphaComponent(accent, 0x80),
-                0x2AFFFFFF,
-                ColorUtils.setAlphaComponent(accent, 0x50),
-            )
+            statusIcon.isVisible = !showLensRing
         }
     }
 
@@ -263,6 +309,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private fun loadEnabledIndicator(serviceVersion: Int, workMode: Int) {
         hmaApp.loadConfiguration()
+        val p = palette
 
         val isWorking = serviceVersion > 0 && workMode != MANAGER_WORK_MODE_UNKNOWN
         val isCrashed = workMode == MANAGER_WORK_MODE_CRASHED
@@ -271,13 +318,14 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val isHooks = !isNoHooks && isWorking
 
         val accent = when {
-            !isWorking -> getColor(R.color.glass_status_offline)
-            isNoHooks -> getColor(R.color.glass_status_sick)
-            isVersionMismatch -> getColor(R.color.glass_status_mismatch)
-            workMode == MANAGER_WORK_MODE_LOADING -> getColor(R.color.glass_status_loading)
-            else -> getColor(R.color.glass_accent)
+            !isWorking -> p.statusOffline
+            isNoHooks -> p.statusWarning
+            isVersionMismatch -> p.statusError
+            workMode == MANAGER_WORK_MODE_LOADING -> p.statusLoading
+            else -> p.statusActive
         }
-        applyRingAccent(accent)
+        val showLensRing = isWorking && !isNoHooks && !isVersionMismatch && workMode != MANAGER_WORK_MODE_LOADING
+        applyHeroAccent(p, accent, showLensRing)
 
         with(binding.statusCard) {
             root.setOnLongClickListener(null)
@@ -332,10 +380,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
 
         if (isHooks) {
-            if (!icu.nullptr.hidemyapplist.util.PackageHelper.hasNonEmptyCache() &&
-                !icu.nullptr.hidemyapplist.util.PackageHelper.refreshing
-            ) {
-                icu.nullptr.hidemyapplist.util.PackageHelper.invalidateCache()
+            if (!PackageHelper.hasNonEmptyCache() && !PackageHelper.refreshing) {
+                PackageHelper.invalidateCache()
             }
             val scopeCount = ConfigManager.scopeCount
             val templateCount = ConfigManager.templateCount

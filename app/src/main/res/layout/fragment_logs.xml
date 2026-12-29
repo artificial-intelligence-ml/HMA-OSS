@@ -24,8 +24,8 @@
             android:layout_height="wrap_content"
             android:indeterminate="true"
             android:visibility="gone"
-            app:indicatorColor="@color/glass_accent"
-            app:trackColor="@color/glass_accent_halo" />
+            app:indicatorColor="?attr/colorPrimary"
+            app:trackColor="?attr/colorPrimaryContainer" />
 
     </com.google.android.material.appbar.AppBarLayout>
 

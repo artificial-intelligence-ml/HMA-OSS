@@ -1,37 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_glass_card"
     android:clickable="true"
-    android:clipToOutline="true"
-    android:elevation="4dp"
     android:focusable="true"
-    android:foreground="?attr/selectableItemBackground"
-    android:gravity="center_vertical"
-    android:minHeight="114dp"
+    android:gravity="start|center_vertical"
+    android:minHeight="132dp"
     android:orientation="vertical"
-    android:padding="18dp"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="18dp"
     tools:ignore="ContentDescription">
 
-    <ImageView
-        android:id="@android:id/icon"
-        android:layout_width="26dp"
-        android:layout_height="26dp"
-        app:tint="@color/glass_accent"
-        tools:src="@drawable/outline_android_24" />
+    <!-- Micro-glass circular icon badge -->
+    <FrameLayout
+        android:id="@+id/icon_badge"
+        android:layout_width="46dp"
+        android:layout_height="46dp">
+
+        <ImageView
+            android:id="@android:id/icon"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center"
+            tools:src="@drawable/outline_android_24" />
+    </FrameLayout>
 
     <TextView
         android:id="@android:id/text1"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="16dp"
         android:ellipsize="end"
+        android:letterSpacing="-0.01"
         android:maxLines="1"
-        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-        android:textColor="@color/glass_text_primary"
+        android:textSize="15.5sp"
         android:textStyle="bold"
         tools:text="Manage apps" />
 
@@ -39,11 +42,10 @@
         android:id="@android:id/text2"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
+        android:layout_marginTop="3dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-        android:textColor="@color/glass_text_secondary"
-        tools:text="14 configured" />
+        android:textSize="12.5sp"
+        tools:text="1 configured" />
 
 </LinearLayout>

@@ -14,7 +14,7 @@
         android:id="@+id/icon"
         style="@style/AppTheme.SideImage"
         android:layout_marginVertical="14dp"
-        app:tint="@color/glass_accent"
+        app:tint="?attr/colorPrimary"
         tools:ignore="ContentDescription"
         tools:src="@tools:sample/avatars" />
 
@@ -52,8 +52,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_vertical"
-        android:textColor="@color/glass_accent"
+        android:textColor="?attr/colorPrimary"
         android:visibility="gone"
-        app:strokeColor="@color/glass_pill_stroke"
+        app:strokeColor="?attr/colorPrimary"
         tools:text="Button" />
 </LinearLayout>

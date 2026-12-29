@@ -47,7 +47,7 @@
                 app:boxCornerRadiusBottomStart="16dp"
                 app:boxCornerRadiusTopEnd="16dp"
                 app:boxCornerRadiusTopStart="16dp"
-                app:boxStrokeColor="@color/glass_pill_stroke">
+                app:boxStrokeColor="?attr/colorPrimary">
 
                 <com.google.android.material.textfield.MaterialAutoCompleteTextView
                     android:layout_width="match_parent"
@@ -78,7 +78,7 @@
                     app:boxCornerRadiusBottomStart="16dp"
                     app:boxCornerRadiusTopEnd="16dp"
                     app:boxCornerRadiusTopStart="16dp"
-                    app:boxStrokeColor="@color/glass_pill_stroke"
+                    app:boxStrokeColor="?attr/colorPrimary"
                     app:endIconMode="clear_text">
 
                     <com.google.android.material.textfield.MaterialAutoCompleteTextView
@@ -97,8 +97,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     app:icon="@drawable/unfold_more_24px"
-                    app:iconTint="@color/glass_accent"
-                    app:strokeColor="@color/glass_pill_stroke" />
+                    app:iconTint="?attr/colorPrimary"
+                    app:strokeColor="?attr/colorPrimary" />
 
             </LinearLayout>
 
@@ -120,7 +120,7 @@
                     app:boxCornerRadiusBottomStart="16dp"
                     app:boxCornerRadiusTopEnd="16dp"
                     app:boxCornerRadiusTopStart="16dp"
-                    app:boxStrokeColor="@color/glass_pill_stroke"
+                    app:boxStrokeColor="?attr/colorPrimary"
                     app:endIconMode="clear_text">
 
                     <com.google.android.material.textfield.MaterialAutoCompleteTextView
@@ -138,7 +138,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
                     android:button="@drawable/check_box"
-                    android:buttonTint="@color/glass_accent"
+                    android:buttonTint="?attr/colorPrimary"
                     android:paddingStart="6dp"
                     android:text="@string/settings_templates_value_null"
                     android:textAppearance="?textAppearanceBodyMedium"

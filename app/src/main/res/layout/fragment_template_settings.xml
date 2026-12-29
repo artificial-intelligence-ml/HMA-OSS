@@ -40,9 +40,9 @@
             app:boxCornerRadiusBottomStart="18dp"
             app:boxCornerRadiusTopEnd="18dp"
             app:boxCornerRadiusTopStart="18dp"
-            app:boxStrokeColor="@color/glass_pill_stroke"
+            app:boxStrokeColor="?attr/colorPrimary"
             app:startIconDrawable="@drawable/outline_edit_24"
-            app:startIconTint="@color/glass_accent">
+            app:startIconTint="?attr/colorPrimary">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/template_name"

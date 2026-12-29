@@ -17,7 +17,7 @@
         android:alpha="0.7"
         android:importantForAccessibility="no"
         android:src="@drawable/outline_android_24"
-        app:tint="@color/glass_accent" />
+        app:tint="?attr/colorPrimary" />
 
     <TextView
         android:id="@+id/list_empty_text"

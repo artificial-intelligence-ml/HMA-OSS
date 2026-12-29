@@ -15,16 +15,21 @@ import androidx.preference.PreferenceViewHolder
 import androidx.recyclerview.widget.RecyclerView
 import icu.nullptr.hidemyapplist.ui.util.applyBottomWindowInsets
 import icu.nullptr.hidemyapplist.ui.util.dpToPx
-import org.frknkrc44.hma_oss.R
+import org.frknkrc44.hma_oss.ui.activity.MainActivity
+import org.frknkrc44.hma_oss.ui.glass.GlassDrawables
+import org.frknkrc44.hma_oss.ui.glass.GlassPalette
+import org.frknkrc44.hma_oss.ui.glass.GlassStyle
 
 abstract class EdgeToEdgePreferenceFragment : PreferenceFragmentCompat() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val densityPadTop = 8.dpToPx.toInt()
         val horizontalGap = 14.dpToPx.toInt()
-        val verticalGap = 4.dpToPx.toInt()
-        val categoryTopGap = 10.dpToPx.toInt()
+        val verticalGap = 5.dpToPx.toInt()
+        val categoryTopGap = 12.dpToPx.toInt()
 
+        view.background = null
+        listView.background = null
         listView.clipToPadding = false
         listView.overScrollMode = View.OVER_SCROLL_NEVER
         listView.setPadding(listView.paddingLeft, densityPadTop, listView.paddingRight, listView.paddingBottom)
@@ -55,12 +60,13 @@ abstract class EdgeToEdgePreferenceFragment : PreferenceFragmentCompat() {
 
     @SuppressLint("RestrictedApi")
     override fun onCreateAdapter(preferenceScreen: PreferenceScreen): RecyclerView.Adapter<*> {
+        val ctx = requireContext()
+        val palette = (activity as? MainActivity)?.glassPalette ?: GlassPalette.from(ctx)
         return object : PreferenceGroupAdapter(preferenceScreen) {
             override fun onBindViewHolder(holder: PreferenceViewHolder, position: Int) {
                 super.onBindViewHolder(holder, position)
                 val pref = getItem(position)
                 val itemView = holder.itemView
-                val ctx = itemView.context
                 val titleView = itemView.findViewById<View>(android.R.id.title) as? TextView
                 val summaryView = itemView.findViewById<View>(android.R.id.summary) as? TextView
                 val iconView = itemView.findViewById<View>(android.R.id.icon) as? ImageView
@@ -70,26 +76,32 @@ abstract class EdgeToEdgePreferenceFragment : PreferenceFragmentCompat() {
                     itemView.clipToOutline = false
                     itemView.alpha = 1f
                     titleView?.apply {
-                        setTextColor(ctx.getColor(R.color.glass_accent))
+                        setTextColor(palette.accent)
                         alpha = 1f
                     }
-                    summaryView?.setTextColor(ctx.getColor(R.color.glass_text_secondary))
+                    summaryView?.setTextColor(palette.textSecondary)
                 } else {
                     val enabled = pref?.isEnabled != false
                     val contentAlpha = if (enabled) 1f else 0.45f
-                    itemView.setBackgroundResource(R.drawable.bg_glass_row)
-                    itemView.clipToOutline = true
+                    itemView.background = GlassDrawables.panel(
+                        context = itemView.context,
+                        palette = palette,
+                        style = GlassStyle.ROW,
+                        cornerRadiusDp = 18f,
+                        ripple = true,
+                    )
+                    itemView.clipToOutline = false
                     itemView.alpha = 1f
                     titleView?.apply {
-                        setTextColor(ctx.getColor(R.color.glass_text_primary))
+                        setTextColor(palette.textPrimary)
                         alpha = contentAlpha
                     }
                     summaryView?.apply {
-                        setTextColor(ctx.getColor(R.color.glass_text_secondary))
+                        setTextColor(palette.textSecondary)
                         alpha = contentAlpha
                     }
                     iconView?.apply {
-                        imageTintList = ColorStateList.valueOf(ctx.getColor(R.color.glass_accent))
+                        imageTintList = ColorStateList.valueOf(palette.accent)
                         alpha = contentAlpha
                     }
                 }

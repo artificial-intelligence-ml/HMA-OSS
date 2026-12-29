@@ -17,5 +17,5 @@
 
     <color name="switch_accent_enabled">@color/glass_accent</color>
     <color name="switch_accent_disabled">#4D94A3B8</color>
-    <color name="switch_neutral">#CC182433</color>
+    <color name="switch_neutral">#66475569</color>
 </resources>

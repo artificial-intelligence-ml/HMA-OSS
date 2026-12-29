@@ -53,7 +53,7 @@
                 android:paddingVertical="2dp"
                 android:text="@string/enabled"
                 android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                android:textColor="@color/glass_accent"
+                android:textColor="?attr/colorPrimary"
                 android:textStyle="bold"
                 android:visibility="gone"
                 tools:visibility="visible" />
@@ -77,6 +77,6 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_vertical"
         android:button="@drawable/check_box"
-        android:buttonTint="@color/glass_accent"
+        android:buttonTint="?attr/colorPrimary"
         android:clickable="false" />
 </LinearLayout>

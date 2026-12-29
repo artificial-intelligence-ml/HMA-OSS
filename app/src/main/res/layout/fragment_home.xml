@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_glass_canvas"
     android:orientation="vertical"
     tools:context=".ui.fragment.HomeFragment">
 
-    <!-- Top header bar (top inset applied in HomeFragment so horizontal padding is preserved) -->
+    <!-- Top header bar (top inset applied in HomeFragment preserving horizontal padding) -->
     <LinearLayout
         android:id="@+id/header_bar"
         android:layout_width="match_parent"
@@ -24,9 +22,9 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:letterSpacing="-0.025"
             android:text="@string/app_name"
-            android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium"
-            android:textColor="@color/glass_text_primary"
+            android:textSize="26sp"
             android:textStyle="bold" />
 
         <TextView
@@ -34,42 +32,37 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:background="@drawable/bg_glass_pill"
             android:ellipsize="end"
             android:fontFeatureSettings="tnum"
+            android:letterSpacing="0.02"
             android:maxLines="1"
-            android:maxWidth="140dp"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="5dp"
-            android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
-            android:textColor="@color/glass_accent"
+            android:maxWidth="148dp"
+            android:paddingHorizontal="13dp"
+            android:paddingVertical="6dp"
+            android:textSize="12sp"
             android:textStyle="bold"
-            tools:text="oss-48" />
+            tools:text="HEAD-594df0c8" />
 
         <FrameLayout
             android:id="@+id/nav_settings"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
             android:layout_marginStart="10dp"
-            android:background="@drawable/bg_glass_icon_button"
             android:clickable="true"
-            android:clipToOutline="true"
             android:contentDescription="@string/title_settings"
-            android:elevation="4dp"
-            android:focusable="true"
-            android:foreground="?attr/selectableItemBackgroundBorderless">
+            android:focusable="true">
 
             <ImageView
+                android:id="@+id/nav_settings_icon"
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
-                android:src="@drawable/outline_settings_24"
-                app:tint="@color/glass_text_primary" />
+                android:src="@drawable/outline_settings_24" />
         </FrameLayout>
     </LinearLayout>
 
-    <!-- Scrollable center content -->
+    <!-- Scrollable center content (inherits dynamic GlassCanvasDrawable from MainActivity window) -->
     <ScrollView
         android:id="@+id/home_scroll"
         android:layout_width="match_parent"
@@ -84,7 +77,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="16dp">
+            android:paddingBottom="20dp">
 
             <include
                 android:id="@+id/status_card"
@@ -96,7 +89,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="16dp"
                 android:orientation="vertical">
 
                 <LinearLayout
@@ -147,51 +140,26 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Wide Filter Stats Glass Row -->
+            <!-- Wide Filter Logs Glass Pill (mini vertical bar chart on left, chevron on right) -->
             <LinearLayout
                 android:id="@+id/nav_logs"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_glass_card"
+                android:layout_marginTop="14dp"
                 android:clickable="true"
-                android:clipToOutline="true"
-                android:elevation="4dp"
                 android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
-                android:minHeight="64dp"
+                android:minHeight="62dp"
                 android:orientation="horizontal"
                 android:paddingHorizontal="18dp"
                 android:paddingVertical="14dp">
-
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/outline_assignment_24"
-                    app:tint="@color/glass_accent" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_marginEnd="12dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="@string/title_filter_logs"
-                    android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                    android:textColor="@color/glass_text_primary"
-                    android:textStyle="bold" />
 
                 <!-- Static mini 5-bar preview (zero animation) -->
                 <LinearLayout
                     android:id="@+id/stats_mini_bars"
                     android:layout_width="wrap_content"
                     android:layout_height="24dp"
-                    android:layout_marginEnd="10dp"
                     android:gravity="bottom"
                     android:importantForAccessibility="no"
                     android:orientation="horizontal">
@@ -199,49 +167,54 @@
                     <View
                         android:id="@+id/bar_pm"
                         android:layout_width="4dp"
-                        android:layout_height="18dp"
-                        android:layout_marginEnd="3dp"
-                        android:background="@drawable/bg_glass_bar" />
+                        android:layout_height="10dp"
+                        android:layout_marginEnd="3dp" />
 
                     <View
                         android:id="@+id/bar_al"
                         android:layout_width="4dp"
-                        android:layout_height="12dp"
-                        android:layout_marginEnd="3dp"
-                        android:background="@drawable/bg_glass_bar"
-                        android:alpha="0.75" />
+                        android:layout_height="16dp"
+                        android:layout_marginEnd="3dp" />
 
                     <View
                         android:id="@+id/bar_set"
                         android:layout_width="4dp"
                         android:layout_height="22dp"
-                        android:layout_marginEnd="3dp"
-                        android:background="@drawable/bg_glass_bar"
-                        android:alpha="0.6" />
+                        android:layout_marginEnd="3dp" />
 
                     <View
                         android:id="@+id/bar_inst"
                         android:layout_width="4dp"
-                        android:layout_height="9dp"
-                        android:layout_marginEnd="3dp"
-                        android:background="@drawable/bg_glass_bar"
-                        android:alpha="0.45" />
+                        android:layout_height="13dp"
+                        android:layout_marginEnd="3dp" />
 
                     <View
                         android:id="@+id/bar_other"
                         android:layout_width="4dp"
-                        android:layout_height="6dp"
-                        android:background="@drawable/bg_glass_bar"
-                        android:alpha="0.35" />
+                        android:layout_height="18dp" />
                 </LinearLayout>
 
+                <TextView
+                    android:id="@+id/nav_logs_title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="12dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:letterSpacing="-0.01"
+                    android:maxLines="1"
+                    android:text="@string/title_filter_logs"
+                    android:textSize="15.5sp"
+                    android:textStyle="bold" />
+
                 <ImageView
+                    android:id="@+id/nav_logs_chevron"
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:alpha="0.7"
+                    android:alpha="0.72"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/arrow_forward_ios_24px"
-                    app:tint="@color/glass_text_secondary" />
+                    android:src="@drawable/arrow_forward_ios_24px" />
             </LinearLayout>
 
         </LinearLayout>
