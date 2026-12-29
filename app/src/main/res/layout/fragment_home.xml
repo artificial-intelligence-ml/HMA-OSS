@@ -8,17 +8,18 @@
     tools:context=".ui.fragment.HomeFragment">
 
     <com.google.android.material.appbar.AppBarLayout
-        android:fitsSystemWindows="true"
-        android:background="@android:color/transparent"
         android:id="@+id/app_bar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:background="@android:color/transparent"
+        android:fitsSystemWindows="true">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?actionBarSize"
-            android:elevation="0dp" />
+            android:elevation="0dp"
+            app:titleTextAppearance="@style/TextAppearance.Material3.HeadlineSmall" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -31,20 +32,36 @@
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
+            android:id="@+id/home_content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
 
             <include
                 android:id="@+id/status_card"
                 layout="@layout/view_status_card" />
 
+            <!-- Protection section -->
+            <TextView
+                android:id="@+id/section_protection_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="28dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:letterSpacing="0.08"
+                android:text="@string/home_section_protection"
+                android:textAllCaps="true"
+                android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+                android:textColor="?colorPrimary"
+                android:textStyle="bold" />
+
             <LinearLayout
-                android:divider="@drawable/divider"
-                android:showDividers="middle"
-                android:orientation="vertical"
+                android:id="@+id/group_protection"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent">
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
                 <include
                     android:id="@+id/manage_apps"
@@ -58,6 +75,29 @@
                     android:id="@+id/manage_presets"
                     layout="@layout/view_home_item" />
 
+            </LinearLayout>
+
+            <!-- Tools section -->
+            <TextView
+                android:id="@+id/section_tools_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="28dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:letterSpacing="0.08"
+                android:text="@string/home_section_tools"
+                android:textAllCaps="true"
+                android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+                android:textColor="?colorPrimary"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/group_tools"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
                 <include
                     android:id="@+id/nav_bulk_config_wizard"
                     layout="@layout/view_home_item" />
@@ -65,6 +105,29 @@
                 <include
                     android:id="@+id/nav_logs"
                     layout="@layout/view_home_item" />
+
+            </LinearLayout>
+
+            <!-- System section -->
+            <TextView
+                android:id="@+id/section_system_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="28dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:letterSpacing="0.08"
+                android:text="@string/home_section_system"
+                android:textAllCaps="true"
+                android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+                android:textColor="?colorPrimary"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/group_system"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
                 <include
                     android:id="@+id/nav_settings"
@@ -76,34 +139,46 @@
 
             </LinearLayout>
 
-            <com.google.android.material.button.MaterialButtonGroup
-                style="@style/Widget.Material3.MaterialButtonGroup.Connected"
-                android:layout_margin="16dp"
-                android:orientation="horizontal"
+            <!-- Backup & Restore actions -->
+            <LinearLayout
+                android:id="@+id/backup_restore_row"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="20dp"
+                android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/backup_config"
-                    app:icon="@drawable/outline_backup_24"
-                    android:text="@string/home_backup_config"
-                    android:maxLines="1"
-                    android:ellipsize="end"
-                    android:layout_width="match_parent"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1" />
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:minHeight="52dp"
+                    android:text="@string/home_backup_config"
+                    app:cornerRadius="16dp"
+                    app:icon="@drawable/outline_backup_24"
+                    app:iconGravity="textStart" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/restore_config"
-                    app:icon="@drawable/outline_settings_backup_restore_24"
-                    android:text="@string/home_restore_config"
-                    android:maxLines="1"
-                    android:ellipsize="end"
-                    android:layout_width="match_parent"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1" />
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:minHeight="52dp"
+                    android:text="@string/home_restore_config"
+                    app:cornerRadius="16dp"
+                    app:icon="@drawable/outline_settings_backup_restore_24"
+                    app:iconGravity="textStart" />
 
-            </com.google.android.material.button.MaterialButtonGroup>
+            </LinearLayout>
 
         </LinearLayout>
 

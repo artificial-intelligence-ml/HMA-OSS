@@ -2,28 +2,68 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:background="?selectableItemBackground"
-    android:orientation="horizontal"
-    android:gravity="center_vertical"
-    android:paddingHorizontal="24dp"
     android:layout_width="match_parent"
-    android:layout_height="?listPreferredItemHeight"
-    tools:ignore="ContentDescription,RtlHardcoded">
+    android:layout_height="wrap_content"
+    android:background="?selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="72dp"
+    android:orientation="horizontal"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="12dp"
+    tools:ignore="ContentDescription">
+
+    <FrameLayout
+        android:id="@+id/icon_container"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="@drawable/bg_home_icon_badge">
+
+        <ImageView
+            android:id="@android:id/icon"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center"
+            tools:src="@drawable/outline_android_24" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="10dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@android:id/text1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+            tools:text="Manage apps" />
+
+        <TextView
+            android:id="@android:id/text2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textColor="?colorOnSurfaceVariant"
+            android:visibility="gone"
+            tools:text="14 configured"
+            tools:visibility="visible" />
+    </LinearLayout>
 
     <ImageView
-        android:id="@android:id/icon"
-        android:layout_weight="0"
-        android:layout_marginRight="24dp"
-        android:padding="8dp"
-        android:layout_width="@dimen/app_icon_size"
-        android:layout_height="@dimen/app_icon_size"
-        app:tint="@android:color/background_light" />
-
-    <TextView
-        android:id="@android:id/text1"
-        android:layout_weight="1"
-        android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:id="@+id/chevron"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:alpha="0.55"
+        android:importantForAccessibility="no"
+        android:src="@drawable/arrow_forward_ios_24px"
+        app:tint="?colorOnSurfaceVariant" />
 
 </LinearLayout>
