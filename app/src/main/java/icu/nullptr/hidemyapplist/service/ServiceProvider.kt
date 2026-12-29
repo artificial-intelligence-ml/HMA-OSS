@@ -20,7 +20,7 @@ class ServiceProvider : ContentProvider() {
     override fun update(p0: Uri, p1: ContentValues?, p2: String?, p3: Array<out String>?) = 0
 
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
-        if (callingPackage != "android") return null
+        if (callingPackage != "android" || android.os.Binder.getCallingUid() != icu.nullptr.hidemyapplist.common.Constants.UID_SYSTEM) return null
         val binder = extras?.getBinder("binder") ?: return null
         ServiceClient.linkService(this, binder)
         return Bundle()

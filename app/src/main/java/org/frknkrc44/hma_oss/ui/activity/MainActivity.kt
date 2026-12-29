@@ -102,7 +102,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun getLocaleAppliedContext(context: Context?): Context? {
-        val config = Configuration(hmaApp.resources.configuration)
+        val config = Configuration(context?.resources?.configuration ?: hmaApp.resources.configuration)
         config.setLocale(ConfigUtils.getLocale())
 
         return context?.createConfigurationContext(config)

@@ -28,19 +28,20 @@ class FixIssueFragment : Fragment(R.layout.fragment_fix_issue) {
             setNavigationOnClickListener { navController.popBackStack() }
         }
 
-       with(binding.list) {
-           layoutManager = LinearLayoutManager(requireContext())
-           adapter = FixIssueAdapter(requireContext(), conflictedModules.filter {
-               ServiceClient.getPackageInfo(it, 0) != null
-           })
-       }
+        with(binding.list) {
+            layoutManager = LinearLayoutManager(requireContext())
+            adapter = FixIssueAdapter(requireContext(), conflictedModules.filter {
+                ServiceClient.getPackageInfo(it, 0) != null
+            })
+        }
 
         binding.root.applyPageWindowInsets()
     }
 
-    @Suppress("unused")
-    companion object {
-        @JvmStatic
-        fun newInstance() = FixIssueFragment()
+    override fun onResume() {
+        super.onResume()
+        binding.list.adapter = FixIssueAdapter(requireContext(), conflictedModules.filter {
+            ServiceClient.getPackageInfo(it, 0) != null
+        })
     }
 }

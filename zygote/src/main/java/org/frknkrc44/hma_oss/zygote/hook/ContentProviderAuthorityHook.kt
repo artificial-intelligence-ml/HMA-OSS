@@ -2,14 +2,12 @@ package org.frknkrc44.hma_oss.zygote.hook
 
 import android.app.ContentProviderHolder
 import android.os.Binder
-import android.os.Build
 import icu.nullptr.hidemyapplist.common.Constants
 import icu.nullptr.hidemyapplist.common.Utils.getUserFromCallingUid
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.PackageManagerUtils.resolveContentProviderCompat
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.binderLocalScope
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
-import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.ACTIVITY_MANAGER_SERVICE_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.CONTENT_PROVIDER_HELPER_CLASS
 
 class ContentProviderAuthorityHook : IFrameworkHook {
@@ -29,7 +27,7 @@ class ContentProviderAuthorityHook : IFrameworkHook {
                 CONTENT_PROVIDER_HELPER_CLASS,
                 "getContentProviderImpl",
                 handleAfterThrows = true,
-                hookBefore = hookBefore@{ _, frame, hookData ->
+                hookBefore = hookBefore@{ methodName, frame, hookData ->
                     val rawAuth = frame.getArgument(2) as? String ?: return@hookBefore hookData.doSkipAfter()
                     val cleanAuth = rawAuth.substringAfterLast('@')
                     if (cleanAuth == SETTINGS_AUTHORITY || cleanAuth == Constants.PROVIDER_AUTHORITY) {
@@ -47,8 +45,24 @@ class ContentProviderAuthorityHook : IFrameworkHook {
 
                     val authUserId = if ('@' in rawAuth) {
                         rawAuth.substringBefore('@').toIntOrNull()
-                    } else null
+                    } else {
+                        frame.getArgument(8) as? Int
+                    }
                     val userId = authUserId ?: getUserFromCallingUid(callingUid)
+
+                    // Block before invoking original so hidden apps are not launched and no connection leaks.
+                    val preResolvedPkg = binderLocalScope {
+                        runCatching {
+                            pms.resolveContentProviderCompat(cleanAuth, 0L, userId)?.packageName
+                        }.getOrNull()
+                    }
+                    if (preResolvedPkg != null && service.shouldHide(caller, preResolvedPkg)) {
+                        logD(TAG) { "@$methodName: pre-blocking authority $cleanAuth ($preResolvedPkg) from $caller" }
+                        dataHolder.putShouldHideUidCache(callingUid, caller, preResolvedPkg)
+                        service.increasePMFilterCount(caller)
+                        hookData.result = null
+                        return@hookBefore hookData.doSkipAfter()
+                    }
 
                     hookData.sharedData[SHARED_CALLER] = caller
                     hookData.sharedData[SHARED_UID] = callingUid

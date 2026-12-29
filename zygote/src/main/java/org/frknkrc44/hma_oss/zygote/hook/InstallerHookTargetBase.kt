@@ -41,14 +41,16 @@ abstract class InstallerHookTargetBase : IFrameworkHook {
     }
 
     protected val psPackageInfo by lazy {
-        try {
-            pms.getPackageInfoCompat(
-                VENDING_PACKAGE_NAME,
-                PackageManager.GET_SIGNING_CERTIFICATES.toLong(),
-                0
-            )
-        } catch (_: Throwable) {
-            null
+        org.frknkrc44.hma_oss.zygote.util.ServiceUtils.binderLocalScope {
+            try {
+                pms.getPackageInfoCompat(
+                    VENDING_PACKAGE_NAME,
+                    PackageManager.GET_SIGNING_CERTIFICATES.toLong(),
+                    0
+                )
+            } catch (_: Throwable) {
+                null
+            }
         }
     }
 
@@ -128,7 +130,7 @@ abstract class InstallerHookTargetBase : IFrameworkHook {
             hookAllBefore(
                 arrayOf(org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PACKAGE_INSTALLER_SERVICE_CLASS),
                 arrayOf("createSessionInternal"),
-            ) { methodName, frame, hookData ->
+            ) { methodName, frame, _ ->
                 val callingUid = Binder.getCallingUid()
                 if (getAppIdFromCallingUid(callingUid) == Constants.UID_SYSTEM) return@hookAllBefore
 
@@ -143,13 +145,10 @@ abstract class InstallerHookTargetBase : IFrameworkHook {
                     getIntField(params, "mode")
                 }.getOrDefault(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
 
-                logD(TAG) { "@$methodName: hiding $target (mode=$mode) from $caller" }
-                service.increasePMFilterCount(caller)
-
-                if (mode == PackageInstaller.SessionParams.MODE_INHERIT_EXISTING) {
-                    hookData.throwable = createMissingBasePackageException()
-                } else {
-                    // For MODE_FULL_INSTALL, clear appPackageName so validation behaves like an uninstalled target.
+                // For MODE_INHERIT_EXISTING, let validateApkInstallLocked throw the exact AOSP exception.
+                if (mode != PackageInstaller.SessionParams.MODE_INHERIT_EXISTING) {
+                    logD(TAG) { "@$methodName: clearing appPackageName for $target (mode=$mode) from $caller" }
+                    service.increasePMFilterCount(caller)
                     try {
                         org.frknkrc44.hma_oss.zygote.util.ZLUtils.setObjectField(params, "appPackageName", null)
                     } catch (_: Throwable) {}
@@ -179,7 +178,8 @@ abstract class InstallerHookTargetBase : IFrameworkHook {
 
                 val session = runCatching {
                     val mSessions = getObjectField(frame.thisObject, "mSessions") as? android.util.SparseArray<*>
-                    mSessions?.get(sessionId)
+                        ?: return@runCatching null
+                    synchronized(mSessions) { mSessions.get(sessionId) }
                 }.getOrNull() ?: return@hookAllBefore
 
                 val params = runCatching { getObjectField(session, "params") }.getOrNull()

@@ -70,14 +70,15 @@ class ImmHook : IFrameworkHook {
 
     private fun resolveInputMethodInfo(component: ComponentName): InputMethodInfo {
         return resolveIMInfo(component.packageName) ?: try {
-            val appInfo = packageManager.getApplicationInfo(component.packageName, 0)
-
-            InputMethodInfo(
-                component.packageName,
-                component.className,
-                appInfo.loadLabel(packageManager),
-                null,
-            )
+            binderLocalScope {
+                val appInfo = packageManager.getApplicationInfo(component.packageName, 0)
+                InputMethodInfo(
+                    component.packageName,
+                    component.className,
+                    appInfo.loadLabel(packageManager),
+                    null,
+                )
+            }
         } catch (_: Throwable) {
             resolveIMInfo(GBOARD_PACKAGE_NAME)
                 ?: binderLocalScope {
@@ -234,7 +235,7 @@ class ImmHook : IFrameworkHook {
 
                 val pkg = imiId.substringBefore('/')
 
-                val enabledIMs = imManager?.enabledInputMethodList ?: emptyList()
+                val enabledIMs = binderLocalScope { imManager?.enabledInputMethodList } ?: emptyList()
                 if (service.shouldHide(caller, pkg)) {
                     val list = mutableListOf<InputMethodSubtype>().apply {
                         enabledIMs.forEach {
@@ -270,9 +271,11 @@ class ImmHook : IFrameworkHook {
         if (!isIMExists(fakeIMInfo.packageName)) {
             warnNotInstalledKeyboard("handleSettings", fakeIMInfo.packageName)
         }
-        val enabled = runCatching {
-            imManager?.getEnabledInputMethodSubtypeList(fakeIMInfo, true)
-        }.getOrNull() ?: emptyList()
+        val enabled = binderLocalScope {
+            runCatching {
+                imManager?.getEnabledInputMethodSubtypeList(fakeIMInfo, true)
+            }.getOrNull()
+        } ?: emptyList()
 
         when (replacementItem.name) {
             Settings.Secure.ENABLED_INPUT_METHODS -> {
@@ -323,7 +326,11 @@ class ImmHook : IFrameworkHook {
         frame: EmulatedStackFrame,
         hookData: HookData,
     ) {
-        val userId = frame.getArgument(1) as? Int ?: 0
+        val userId = if (frame.type().parameterCount() > 1) {
+            frame.getArgument(1) as? Int ?: 0
+        } else {
+            getCallingUser()
+        }
         if (userId != getCallingUser()) return
 
         val callingApps = getPackagesForUidLocal()
@@ -333,9 +340,11 @@ class ImmHook : IFrameworkHook {
             logD(TAG) { "@$methodName: spoofed input method subtype for ${callingApps.contentToString()}" }
 
             val fakeIMInfo = getFakeInputMethodInfo(caller)
-            val enabled = runCatching {
-                imManager?.getEnabledInputMethodSubtypeList(fakeIMInfo, true)
-            }.getOrNull()
+            val enabled = binderLocalScope {
+                runCatching {
+                    imManager?.getEnabledInputMethodSubtypeList(fakeIMInfo, true)
+                }.getOrNull()
+            }
 
             hookData.result = enabled?.firstOrNull()
                 ?: if (fakeIMInfo.subtypeCount > 0) fakeIMInfo.getSubtypeAt(0) else null

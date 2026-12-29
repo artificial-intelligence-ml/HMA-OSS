@@ -48,6 +48,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private val binding by viewBinding(FragmentHomeBinding::bind)
     private var serviceWaitJob: Job? = null
     private var statsBarJob: Job? = null
+    private var dialogJob: Job? = null
+    private var activeDialog: androidx.appcompat.app.AlertDialog? = null
     private val numberFormat by lazy { NumberFormat.getIntegerInstance() }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -113,7 +115,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         waitForService()
 
-        viewLifecycleOwner.lifecycleScope.launch {
+        dialogJob?.cancel()
+        dialogJob = viewLifecycleOwner.lifecycleScope.launch {
             loadDialogs()
         }
     }
@@ -123,6 +126,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         serviceWaitJob = null
         statsBarJob?.cancel()
         statsBarJob = null
+        dialogJob?.cancel()
+        dialogJob = null
         super.onStop()
     }
 
@@ -326,6 +331,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     private suspend fun loadDialogs() {
+        if (activeDialog?.isShowing == true) return
         if (PrefManager.enableInternet == ENABLE_INTERNET_UNKNOWN) {
             loadEnableInternetDialog()
             return
@@ -335,20 +341,26 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     private fun loadEnableInternetDialog() {
-        MaterialAlertDialogBuilder(requireContext())
+        if (!isAdded || !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) return
+        if (activeDialog?.isShowing == true) return
+        val dialog = MaterialAlertDialogBuilder(requireContext())
             .setCancelable(false)
             .setTitle(R.string.settings_enable_internet)
             .setMessage(R.string.settings_enable_internet_summary)
             .setPositiveButton(R.string.yes) { _, _ ->
                 PrefManager.enableInternet = ENABLE_INTERNET_ON
-                viewLifecycleOwner.lifecycleScope.launch {
+                dialogJob?.cancel()
+                dialogJob = viewLifecycleOwner.lifecycleScope.launch {
                     loadUpdateDialog()
                 }
             }
             .setNegativeButton(R.string.no) { _, _ ->
                 PrefManager.enableInternet = ENABLE_INTERNET_OFF
             }
-            .show()
+            .setOnDismissListener { activeDialog = null }
+            .create()
+        activeDialog = dialog
+        dialog.show()
     }
 
     private suspend fun loadUpdateDialog() {
@@ -359,8 +371,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         val updateInfo = fetchLatestUpdate() ?: return
         if (updateInfo.versionName != BuildConfig.VERSION_NAME) {
-            if (!isAdded || context == null) return
-            MaterialAlertDialogBuilder(requireContext())
+            if (!isAdded || context == null || !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) return
+            if (activeDialog?.isShowing == true) return
+            val dialog = MaterialAlertDialogBuilder(requireContext())
                 .setCancelable(false)
                 .setTitle(getString(R.string.home_new_update, updateInfo.versionName))
                 .setMessage(updateInfo.content)
@@ -374,14 +387,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 }
                 .setNegativeButton(android.R.string.cancel, null)
                 .setOnDismissListener {
+                    activeDialog = null
                     hmaApp.updateDialogSkipped = true
                 }
-                .show()
+                .create()
+            activeDialog = dialog
+            dialog.show()
         }
-    }
-
-    companion object {
-        @JvmStatic
-        fun newInstance() = HomeFragment()
     }
 }

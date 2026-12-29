@@ -85,64 +85,112 @@ object PackageHelper {
         invalidateCache()
     }
 
+    @Volatile
+    private var refreshJob: kotlinx.coroutines.Job? = null
+
     fun invalidateCache(
         onFinished: ((Throwable?) -> Unit)? = null
     ) {
-        hmaApp.globalScope.launch {
+        refreshJob?.cancel()
+        refreshJob = hmaApp.globalScope.launch {
+            var error: Throwable? = null
             isRefreshing.emit(true)
-            val cache = withContext(Dispatchers.IO) {
-                val pm = hmaApp.packageManager
-                val profiles = ServiceClient.userProfiles
-                    ?: intArrayOf(getCallingUser())
+            try {
+                val cache = withContext(Dispatchers.IO) {
+                    if (ServiceClient.serviceVersion <= 0) {
+                        throw IllegalStateException("Service not connected")
+                    }
+                    val pm = hmaApp.packageManager
+                    val profiles = ServiceClient.userProfiles
+                        ?: intArrayOf(getCallingUser())
 
-                mutableMapOf<String, PackageCache>().also { cacheMap ->
-                    for (userProfile: Int in profiles) {
-                        val packages = ServiceClient.getPackageNames(userProfile) ?: arrayOf<String>()
-                        for (packageName in packages) {
-                            if (packageName in Constants.packagesShouldNotHide) continue
-                            val packageInfo = try {
-                                ServiceClient.getPackageInfo(packageName, userProfile)!!
-                            } catch (_: Throwable) {
-                                continue
-                            }
-                            packageInfo.applicationInfo?.let { appInfo ->
-                                val label = pm.getApplicationLabel(appInfo).toString()
-                                val icon = loadAppIconFromAppInfo(appInfo)
-                                if (cacheMap.containsKey(packageName)) {
-                                    cacheMap[packageName]?.userIds?.add(userProfile)
-                                } else {
-                                    cacheMap[packageName] = PackageCache(
-                                        packageInfo,
-                                        label,
-                                        icon,
-                                        HashSet<Int>().apply { add(userProfile) }
-                                    )
+                    mutableMapOf<String, PackageCache>().also { cacheMap ->
+                        for (userProfile: Int in profiles) {
+                            val packages = ServiceClient.getPackageNames(userProfile)
+                                ?: throw IllegalStateException("Failed to fetch package list for user $userProfile")
+                            for (packageName in packages) {
+                                if (packageName in Constants.packagesShouldNotHide) continue
+                                val packageInfo = try {
+                                    ServiceClient.getPackageInfo(packageName, userProfile)
+                                } catch (_: Throwable) {
+                                    null
+                                } ?: continue
+                                packageInfo.applicationInfo?.let { appInfo ->
+                                    val label = pm.getApplicationLabel(appInfo).toString()
+                                    val icon = loadAppIconFromAppInfo(appInfo)
+                                    if (cacheMap.containsKey(packageName)) {
+                                        cacheMap[packageName]?.userIds?.add(userProfile)
+                                    } else {
+                                        cacheMap[packageName] = PackageCache(
+                                            packageInfo,
+                                            label,
+                                            icon,
+                                            HashSet<Int>().apply { add(userProfile) }
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
-            }
-            packageCache.emit(cache)
-            appList.emit(cache.keys.toList())
-            isRefreshing.emit(false)
-        }.apply {
-            if (onFinished != null) {
-                invokeOnCompletion(onFinished)
+                packageCache.emit(cache)
+                appList.emit(cache.keys.toList())
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                error = cancelled
+                throw cancelled
+            } catch (t: Throwable) {
+                error = t
+                Log.w(TAG, "Failed to refresh package cache", t)
+                if (packageCache.replayCache.isEmpty()) {
+                    packageCache.emit(emptyMap())
+                    appList.emit(emptyList())
+                }
+            } finally {
+                withContext(kotlinx.coroutines.NonCancellable) {
+                    isRefreshing.emit(false)
+                    if (onFinished != null) {
+                        withContext(Dispatchers.Main) {
+                            onFinished(error)
+                        }
+                    }
+                }
             }
         }
     }
 
     suspend fun sortList(firstComparator: Comparator<String>) {
-        var comparator = when (PrefManager.appFilter_sortMethod) {
-            PrefManager.SortMethod.BY_LABEL -> Comparators.byLabel
-            PrefManager.SortMethod.BY_PACKAGE_NAME -> Comparators.byPackageName
-            PrefManager.SortMethod.BY_INSTALL_TIME -> Comparators.byInstallTime
-            PrefManager.SortMethod.BY_UPDATE_TIME -> Comparators.byUpdateTime
+        val snapshot = getCacheNoThrow()
+        val currentList = appList.first()
+        val sortMethod = PrefManager.appFilter_sortMethod
+        val reverseOrder = PrefManager.appFilter_reverseOrder
+        val sorted = withContext(Dispatchers.Default) {
+            val locale = getLocale()
+            val collator = Collator.getInstance(locale)
+            val byPkg = Comparator<String> { o1, o2 ->
+                collator.compare(o1.lowercase(locale), o2.lowercase(locale))
+            }
+            var comparator = when (sortMethod) {
+                PrefManager.SortMethod.BY_LABEL -> Comparator<String> { o1, o2 ->
+                    val n1 = (snapshot[o1]?.label ?: o1).lowercase(locale)
+                    val n2 = (snapshot[o2]?.label ?: o2).lowercase(locale)
+                    collator.compare(n1, n2).takeIf { it != 0 } ?: byPkg.compare(o1, o2)
+                }
+                PrefManager.SortMethod.BY_PACKAGE_NAME -> byPkg
+                PrefManager.SortMethod.BY_INSTALL_TIME -> Comparator<String> { o1, o2 ->
+                    val t1 = snapshot[o1]?.info?.firstInstallTime ?: Long.MIN_VALUE
+                    val t2 = snapshot[o2]?.info?.firstInstallTime ?: Long.MIN_VALUE
+                    t2.compareTo(t1).takeIf { it != 0 } ?: byPkg.compare(o1, o2)
+                }
+                PrefManager.SortMethod.BY_UPDATE_TIME -> Comparator<String> { o1, o2 ->
+                    val t1 = snapshot[o1]?.info?.lastUpdateTime ?: Long.MIN_VALUE
+                    val t2 = snapshot[o2]?.info?.lastUpdateTime ?: Long.MIN_VALUE
+                    t2.compareTo(t1).takeIf { it != 0 } ?: byPkg.compare(o1, o2)
+                }
+            }
+            if (reverseOrder) comparator = comparator.reversed()
+            currentList.sortedWith(firstComparator.then(comparator))
         }
-        if (PrefManager.appFilter_reverseOrder) comparator = comparator.reversed()
-        val list = appList.first().sortedWith(firstComparator.then(comparator))
-        appList.emit(list)
+        appList.emit(sorted)
     }
 
     private suspend fun getCacheNoThrow() = try {
@@ -150,6 +198,8 @@ object PackageHelper {
     } catch (_: Throwable) {
         mapOf()
     }
+
+    fun hasNonEmptyCache() = packageCache.replayCache.firstOrNull()?.isNotEmpty() == true
 
     fun exists(packageName: String) = runBlocking {
         getCacheNoThrow().contains(packageName)

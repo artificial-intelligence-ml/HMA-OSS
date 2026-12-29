@@ -7,6 +7,7 @@ import androidx.annotation.RequiresApi
 import icu.nullptr.hidemyapplist.common.Constants.FAKE_INSTALLATION_SOURCE_SYSTEM
 import icu.nullptr.hidemyapplist.common.Constants.FAKE_INSTALLATION_SOURCE_USER
 import icu.nullptr.hidemyapplist.common.Constants.VENDING_PACKAGE_NAME
+import icu.nullptr.hidemyapplist.common.Utils.getAppIdFromCallingUid
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.lastWithType
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.callMethod
@@ -77,7 +78,8 @@ open class InstallerHookTarget33 : InstallerHookTargetBase() {
                     }
                 ) { _, _, ret ->
                     when (ret) {
-                        FAKE_INSTALLATION_SOURCE_USER -> hookData.result = callingUid == psPackageInfo?.applicationInfo?.uid
+                        FAKE_INSTALLATION_SOURCE_USER -> hookData.result =
+                            getAppIdFromCallingUid(callingUid) == psPackageInfo?.applicationInfo?.uid?.let(::getAppIdFromCallingUid)
                         FAKE_INSTALLATION_SOURCE_SYSTEM -> hookData.result = false
                     }
                 }

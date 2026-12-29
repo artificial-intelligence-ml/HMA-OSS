@@ -12,6 +12,7 @@ import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.returnType
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.ACCESSIBILITY_SERVICE_CLASS
+import java.util.concurrent.ConcurrentHashMap
 
 class AccessibilityHook : IFrameworkHook {
     override val TAG = "AccessibilityHook"
@@ -19,8 +20,8 @@ class AccessibilityHook : IFrameworkHook {
     private val globalUserIds = arrayOf(-2, -3)
     private val allowedUserIds get() = arrayOf(getCallingUser()) + globalUserIds
 
-    private val userClients = mutableMapOf<Int, MutableSet<IBinder>>()
-    private val globalClients = mutableSetOf<IBinder>()
+    private val userClients = ConcurrentHashMap<Int, MutableSet<IBinder>>()
+    private val globalClients: MutableSet<IBinder> = ConcurrentHashMap.newKeySet()
 
     override fun load() {
         hooker.apply {
@@ -126,7 +127,7 @@ class AccessibilityHook : IFrameworkHook {
         return if (userId in globalUserIds) {
             globalClients
         } else {
-            userClients.computeIfAbsent(userId) { mutableSetOf() }
+            userClients.computeIfAbsent(userId) { ConcurrentHashMap.newKeySet() }
         }
     }
 

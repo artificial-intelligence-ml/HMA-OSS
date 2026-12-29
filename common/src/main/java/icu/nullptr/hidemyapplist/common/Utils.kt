@@ -70,9 +70,14 @@ object Utils {
     }
 
     fun checkAPKFiles(appInfo: ApplicationInfo, onZipFile: (String, ZipFile) -> Boolean): Boolean {
-        return setOf(appInfo.sourceDir, appInfo.publicSourceDir).any { filePath ->
-            ZipFile(filePath).use { zipFile -> onZipFile(filePath, zipFile) }
-        }
+        return listOfNotNull(appInfo.sourceDir, appInfo.publicSourceDir)
+            .distinct()
+            .filter { it.isNotEmpty() && java.io.File(it).isFile }
+            .any { filePath ->
+                runCatching {
+                    ZipFile(filePath).use { zipFile -> onZipFile(filePath, zipFile) }
+                }.getOrDefault(false)
+            }
     }
 
     @Suppress("DestructuringDeclaration")
@@ -82,7 +87,11 @@ object Utils {
         settingsTemplates.removeIfWithCount { _, template -> template.settingsList.isEmpty() }
 
         // STEP 2: Remove mismatching items
-        for (app in scope.values) {
+        val configsToClean = buildList(scope.size + 1) {
+            addAll(scope.values)
+            defaultConfig?.let(::add)
+        }
+        for (app in configsToClean) {
             app.applyTemplates.removeIfWithCount { !templates.containsKey(it) }
             app.applyPresets.removeIfWithCount { it !in AppPresets.instance.presetNames }
             app.applySettingTemplates.removeIfWithCount { !settingsTemplates.containsKey(it) }

@@ -24,13 +24,15 @@ class AppPresetFragment : AppSelectFragment() {
 
     override fun sortList() {
         viewLifecycleOwner.lifecycleScope.launch {
-            val packages = sortPresetList()
+            val snapshot = adapter.packages.toList()
+            val packages = sortPresetList(snapshot)
             adapter.packages.sync(packages)
             applyFilter()
+            binding.swipeRefresh.isRefreshing = PackageHelper.refreshing
         }
     }
 
-    private suspend fun sortPresetList(): List<String> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+    private suspend fun sortPresetList(snapshot: List<String>): List<String> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
         var comparator = when (PrefManager.appFilter_sortMethod) {
             PrefManager.SortMethod.BY_LABEL -> Comparators.byLabel
             PrefManager.SortMethod.BY_PACKAGE_NAME -> Comparators.byPackageName
@@ -39,7 +41,7 @@ class AppPresetFragment : AppSelectFragment() {
         }
         if (PrefManager.appFilter_reverseOrder) comparator = comparator.reversed()
 
-        adapter.packages.sortedWith(firstComparator.then(comparator))
+        snapshot.sortedWith(firstComparator.then(comparator))
     }
 
     override fun invalidateCache() {
@@ -52,8 +54,14 @@ class AppPresetFragment : AppSelectFragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             binding.swipeRefresh.isRefreshing = true
-            adapter.updateList()
-            sortList()
+            try {
+                adapter.updateList()
+                val snapshot = adapter.packages.toList()
+                adapter.packages.sync(sortPresetList(snapshot))
+                applyFilter()
+            } finally {
+                binding.swipeRefresh.isRefreshing = PackageHelper.refreshing
+            }
         }
     }
 }

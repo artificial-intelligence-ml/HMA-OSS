@@ -77,30 +77,26 @@ class BroadcastHook : IFrameworkHook {
         if (service.shouldHideActivityLaunch(caller, targetApp)) {
             logD(TAG) { "@$methodName: insecure query from $caller, target: ${component ?: targetApp}" }
 
-            if (modernHooks) {
-                for (i in receivers.indices) skipDelivery(record, i)
-            } else {
-                (receivers as MutableList<*>).clear()
-            }
+            for (i in receivers.indices) skipDelivery(record, i)
 
             service.increaseALFilterCount(caller)
         }
     }
 
     private fun skipDelivery(record: Any, index: Int) {
-        if (setDeliveryStateMethod == null) {
-            setDeliveryStateMethod = getDeclaredMethods(record.javaClass).firstOrNull {
-                it.name == "setDeliveryState"
-            }
-            setDeliveryStateMethod?.isAccessible = true
-        }
+        val method = setDeliveryStateMethod ?: getDeclaredMethods(record.javaClass).firstOrNull {
+            it.name == "setDeliveryState"
+        }?.also {
+            it.isAccessible = true
+            setDeliveryStateMethod = it
+        } ?: return
 
-        val retValue: Array<Any> = when (setDeliveryStateMethod?.parameterCount ?: 0) {
+        val retValue: Array<Any> = when (method.parameterCount) {
             3 -> arrayOf(index, 2, "sender policy")
             4 -> arrayOf(index, 2, "sender policy", -1)
             else -> return
         }
 
-        setDeliveryStateMethod?.invoke(record, *retValue)
+        method.invoke(record, *retValue)
     }
 }

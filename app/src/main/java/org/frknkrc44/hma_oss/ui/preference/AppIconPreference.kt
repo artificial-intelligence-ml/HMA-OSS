@@ -40,6 +40,9 @@ class AppIconPreference(context: Context, attrs: AttributeSet?) : Preference(con
 
             val appIconSelector: RadioGroup = view.findViewById(R.id.app_icon_selector)
 
+            val viewIds = IntArray(allAppIcons.size) { View.generateViewId() }
+            val controlsEnabled = isEnabled && !PrefManager.hideIcon
+
             for (idx in 0 ..< allAppIcons.size) {
                 val radioButton = object : AppCompatRadioButton(context) {
                     init {
@@ -51,7 +54,8 @@ class AppIconPreference(context: Context, attrs: AttributeSet?) : Preference(con
                             setMargins(padding, padding, padding, padding)
                         }
 
-                        id = idx
+                        id = viewIds[idx]
+                        this.isEnabled = controlsEnabled
                         gravity = Gravity.CENTER_VERTICAL
                         text = ""
                         buttonDrawable = allAppIcons[idx].first.asDrawableFixed(context, 64)
@@ -88,11 +92,17 @@ class AppIconPreference(context: Context, attrs: AttributeSet?) : Preference(con
 
             val selected = findEnabledAppComponent(context)
             if (selected != null) {
-                appIconSelector.check(allAppIcons.indexOfFirst { it.second == selected.className })
+                val idx = allAppIcons.indexOfFirst { it.second == selected.className }
+                if (idx >= 0) {
+                    appIconSelector.check(viewIds[idx])
+                }
             }
 
             appIconSelector.setOnCheckedChangeListener { _, checkedId ->
-                setEnabledComponent(allAppIcons[checkedId].second)
+                val idx = viewIds.indexOf(checkedId)
+                if (idx in allAppIcons.indices && isEnabled && !PrefManager.hideIcon) {
+                    setEnabledComponent(allAppIcons[idx].second)
+                }
             }
 
             parent.addView(view)

@@ -48,7 +48,8 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
     private val trimConfig get() = binding.switchTrimConfig.isChecked
     private val overwriteApps get() = binding.switchOverwriteApps.isChecked
     private val overwriteTemplates get() = binding.switchOverwriteTemplates.isChecked
-    private val overwriteSettingsTemplates get() = binding.switchOverwriteTemplates.isChecked
+    private val overwriteSettingsTemplates get() = binding.switchOverwriteSettingsTemplates.isChecked
+    private var initializedFromConfig = false
 
     private enum class BRCategory {
         APP,
@@ -61,7 +62,11 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
     private val backupSAFLauncher =
         registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) backup@{ uri ->
             if (uri == null) return@backup
-            val output = contentResolver.openOutputStream(uri)
+            val output = try {
+                contentResolver.openOutputStream(uri)
+            } catch (_: Throwable) {
+                null
+            }
 
             if (output == null) showToast(R.string.home_export_failed)
             else {
@@ -74,11 +79,19 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
                         importedConfig = newConfig
                     }
 
-                    showToast(R.string.home_exported)
-                    output.write(importedConfig.toString().toByteArray())
-                    output.close()
+                    val exported = try {
+                        output.use { it.write(importedConfig.toString().toByteArray()) }
+                        true
+                    } catch (_: Throwable) {
+                        false
+                    }
 
-                    navController.navigateUp()
+                    if (exported) {
+                        showToast(R.string.home_exported)
+                        navController.navigateUp()
+                    } else {
+                        showToast(R.string.home_export_failed)
+                    }
                 }
             }
         }
@@ -91,15 +104,16 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
             }
 
             try {
-                val backupContent = contentResolver
-                    .openInputStream(uri)!!.reader().use { it.readText() }
+                val inputStream = contentResolver.openInputStream(uri)
+                    ?: throw IllegalStateException("Unable to open backup file")
+                val backupContent = inputStream.reader().use { it.readText() }
                 importedConfig = JsonConfig.parse(backupContent)
+                initializedFromConfig = false
                 loadScreenContents()
             } catch (cause: Throwable) {
                 showToast(R.string.home_import_file_damaged)
                 cause.printStackTrace()
-                navController.navigateUp()
-                onImportFailed(cause)
+                onImportFailed(cause, navigateBackOnDismiss = true)
             }
         }
 
@@ -117,10 +131,10 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
             onMenuOptionSelected = ::onMenuOptionSelected
         )
 
-        if (isBackupMode) {
-            importedConfig = ConfigManager.getRawConfig(true)
+        if (::importedConfig.isInitialized) {
             loadScreenContents()
-        }  else if (::importedConfig.isInitialized) {
+        } else if (isBackupMode) {
+            importedConfig = ConfigManager.getRawConfig(true)
             loadScreenContents()
         } else {
             binding.mainLayout.isVisible = false
@@ -150,9 +164,22 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
     private fun loadScreenContents() {
         binding.mainLayout.isVisible = true
 
-        markedForBackup[BRCategory.APP]!!.addAll(importedConfig.scope.keys)
-        markedForBackup[BRCategory.TEMPLATE]!!.addAll(importedConfig.templates.keys)
-        markedForBackup[BRCategory.SETTINGS_TEMPLATE]!!.addAll(importedConfig.settingsTemplates.keys)
+        val shouldInitDefaults = !initializedFromConfig
+        if (shouldInitDefaults) {
+            initializedFromConfig = true
+            markedForBackup[BRCategory.APP]!!.apply {
+                clear()
+                addAll(importedConfig.scope.keys)
+            }
+            markedForBackup[BRCategory.TEMPLATE]!!.apply {
+                clear()
+                addAll(importedConfig.templates.keys)
+            }
+            markedForBackup[BRCategory.SETTINGS_TEMPLATE]!!.apply {
+                clear()
+                addAll(importedConfig.settingsTemplates.keys)
+            }
+        }
 
         with(binding.manageApps) {
             text = getString(R.string.backup_restore_apps)
@@ -176,8 +203,11 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
         }
 
         with(binding.switchSettings) {
-            isChecked = importedConfig.configVersion != CONFIG_VERSION_NO_SETTINGS
-            isEnabled = isChecked
+            val canIncludeSettings = importedConfig.configVersion != CONFIG_VERSION_NO_SETTINGS
+            if (shouldInitDefaults) {
+                isChecked = canIncludeSettings
+            }
+            isEnabled = canIncludeSettings
             setText(
                 if (isBackupMode) R.string.backup_restore_backup_settings
                 else R.string.backup_restore_restore_settings
@@ -190,7 +220,7 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
 
         with(binding.switchOverwriteApps) {
             isVisible = !isBackupMode
-            isChecked = true
+            if (shouldInitDefaults) isChecked = true
 
             setOnCheckedChangeListener { _, value ->
                 setText(
@@ -205,7 +235,7 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
 
         with(binding.switchOverwriteTemplates) {
             isVisible = !isBackupMode
-            isChecked = true
+            if (shouldInitDefaults) isChecked = true
 
             setOnCheckedChangeListener { _, value ->
                 setText(
@@ -220,7 +250,7 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
 
         with(binding.switchOverwriteSettingsTemplates) {
             isVisible = !isBackupMode
-            isChecked = true
+            if (shouldInitDefaults) isChecked = true
 
             setOnCheckedChangeListener { _, value ->
                 setText(
@@ -281,9 +311,9 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
             .setTitle(title)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(android.R.string.ok) { _, _ ->
-                val category = markedForBackup[category]
-                category!!.clear()
-                category.addAll(items.mapIndexedNotNull { i, name ->
+                val targetSet = markedForBackup[category]!!
+                targetSet.clear()
+                targetSet.addAll(items.mapIndexedNotNull { i, name ->
                     if (checked[i]) name else null
                 })
 
@@ -305,47 +335,49 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
         dialog.show()
     }
 
-    private fun onRestore() = try {
+    private fun onRestore() {
         clearNotImportedItems {
-            if (!overwriteApps || !overwriteTemplates) {
-                val config = ConfigManager.getRawConfig(false)
+            try {
+                if (!overwriteApps || !overwriteTemplates || !overwriteSettingsTemplates) {
+                    val config = ConfigManager.getRawConfig(false)
 
-                if (!overwriteApps) {
-                    config.scope.forEach {
-                        importedConfig.scope.putIfAbsent(it.key, it.value)
+                    if (!overwriteApps) {
+                        config.scope.forEach {
+                            importedConfig.scope.putIfAbsent(it.key, it.value)
+                        }
+                    }
+
+                    if (!overwriteTemplates) {
+                        config.templates.forEach {
+                            importedConfig.templates.putIfAbsent(it.key, it.value)
+                        }
+                    }
+
+                    if (!overwriteSettingsTemplates) {
+                        config.settingsTemplates.forEach {
+                            importedConfig.settingsTemplates.putIfAbsent(it.key, it.value)
+                        }
                     }
                 }
 
-                if (!overwriteTemplates) {
-                    config.templates.forEach {
-                        importedConfig.templates.putIfAbsent(it.key, it.value)
-                    }
+                val currentConfig = ConfigManager.getRawConfig(true)
+                if (!includeSettings || importedConfig.configVersion == CONFIG_VERSION_NO_SETTINGS) {
+                    currentConfig.scope.sync(importedConfig.scope)
+                    currentConfig.templates.sync(importedConfig.templates)
+                    currentConfig.settingsTemplates.sync(importedConfig.settingsTemplates)
+
+                    ConfigManager.importConfig(currentConfig.toString())
+                } else {
+                    importedConfig.disabledHooks.sync(currentConfig.disabledHooks)
+                    ConfigManager.importConfig(importedConfig.toString())
                 }
 
-                if (!overwriteSettingsTemplates) {
-                    config.settingsTemplates.forEach {
-                        importedConfig.settingsTemplates.putIfAbsent(it.key, it.value)
-                    }
-                }
+                showToast(R.string.home_import_successful)
+                navController.navigateUp()
+            } catch (cause: Throwable) {
+                onImportFailed(cause)
             }
-
-            val currentConfig = ConfigManager.getRawConfig(true)
-            if (!includeSettings || importedConfig.configVersion == CONFIG_VERSION_NO_SETTINGS) {
-                currentConfig.scope.sync(importedConfig.scope)
-                currentConfig.templates.sync(importedConfig.templates)
-                currentConfig.settingsTemplates.sync(importedConfig.settingsTemplates)
-
-                ConfigManager.importConfig(currentConfig.toString())
-            } else {
-                importedConfig.disabledHooks.sync(currentConfig.disabledHooks)
-                ConfigManager.importConfig(importedConfig.toString())
-            }
-
-            showToast(R.string.home_import_successful)
-            navController.navigateUp()
         }
-    } catch (cause: Throwable) {
-        onImportFailed(cause)
     }
 
     private fun clearNotImportedItems(onFinish: () -> Unit) {
@@ -375,10 +407,11 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
             progressDialog.show()
 
             ConfigManager.clearUninstalledAppConfigs(importedConfig) {
+                runCatching {
+                    if (progressDialog.isShowing) progressDialog.dismiss()
+                }
                 if (!isAdded || view == null) return@clearUninstalledAppConfigs
                 viewLifecycleOwner.lifecycleScope.launch {
-                    if (progressDialog.isShowing) progressDialog.dismiss()
-
                     onFinish()
                 }
             }
@@ -397,20 +430,26 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
         }
     }
 
-    private fun onImportFailed(cause: Throwable) {
+    private fun onImportFailed(cause: Throwable, navigateBackOnDismiss: Boolean = false) {
+        if (!isAdded) return
         val context = requireContext()
+        val finishIfNeeded = {
+            if (navigateBackOnDismiss && isAdded) {
+                navController.navigateUp()
+            }
+        }
 
         MaterialAlertDialogBuilder(context)
             .setCancelable(false)
             .setTitle(R.string.home_import_failed)
             .setMessage(cause.message)
-            .setPositiveButton(android.R.string.ok, null)
+            .setPositiveButton(android.R.string.ok) { _, _ -> finishIfNeeded() }
             .setNegativeButton(R.string.show_crash_log) { _, _ ->
                 MaterialAlertDialogBuilder(context)
                     .setCancelable(false)
                     .setTitle(R.string.home_import_failed)
                     .setMessage(cause.stackTraceToString())
-                    .setPositiveButton(android.R.string.ok, null)
+                    .setPositiveButton(android.R.string.ok) { _, _ -> finishIfNeeded() }
                     .show()
             }
             .show()

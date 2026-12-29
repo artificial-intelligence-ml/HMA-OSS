@@ -18,7 +18,9 @@ class AppScopeAdapter(
     inner class ViewHolder(view: AppItemView) : AppSelectAdapter.ViewHolder(view) {
         init {
             view.setOnClickListener {
-                val packageName = filteredList[absoluteAdapterPosition]
+                val pos = absoluteAdapterPosition
+                if (pos == androidx.recyclerview.widget.RecyclerView.NO_POSITION) return@setOnClickListener
+                val packageName = filteredList.getOrNull(pos) ?: return@setOnClickListener
                 packageName.isChecked = !packageName.isChecked
                 view.isChecked = packageName.isChecked
             }

@@ -38,6 +38,7 @@ class AppDataIsolationHook : IFrameworkHook {
         private const val FIRST_API_LEVEL_PROP = "ro.product.first_api_level"
     }
 
+    @Volatile
     private var voldHookSkipped = false
 
     private val processRecordIntClass: Class<*> by lazy {

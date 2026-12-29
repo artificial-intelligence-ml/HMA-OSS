@@ -9,6 +9,7 @@ import icu.nullptr.hidemyapplist.common.Utils.getUserFromCallingUid
 import org.frknkrc44.hma_oss.common.BuildConfig
 import org.frknkrc44.hma_oss.zygote.util.ActivityManagerUtils.getContentProviderExternal
 import org.frknkrc44.hma_oss.zygote.util.ActivityManagerUtils.registerUidObserver
+import org.frknkrc44.hma_oss.zygote.util.ActivityManagerUtils.removeContentProviderExternal
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logE
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logI
@@ -30,12 +31,15 @@ object UserService {
                 return
             }
 
+            val token = android.os.Binder()
+            var acquired = false
             try {
                 val userId = getUserFromCallingUid(uid)
 
                 logD(TAG) { "Calculated user id: $userId" }
 
-                val provider = getContentProviderExternal(PROVIDER_AUTHORITY, userId) ?: return
+                val provider = getContentProviderExternal(PROVIDER_AUTHORITY, userId, token) ?: return
+                acquired = true
                 val extras = Bundle()
                 extras.putBinder("binder", service)
                 val attr = AttributionSource.Builder(1000).setPackageName("android").build()
@@ -47,6 +51,10 @@ object UserService {
                 logI(TAG) { "Send binder to app" }
             } catch (e: Throwable) {
                 logE(TAG, e) { "onUidActive" }
+            } finally {
+                if (acquired) {
+                    removeContentProviderExternal(PROVIDER_AUTHORITY, token)
+                }
             }
         }
     }

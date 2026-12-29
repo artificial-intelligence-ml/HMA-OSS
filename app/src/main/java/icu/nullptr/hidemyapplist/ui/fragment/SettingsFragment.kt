@@ -179,9 +179,9 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
         }
     }
 
-    class DataIsolationPreferenceFragment(private val preferenceDataStore: PreferenceDataStore) : EdgeToEdgePreferenceFragment() {
+    class DataIsolationPreferenceFragment : EdgeToEdgePreferenceFragment() {
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
-            preferenceManager.preferenceDataStore = preferenceDataStore
+            preferenceManager.preferenceDataStore = SettingsPreferenceDataStore()
             setPreferencesFromResource(R.xml.settings_data_isolation, rootKey)
 
             findPreference<SwitchPreferenceCompat>("appDataIsolation")?.let {
@@ -259,12 +259,11 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
                     else -> getString(R.string.settings_data_isolation_unsupported)
                 }
                 it.setOnPreferenceClickListener { _ ->
-                    val dataStore = preferenceManager.preferenceDataStore ?: return@setOnPreferenceClickListener false
                     parentFragmentManager.beginTransaction()
                         .withAnimations()
                         .replace(
                             R.id.settings_container,
-                            DataIsolationPreferenceFragment(dataStore)
+                            DataIsolationPreferenceFragment()
                         )
                         .addToBackStack(null)
                         .commit()
@@ -370,13 +369,11 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
                             progressDialog.show()
 
                             ConfigManager.clearUninstalledAppConfigs { isSuccess ->
-                                if (!isAdded || view == null) return@clearUninstalledAppConfigs
-                                viewLifecycleOwner.lifecycleScope.launch {
+                                runCatching {
                                     if (progressDialog.isShowing) progressDialog.dismiss()
-
-                                    if (isSuccess) {
-                                        showToast(android.R.string.ok)
-                                    }
+                                }
+                                if (isSuccess && isAdded && view != null) {
+                                    showToast(android.R.string.ok)
                                 }
                             }
                         }
@@ -455,9 +452,14 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
                     .setTitle(R.string.settings_force_clean_env)
                     .setMessage(R.string.settings_is_clean_env_summary)
                     .setPositiveButton(android.R.string.ok) { _, _ ->
-                        val result = SuUtils.execPrivileged("rm -rf /data/misc/hide_my_applist*")
-                        if (result) showToast(R.string.settings_force_clean_env_toast_successful)
-                        else showToast(R.string.settings_permission_denied)
+                        viewLifecycleOwner.lifecycleScope.launch {
+                            val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                SuUtils.execPrivileged("rm -rf /data/misc/hide_my_applist*")
+                            }
+                            if (!isAdded || view == null) return@launch
+                            if (result) showToast(R.string.settings_force_clean_env_toast_successful)
+                            else showToast(R.string.settings_permission_denied)
+                        }
                     }
                     .setNegativeButton(android.R.string.cancel, null)
                     .show()

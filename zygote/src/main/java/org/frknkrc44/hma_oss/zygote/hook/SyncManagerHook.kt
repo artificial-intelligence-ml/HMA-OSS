@@ -1,6 +1,7 @@
 package org.frknkrc44.hma_oss.zygote.hook
 
 import android.content.SyncAdapterType
+import android.content.SyncInfo
 import icu.nullptr.hidemyapplist.common.Utils.getCallingUser
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.PackageManagerUtils.resolveContentProviderCompat
@@ -37,8 +38,9 @@ class SyncManagerHook : IFrameworkHook {
                 }
             }
 
+            // getCurrentSyncs / getCurrentSyncsAsUser live on ContentService, and SyncInfo.authority is a public field.
             hookAllAfter(
-                arrayOf(SYNC_MANAGER_CLASS),
+                arrayOf("com.android.server.content.ContentService"),
                 arrayOf("getCurrentSyncs", "getCurrentSyncsAsUser"),
             ) { methodName, _, hookData ->
                 val caller = getPackagesForUidLocal().firstOrNull {
@@ -50,10 +52,9 @@ class SyncManagerHook : IFrameworkHook {
                 if (list.isEmpty()) return@hookAllAfter
                 val userId = getCallingUser()
                 val filtered = list.filterNot { info ->
-                    if (info == null) return@filterNot false
+                    val authority = (info as? SyncInfo)?.authority ?: return@filterNot false
                     val pkg = binderLocalScope {
                         runCatching {
-                            val authority = callMethod(info, "getAuthority") as? String ?: return@runCatching null
                             pms.resolveContentProviderCompat(authority, 0L, userId)?.packageName
                         }.getOrNull()
                     }

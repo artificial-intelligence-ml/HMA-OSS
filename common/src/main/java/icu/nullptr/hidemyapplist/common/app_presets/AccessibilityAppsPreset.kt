@@ -3,6 +3,7 @@ package icu.nullptr.hidemyapplist.common.app_presets
 import android.content.pm.ApplicationInfo
 import icu.nullptr.hidemyapplist.common.AppPresets
 import icu.nullptr.hidemyapplist.common.Utils.checkAPKFiles
+import icu.nullptr.hidemyapplist.common.Utils.isSystemApp
 
 class AccessibilityAppsPreset(private val appPresets: AppPresets) : BasePreset(NAME) {
     companion object {
@@ -13,6 +14,8 @@ class AccessibilityAppsPreset(private val appPresets: AppPresets) : BasePreset(N
     override val exactPackageNames = setOf<String>()
 
     override fun canBeAddedIntoPreset(appInfo: ApplicationInfo): Boolean {
+        if (appInfo.isSystemApp()) return false
+
         // skip detector apps
         if (appPresets.containsPackage(DetectorAppsPreset.NAME, appInfo.packageName)) {
             return false

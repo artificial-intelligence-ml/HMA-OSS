@@ -184,16 +184,16 @@ class MiscServicesHook : IFrameworkHook {
                 }
             }
 
-            // RoleManager.isRoleHeld
+            // RoleManager.isRoleHeld(String roleName, String packageName)
             hookAllAfter(
                 serviceClasses("role", ROLE_MANAGER_SERVICE_CLASS),
                 arrayOf("isRoleHeld"),
             ) { methodName, frame, hookData ->
                 if (hookData.result != true) return@hookAllAfter
-                val pkg = frame.dumpArgs(skipFirst = true).firstOrNull { it is String } as? String
+                val pkg = frame.getArgument(2) as? String ?: return@hookAllAfter
                 val callingPkgs = getPackagesForUidLocal()
                 val caller = callingPkgs.firstOrNull { service.isHookEnabled(it) } ?: return@hookAllAfter
-                if (pkg != null && pkg != caller && service.shouldHide(caller, pkg)) {
+                if (pkg != caller && service.shouldHide(caller, pkg)) {
                     logD(TAG) { "@$methodName: hiding role held by $pkg from $caller" }
                     service.increasePMFilterCount(caller)
                     hookData.result = false
@@ -245,7 +245,8 @@ class MiscServicesHook : IFrameworkHook {
                 val filtered = list.filterNot { token ->
                     if (token == null) return@filterNot false
                     val pkg = runCatching {
-                        callMethod(token, "getPackageName") as? String
+                        val controller = callMethod(token, "getBinder") ?: return@runCatching null
+                        callMethod(controller, "getPackageName") as? String
                     }.getOrNull()
                     service.shouldHide(caller, pkg)
                 }

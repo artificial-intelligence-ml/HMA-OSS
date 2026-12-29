@@ -42,10 +42,11 @@ class AppPresetAdapter(
 
     private inner class PresetFilter : Filter() {
 
-        override fun performFiltering(constraint: CharSequence): FilterResults {
+        override fun performFiltering(constraint: CharSequence?): FilterResults {
+            val snapshot = packages.toList()
             return runBlocking {
-                val constraintLowered = constraint.toString().trim().lowercase()
-                val filteredList = packages.filter {
+                val constraintLowered = constraint?.toString()?.trim()?.lowercase().orEmpty()
+                val filteredList = snapshot.filter {
                     if (constraintLowered.isEmpty()) return@filter true
 
                     if (it.lowercase().contains(constraintLowered)) return@filter true

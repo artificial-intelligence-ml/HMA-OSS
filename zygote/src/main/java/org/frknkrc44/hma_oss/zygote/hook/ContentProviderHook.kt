@@ -184,13 +184,14 @@ class ContentProviderHook : IFrameworkHook {
 
                     when (method) {
                         "GET_global", "GET_secure", "GET_system" -> {
-                            val replacement = service.getSpoofedSetting(caller, name, database)
+                            val settingName = name ?: return@hookAfter
+                            val (replaced, spoofed) = resolveSetting(caller, database, settingName)
                             val returnVal = hookData.result as? Bundle
                             val realValue = returnVal?.getString(Settings.NameValueTable.VALUE)
-                            if (replacement != null && realValue != null) {
-                                logD(TAG) { "@spoofSettings CALL $name in $database replaced for $caller" }
+                            if (replaced && realValue != null) {
+                                logD(TAG) { "@spoofSettings CALL $settingName in $database replaced for $caller" }
                                 (Bundle(returnVal)).apply {
-                                    putString(Settings.NameValueTable.VALUE, replacement.value)
+                                    putString(Settings.NameValueTable.VALUE, spoofed)
                                     hookData.result = this
                                 }
 

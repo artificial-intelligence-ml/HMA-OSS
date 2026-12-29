@@ -33,6 +33,8 @@ suspend fun fetchLatestUpdate(): UpdateInfo? = withContext(Dispatchers.IO) {
             content = json.optString("body"),
             downloadUrl = downloadUrl,
         )
+    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        throw cancelled
     } catch (_: Throwable) {
         null
     } finally {

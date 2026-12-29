@@ -19,7 +19,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.zip.ZipFile
 
 class AppPresets private constructor() {
-    private val presetList = ConcurrentHashMap<String, BasePreset>()
+    private val presetList = LinkedHashMap<String, BasePreset>()
     private val allAppsCache = ConcurrentHashMap.newKeySet<String>()
     private val manifestDataCache = ConcurrentHashMap<String, String>()
 
@@ -30,21 +30,19 @@ class AppPresets private constructor() {
     }
 
     fun readManifest(packageName: String, zipFile: ZipFile): String {
-        // Run gc immediately if runs out of free memory
-        if (Runtime.getRuntime().freeMemory() < 2048000) {
+        val runtime = Runtime.getRuntime()
+        val availableMem = runtime.maxMemory() - (runtime.totalMemory() - runtime.freeMemory())
+        if (availableMem < 8L * 1024L * 1024L || manifestDataCache.size > 64) {
             manifestDataCache.clear()
-            System.gc()
-            loggerFunction?.invoke(Log.VERBOSE) { "@readManifest tried to clear the memory" }
+            loggerFunction?.invoke(Log.VERBOSE) { "@readManifest cleared manifest cache" }
         }
 
         var cache = manifestDataCache[packageName]
         if (cache == null) {
             loggerFunction?.invoke(Log.VERBOSE) { "@readManifest cache is null, reading manifest for $packageName" }
 
-            val manifestFile = zipFile.getInputStream(
-                zipFile.getEntry("AndroidManifest.xml")
-            )
-            val manifestBytes = manifestFile.use { it.readBytes() }
+            val entry = zipFile.getEntry("AndroidManifest.xml") ?: return ""
+            val manifestBytes = zipFile.getInputStream(entry).use { it.readBytes() }
             cache = String(manifestBytes, Charsets.US_ASCII)
             manifestDataCache[packageName] = cache
         } else {
@@ -66,7 +64,7 @@ class AppPresets private constructor() {
     }
 
     fun exportCache() = PresetCache().apply {
-        presetList.forEach { (k, v) -> cache[k] = v.packageNames.toMutableList() }
+        presetList.forEach { (k, v) -> cache[k] = v.packageNames.toMutableSet() }
         riskyPackageCache.addAll(RiskyPackageUtils.instance.exportCache())
         allAppsList.addAll(allAppsCache)
     }
@@ -127,48 +125,51 @@ class AppPresets private constructor() {
     fun handlePackageAdded(
         pms: IPackageManager,
         packageName: String,
+        userId: Int = 0,
         onModifyCache: (preset: String) -> Unit,
-    ) {
+    ): Boolean {
+        val appInfo = pms.getPackageInfoCompat(packageName, 0, userId)?.applicationInfo
         allAppsCache.add(packageName)
 
-        if (presetList.any { it.value.containsPackage(packageName) }) {
-            return
+        if (appInfo == null || packageName in Constants.packagesShouldNotHide) {
+            return false
         }
 
-        var appInfo: ApplicationInfo? = null
         var addedInAList = false
 
-        presetList.forEach {
-            if (!it.value.containsPackage(packageName)) {
-                if (appInfo == null)
-                    appInfo = pms.getPackageInfoCompat(packageName, 0, 0)?.applicationInfo
+        try {
+            addedInAList = try {
+                RiskyPackageUtils.instance.tryToAddIntoGMSConnectionList(appInfo) {
+                    loggerFunction?.invoke(Log.DEBUG) { it }
+                }
+            } catch (cause: Throwable) {
+                loggerFunction?.invoke(Log.ERROR) { cause.toString() }
+                false
+            }
+
+            presetList.forEach { (presetName, preset) ->
+                if (preset.containsPackage(packageName)) return@forEach
+                if (preset is AccessibilityAppsPreset && appInfo.isSystemApp()) return@forEach
 
                 try {
-                    if (appInfo != null && it.value.addPackageInfoPreset(appInfo)) {
-                        onModifyCache(it.key)
-                        loggerFunction?.invoke(Log.DEBUG) { "Package $packageName added into ${it.key}!" }
+                    if (preset.addPackageInfoPreset(appInfo)) {
+                        onModifyCache(presetName)
+                        loggerFunction?.invoke(Log.DEBUG) { "Package $packageName added into $presetName!" }
                         addedInAList = true
                     }
                 } catch (cause: Throwable) {
                     loggerFunction?.invoke(Log.ERROR) { cause.toString() }
                 }
             }
+
+            if (addedInAList) {
+                loggerFunction?.invoke(Log.DEBUG) { "Package add event handled for $packageName!" }
+            }
+        } finally {
+            manifestDataCache.clear()
         }
 
-        if (appInfo == null)
-            appInfo = pms.getPackageInfoCompat(packageName, 0, 0)?.applicationInfo
-
-        if (appInfo != null)
-            addedInAList = RiskyPackageUtils.instance.tryToAddIntoGMSConnectionList(appInfo) {
-                loggerFunction?.invoke(Log.DEBUG) { it }
-            } || addedInAList
-
-        if (addedInAList)
-            loggerFunction?.invoke(Log.DEBUG) { "Package add event handled for $packageName!" }
-
-        manifestDataCache.clear()
-
-        return
+        return addedInAList
     }
 
     fun handlePackageRemoved(

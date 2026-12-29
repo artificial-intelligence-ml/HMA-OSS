@@ -29,9 +29,6 @@ class ZygoteHook : IFrameworkHook {
             config.forceMountData &&
             isAppDataIsolationEnabled(config)
 
-    @Volatile
-    private var isModern: Boolean? = null
-
     override fun load() {
         hooker.apply {
             hookBefore(
@@ -72,14 +69,11 @@ class ZygoteHook : IFrameworkHook {
     }
 
     private fun hookIntoZygoteProcess(frame: EmulatedStackFrame) {
-        if (isModern == null) {
-            isModern = frame.type().parameterCount() < 3
-        }
-
+        val modern = frame.type().parameterCount() < 3
         val args = frame.dumpArgs()
-        logD(TAG) { "@startZygoteProcess: Starting ${args.contentToString()}, modern: $isModern" }
+        logD(TAG) { "@startZygoteProcess: Starting ${args.contentToString()}, modern: $modern" }
 
-        if (isModern!!) {
+        if (modern) {
             hookIntoZygoteProcessModern(frame, args)
         } else {
             hookIntoZygoteProcessLegacy(frame, args)

@@ -35,6 +35,7 @@ class PmsHookPMN : IFrameworkHook {
 
                 var filteredEntryCount = 0
                 for (i in uids.indices) {
+                    if (i >= names.size) break
                     val name = names[i]?.takeIf { it.isNotEmpty() } ?: continue
                     val queries = if (name.startsWith("shared:")) {
                         resolvePackageNames(name.removePrefix("shared:")).toTypedArray()

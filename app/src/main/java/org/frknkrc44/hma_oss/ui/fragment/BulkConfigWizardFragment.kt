@@ -76,9 +76,7 @@ class BulkConfigWizardFragment : Fragment(R.layout.fragment_bulk_config_wizard) 
             setOnClickListener {
                 if (viewModel.appliedAppList.value.isEmpty()) return@setOnClickListener
 
-                for (pkg in viewModel.appliedAppList.value) {
-                    ConfigManager.setAppConfig(pkg, viewModel.appConfig.value)
-                }
+                ConfigManager.setAppConfigs(viewModel.appliedAppList.value, viewModel.appConfig.value)
 
                 showToast(android.R.string.ok)
                 navController.navigateUp()

@@ -1,10 +1,12 @@
 package android.app;
 
 import android.os.Binder;
+import android.os.IBinder;
+import android.os.IInterface;
 import android.os.RemoteException;
 
 @SuppressWarnings("unused")
-public interface IUidObserver {
+public interface IUidObserver extends IInterface {
 
     void onUidGone(int uid, boolean disabled) throws RemoteException;
 
@@ -18,7 +20,12 @@ public interface IUidObserver {
 
     void onUidCachedChanged(int uid, boolean cached) throws RemoteException;
 
-    abstract class Stub extends Binder implements IUidObserver {
+    void onUidProcAdjChanged(int uid, int adj) throws RemoteException;
 
+    abstract class Stub extends Binder implements IUidObserver {
+        @Override
+        public IBinder asBinder() {
+            return this;
+        }
     }
 }

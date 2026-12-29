@@ -68,7 +68,8 @@ object PrefManager {
         set(value) = pref.edit { putString(PREF_THEME_COLOR, value) }
 
     var hideIcon: Boolean
-        get() = isLauncherIconInvisible.get() == true
+        get() = isLauncherIconInvisible.replayCache.firstOrNull()
+            ?: (findEnabledAppComponent(hmaApp) == null)
         set(value) {
             val enabled = findEnabledAppComponent(hmaApp)
             if (value && enabled != null) {

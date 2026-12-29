@@ -65,6 +65,10 @@ open class UidObserverAdapter : IUidObserver.Stub() {
     }
 
     @Throws(RemoteException::class)
+    override fun onUidProcAdjChanged(uid: Int, adj: Int) {
+    }
+
+    @Throws(RemoteException::class)
     public override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
         try {
             return super.onTransact(code, data, reply, flags)

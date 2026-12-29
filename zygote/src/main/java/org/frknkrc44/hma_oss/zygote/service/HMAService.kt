@@ -25,6 +25,7 @@ import icu.nullptr.hidemyapplist.common.Utils.encoder
 import icu.nullptr.hidemyapplist.common.Utils.generateRandomString
 import icu.nullptr.hidemyapplist.common.Utils.getInstalledApplicationsCompat
 import icu.nullptr.hidemyapplist.common.Utils.getPackageInfoCompat
+import icu.nullptr.hidemyapplist.common.Utils.getUserFromCallingUid
 import icu.nullptr.hidemyapplist.common.Utils.isSystemApp
 import icu.nullptr.hidemyapplist.common.app_presets.CustomROMPreset
 import icu.nullptr.hidemyapplist.common.settings_presets.BasePreset
@@ -108,7 +109,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
     val systemApps = mutableSetOf<String>()
     private val frameworkHooks = mutableSetOf<IFrameworkHook>()
     @Volatile
-    internal var appUid = 0
+    internal var appUid = -1
         private set
 
     private var config = AtomicReference(JsonConfig())
@@ -121,8 +122,6 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             Constants.MANAGER_WORK_MODE_LOADING
         }
 
-        UserService.service = this
-
         if (searchDataDir()) {
             loadFilterCount()
             reloadConfigFromFile()
@@ -131,15 +130,15 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             saveModuleStatus()
 
             if (managerWorkMode != Constants.MANAGER_WORK_MODE_NO_HOOKS) {
+                loadPresetCache()
                 installHooks()
 
                 if (hooker.hooksWasCrashed) {
                     managerWorkMode = Constants.MANAGER_WORK_MODE_CRASHED
                 } else {
-                    loadPresetCache()
-
-                    configFileListener = object : FileObserver(configFile, CLOSE_WRITE or ATTRIB) {
+                    configFileListener = object : FileObserver(File(dataDir), CLOSE_WRITE or MOVED_TO) {
                         override fun onEvent(event: Int, path: String?) {
+                            if (path != configFile.name) return
                             if (writtenByManager.compareAndSet(true, false)) {
                                 return
                             }
@@ -162,6 +161,8 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
 
             appUid = findAndVerifyAppSignature(pms)
         }
+
+        UserService.service = this
     }
 
     private fun searchDataDir() = try {
@@ -196,6 +197,12 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
                 Random.nextInt(16, 32),
                 ('a'..'z') + ('0' .. '9').toList()
             )
+        }
+
+        File(dataDir).apply {
+            if (!exists() && !mkdirs()) {
+                throw IOException("Failed to create data directory: $dataDir")
+            }
         }
 
         configFile = File(dataDir, "config.json")
@@ -525,7 +532,9 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         if (caller == query && appConfig.excludeTargetInstallationSource) return Constants.FAKE_INSTALLATION_SOURCE_DISABLED
 
         try {
-            val installed = pms.isPackageAvailable(query, callingUser)
+            val installed = org.frknkrc44.hma_oss.zygote.util.ServiceUtils.binderLocalScope {
+                pms.isPackageAvailable(query, callingUser)
+            }
             logD(TAG) { "@shouldHideInstallationSource UID for $caller, ${callingUser}: $query, $installed" }
             if (!installed) return Constants.FAKE_INSTALLATION_SOURCE_DISABLED // invalid package installation source request
         } catch (cause: Throwable) {
@@ -631,11 +640,16 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
     override fun handlePackageEvent(eventType: String?, packageName: String?, extras: Bundle?) {
         if (eventType == null || packageName == null) return
 
+        val userId = extras?.getInt(Intent.EXTRA_UID, -1)
+            ?.takeIf { it >= 0 }
+            ?.let(::getUserFromCallingUid)
+            ?: 0
+
         AppPresets.instance.apply {
             when (eventType) {
                 Intent.ACTION_PACKAGE_ADDED -> {
                     if (packageName == BuildConfig.APP_PACKAGE_NAME && appUid < 0) {
-                        appUid = findAndVerifyAppSignature(pms)
+                        appUid = binderLocalScope { findAndVerifyAppSignature(pms) }
                     }
 
                     /**
@@ -644,34 +658,43 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
                      * - Ignore for the package updates
                      * - Ignore when the target app had a config
                      */
-                    val isDefConfigApplied = synchronized(configLock) {
+                    synchronized(configLock) {
                         val cache = getConfig()
                         val defConfig = cache.defaultConfig
                         if (defConfig != null &&
                             packageName != BuildConfig.APP_PACKAGE_NAME &&
                             extras?.getBoolean(Intent.EXTRA_REPLACING) != true &&
                             !cache.scope.containsKey(packageName)) {
-                            config.set(cache.copy(scope = LinkedHashMap(cache.scope).apply {
-                                put(packageName, defConfig)
-                            }))
-
-                            true
-                        } else {
-                            false
+                            val newConfig = cache.copy(scope = LinkedHashMap(cache.scope).apply {
+                                put(packageName, JsonConfig.AppConfig.parse(defConfig.toString()))
+                            })
+                            writeConfig(newConfig.toString(), lock = false)
                         }
-                    }
-
-                    if (isDefConfigApplied) {
-                        writeConfig(getConfig().toString())
                     }
 
                     // Handle app presets
-                    handlePackageAdded(pms, packageName) { preset ->
-                        synchronized(presetCacheLock) {
-                            if (dataHolder.addIntoPresetCache(preset, packageName)) {
-                                writePresetCache()
+                    var presetCacheChanged = false
+                    val addedToList = binderLocalScope {
+                        handlePackageAdded(pms, packageName, userId) { preset ->
+                            synchronized(presetCacheLock) {
+                                if (dataHolder.addIntoPresetCache(preset, packageName)) {
+                                    presetCacheChanged = true
+                                }
                             }
                         }
+                    }
+
+                    if (addedToList) {
+                        synchronized(presetCacheLock) {
+                            dataHolder.presetCache.allAppsList.add(packageName)
+                            if (RiskyPackageUtils.instance.appHasGMSConnection(packageName, true)) {
+                                presetCacheChanged = dataHolder.presetCache.riskyPackageCache.add(packageName) || presetCacheChanged
+                            }
+                        }
+                    }
+
+                    if (presetCacheChanged) {
+                        writePresetCache()
                     }
                 }
                 Intent.ACTION_PACKAGE_REMOVED -> {
@@ -683,11 +706,11 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
                     if (packageName == BuildConfig.APP_PACKAGE_NAME && appUid >= 0) {
                         logI(TAG) { "The manager app is uninstalled, looking for alternatives" }
 
-                        appUid = findAndVerifyAppSignature(pms)
+                        appUid = binderLocalScope { findAndVerifyAppSignature(pms) }
                     }
 
                     // Handle app presets if the app is removed entirely
-                    if (!pms.findApp(packageName)) {
+                    if (!binderLocalScope { pms.findApp(packageName) }) {
                         dataHolder.removeUidFromPackageCache(packageName)
 
                         var removedFromPresets = false
@@ -701,6 +724,9 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
                         }
 
                         if (removedFromPresets) {
+                            synchronized(presetCacheLock) {
+                                dataHolder.presetCache.allAppsList.remove(packageName)
+                            }
                             writePresetCache()
                         }
                     }

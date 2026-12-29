@@ -126,6 +126,10 @@ object ConfigManager {
         return config.templates.containsKey(name)
     }
 
+    fun hasSettingTemplate(name: String?): Boolean {
+        return config.settingsTemplates.containsKey(name)
+    }
+
     fun getTemplateList(): MutableList<TemplateInfo> {
         return config.templates.mapTo(mutableListOf()) { TemplateInfo(it.key, PTType.APP, it.value.isWhitelist) }
     }
@@ -240,9 +244,19 @@ object ConfigManager {
         saveConfig()
     }
 
+    fun setAppConfigs(packages: Collection<String>, appConfig: JsonConfig.AppConfig?) {
+        if (packages.isEmpty()) return
+        val serialized = appConfig?.toString()
+        for (pkg in packages) {
+            if (serialized == null) config.scope.remove(pkg)
+            else config.scope[pkg] = JsonConfig.AppConfig.parse(serialized)
+        }
+        saveConfig()
+    }
+
     fun clearUninstalledAppConfigs(inConfig: JsonConfig = config, onFinish: (success: Boolean) -> Unit) {
         PackageHelper.invalidateCache { throwable ->
-            if (throwable == null) {
+            if (throwable == null && PackageHelper.hasNonEmptyCache()) {
                 // --- STEP 1: Clear uninstalled app configs ---
                 val scopeRemoveCount = inConfig.scope.removeIfWithCount { packageName, _ ->
                     !PackageHelper.exists(packageName)
@@ -250,12 +264,12 @@ object ConfigManager {
 
                 // --- STEP 2: Clear uninstalled apps from extra app lists ---
                 var cleanedAppCount = 0
-                inConfig.scope.values.forEach { config ->
-                    cleanedAppCount += config.extraAppList.removeIfWithCount { packageName ->
+                inConfig.scope.values.forEach { appCfg ->
+                    cleanedAppCount += appCfg.extraAppList.removeIfWithCount { packageName ->
                         !PackageHelper.exists(packageName)
                     }
 
-                    cleanedAppCount += config.extraOppositeAppList.removeIfWithCount { packageName ->
+                    cleanedAppCount += appCfg.extraOppositeAppList.removeIfWithCount { packageName ->
                         !PackageHelper.exists(packageName)
                     }
                 }
@@ -274,7 +288,7 @@ object ConfigManager {
                     }
                 }
 
-                if ((scopeRemoveCount > 0 || cleanedAppCount > 0) && inConfig == config) {
+                if ((scopeRemoveCount > 0 || cleanedAppCount > 0) && inConfig === config) {
                     saveConfig()
                 }
 

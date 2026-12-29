@@ -47,6 +47,7 @@ abstract class BaseSettingsPTAdapter() : RecyclerView.Adapter<BaseSettingsPTAdap
                             0,
                         )
                     } else {
+                        setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0)
                         text = item.value ?: "null"
                     }
                 }

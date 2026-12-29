@@ -55,8 +55,9 @@ object PackageSettingsUtils {
 
         val sharedPackages = runCatching { getPackages(sus) }.getOrNull()
 
-        return sharedPackages?.mapNotNull { getPackageName(it) }?.toTypedArray()
+        return sharedPackages?.mapNotNull { getPackageName(it) }?.toTypedArray()?.takeIf { it.isNotEmpty() }
             ?: getPackageName(sus)?.let { arrayOf(it) }
+            ?: service?.pms?.getPackagesForUid(uid)
     }
 
     fun getPreferredActivities(userId: Int): Iterator<*>? {

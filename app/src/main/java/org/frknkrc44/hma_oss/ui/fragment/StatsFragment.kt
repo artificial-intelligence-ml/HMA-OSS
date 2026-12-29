@@ -27,27 +27,20 @@ class StatsFragment : Fragment(R.layout.fragment_logs) {
 
     private val binding by viewBinding(FragmentLogsBinding::bind)
     private val adapter by lazy {
-        StatAdapter {
-            viewLifecycleOwner.lifecycleScope.launch {
-                PackageHelper.isRefreshing
-                    .flowWithLifecycle(viewLifecycleOwner.lifecycle)
-                    .collect { isRefreshing ->
-                        if (!isRefreshing && it.wasRefreshing) {
-                            it.wasRefreshing = false
-                            updateStats()
-                        }
-                    }
-            }
-        }
+        StatAdapter { }
     }
 
     private fun updateStats() {
         binding.loadingIndicator.isVisible = PackageHelper.refreshing
 
         viewLifecycleOwner.lifecycleScope.launch {
-            val statCache = runCatching { ServiceClient.detailedFilterStats }.getOrNull()
+            val statCache = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { ServiceClient.detailedFilterStats }.getOrNull()
+            }
+            if (!isAdded || view == null) return@launch
             if (statCache == null) {
                 binding.serviceOff.visibility = View.VISIBLE
+                adapter.clearEntriesIfNotFound(emptyList())
                 return@launch
             }
 
@@ -70,9 +63,14 @@ class StatsFragment : Fragment(R.layout.fragment_logs) {
         when (item.itemId) {
             R.id.menu_refresh -> updateStats()
             R.id.menu_delete -> {
-                ServiceClient.clearFilterStats()
-                showToast(android.R.string.ok)
-                updateStats()
+                viewLifecycleOwner.lifecycleScope.launch {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        ServiceClient.clearFilterStats()
+                    }
+                    if (!isAdded || view == null) return@launch
+                    showToast(android.R.string.ok)
+                    updateStats()
+                }
             }
             R.id.menu_info -> {
                 startActivity(Intent(Intent.ACTION_VIEW).apply {
@@ -95,6 +93,18 @@ class StatsFragment : Fragment(R.layout.fragment_logs) {
         binding.list.layoutManager = LinearLayoutManager(context)
         binding.list.adapter = adapter
         binding.root.applyPageWindowInsets(binding.list)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            PackageHelper.isRefreshing
+                .flowWithLifecycle(viewLifecycleOwner.lifecycle)
+                .collect { isRefreshing ->
+                    binding.loadingIndicator.isVisible = isRefreshing
+                    if (!isRefreshing && adapter.wasRefreshing) {
+                        adapter.wasRefreshing = false
+                        updateStats()
+                    }
+                }
+        }
 
         updateStats()
     }

@@ -37,8 +37,13 @@ class FixIssueAdapter(
         fun bind(packageName: String) {
             with(context.packageManager) {
                 val appInfo = ServiceClient.getPackageInfo(packageName, 0)?.applicationInfo
-                view.text = getApplicationLabel(appInfo!!)
-                view.binding.icon.setImageDrawable(getApplicationIcon(appInfo))
+                if (appInfo != null) {
+                    view.text = getApplicationLabel(appInfo)
+                    view.binding.icon.setImageDrawable(getApplicationIcon(appInfo))
+                } else {
+                    view.text = packageName
+                    view.binding.icon.setImageResource(android.R.drawable.sym_def_app_icon)
+                }
             }
 
             @SuppressLint("UseCompatLoadingForDrawables")
@@ -83,15 +88,20 @@ class FixIssueAdapter(
             return
         }
 
-        uninstallPackage(packageName)
-        showMigrateStatusDialog(true)
+        val launched = uninstallPackage(packageName)
+        showMigrateStatusDialog(launched)
     }
 
-    private fun uninstallPackage(packageName: String) = context.startActivity(
-        Intent(Intent.ACTION_UNINSTALL_PACKAGE).apply {
-            data = "package:$packageName".toUri()
-        }
-    )
+    private fun uninstallPackage(packageName: String): Boolean = try {
+        context.startActivity(
+            Intent(Intent.ACTION_UNINSTALL_PACKAGE).apply {
+                data = "package:$packageName".toUri()
+            }
+        )
+        true
+    } catch (_: android.content.ActivityNotFoundException) {
+        false
+    }
 
     private fun showMigrateStatusDialog(success: Boolean) {
         MaterialAlertDialogBuilder(context)

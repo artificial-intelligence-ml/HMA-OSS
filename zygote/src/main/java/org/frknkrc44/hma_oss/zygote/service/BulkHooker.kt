@@ -283,7 +283,7 @@ class BulkHooker {
             logE(ZygoteEntry.TAG, it) { it.message ?: "Unknown error on hookBefore" }
         }
 
-        if (!value.replace) {
+        if (!value.replace && value.throwable == null) {
             try {
                 Transformers.invokeExactPlain(original, frame)
             } catch (it: Throwable) {

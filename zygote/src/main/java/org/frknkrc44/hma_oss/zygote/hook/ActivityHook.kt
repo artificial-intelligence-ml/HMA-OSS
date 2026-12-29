@@ -73,7 +73,9 @@ class ActivityHook : IFrameworkHook {
 
                         // one ui uses the list it passed in instead of the returned one,
                         // so drop the entries from that object too
-                        (list as? MutableList<ResolveInfo>)?.retainAll(filteredList.toSet())
+                        try {
+                            (list as? MutableList<ResolveInfo>)?.retainAll(filteredList.toSet())
+                        } catch (_: UnsupportedOperationException) {}
 
                         service.increasePMFilterCount(caller, removed)
                     }

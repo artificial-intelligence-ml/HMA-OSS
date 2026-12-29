@@ -5,7 +5,7 @@ import icu.nullptr.hidemyapplist.common.settings_presets.ReplacementItem
 
 class SettingsPresetListAdapter(name: String) : BaseSettingsPTAdapter() {
     override val items by lazy {
-        SettingsPresets.instance.getPresetByName(name)!!.settingsKVPairs.sortedBy { it.name }
+        SettingsPresets.instance.getPresetByName(name)?.settingsKVPairs?.sortedBy { it.name }.orEmpty()
     }
 
     override fun onItemClick(item: ReplacementItem) {

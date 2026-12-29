@@ -22,7 +22,10 @@ class TemplateAdapter(
     inner class ViewHolder(view: ListItemView) : RecyclerView.ViewHolder(view) {
         init {
             view.setOnClickListener {
-                onClickListener?.invoke(list[absoluteAdapterPosition])
+                val pos = absoluteAdapterPosition
+                if (pos == RecyclerView.NO_POSITION) return@setOnClickListener
+                val item = list.getOrNull(pos) ?: return@setOnClickListener
+                onClickListener?.invoke(item)
             }
         }
 

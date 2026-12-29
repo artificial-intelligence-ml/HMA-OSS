@@ -77,7 +77,7 @@ class EditSettingFragment : Fragment(R.layout.fragment_edit_setting) {
             val values = arrayOf(Constants.SETTINGS_GLOBAL, Constants.SETTINGS_SECURE, Constants.SETTINGS_SYSTEM)
             val autoCompleteTextView = editText as MaterialAutoCompleteTextView?
             autoCompleteTextView?.setSimpleItems(values)
-            autoCompleteTextView?.setText(args.database)
+            autoCompleteTextView?.setText(args.database, false)
 
             if (args.database != null) {
                 fillSettingNames(args.database!!)
@@ -90,12 +90,15 @@ class EditSettingFragment : Fragment(R.layout.fragment_edit_setting) {
 
         with(binding.settingsGroupShowAll) {
             setOnClickListener {
-                if (settingsItems.replayCache.isEmpty()) return@setOnClickListener
+                val itemsSnapshot = settingsItems.replayCache.firstOrNull() ?: return@setOnClickListener
+                if (itemsSnapshot.isEmpty()) return@setOnClickListener
 
                 MaterialAlertDialogBuilder(requireContext())
                     .setTitle(R.string.settings_templates_name)
-                    .setItems(settingsItems.get()) { _, which ->
-                        binding.settingName.editText?.setText(settingsItems.get().orEmpty()[which])
+                    .setItems(itemsSnapshot) { _, which ->
+                        itemsSnapshot.getOrNull(which)?.let {
+                            binding.settingName.editText?.setText(it)
+                        }
                     }
                     .setNegativeButton(android.R.string.cancel, null)
                     .show()

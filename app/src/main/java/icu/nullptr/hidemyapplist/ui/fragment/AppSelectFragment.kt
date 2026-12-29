@@ -33,6 +33,7 @@ abstract class AppSelectFragment : Fragment(R.layout.fragment_app_select) {
     protected abstract val adapter: AppSelectAdapter
 
     private var search = ""
+    private var emptyDataObserver: EmptyDataObserver? = null
 
     protected open fun onBack() {
         navController.navigateUp()
@@ -100,6 +101,9 @@ abstract class AppSelectFragment : Fragment(R.layout.fragment_app_select) {
 
         with(binding.toolbar.menu) {
             val searchView = findItem(R.id.menu_search).actionView as SearchView
+            if (search.isNotEmpty()) {
+                searchView.setQuery(search, false)
+            }
             searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
                 override fun onQueryTextSubmit(query: String) = false
 
@@ -136,12 +140,12 @@ abstract class AppSelectFragment : Fragment(R.layout.fragment_app_select) {
             }
         }
 
-        adapter.registerAdapterDataObserver(
-            EmptyDataObserver(
-                binding.list,
-                binding.listEmptyContainer.root
-            )
+        val observer = EmptyDataObserver(
+            binding.list,
+            binding.listEmptyContainer.root
         )
+        emptyDataObserver = observer
+        adapter.registerAdapterDataObserver(observer)
 
         viewLifecycleOwner.lifecycleScope.launch {
             PackageHelper.isRefreshing
@@ -160,6 +164,14 @@ abstract class AppSelectFragment : Fragment(R.layout.fragment_app_select) {
         binding.root.applyPageWindowInsets(binding.list)
     }
 
+    override fun onDestroyView() {
+        emptyDataObserver?.let {
+            runCatching { adapter.unregisterAdapterDataObserver(it) }
+        }
+        emptyDataObserver = null
+        super.onDestroyView()
+    }
+
     // Credit: https://medium.com/nerd-for-tech/empty-dataset-in-recyclerview-ad86833dd5c6
     inner class EmptyDataObserver(
         private val recyclerView: RecyclerView,
@@ -174,12 +186,14 @@ abstract class AppSelectFragment : Fragment(R.layout.fragment_app_select) {
         }
 
         private fun checkIfEmpty() {
+            if (!isAdded || view == null) return
             val emptyViewVisible = (recyclerView.adapter?.itemCount ?: 0) < 1
             emptyView.visibility = if (emptyViewVisible) View.VISIBLE else View.GONE
             if (emptyViewVisible) {
+                val filterOnlyEnabled = arguments?.getBoolean("filterOnlyEnabled", false) == true
                 emptyView.findViewById<TextView>(R.id.list_empty_text).text = getString(
                     when (fragmentType) {
-                        0 -> R.string.list_empty_no_enabled
+                        0 -> if (filterOnlyEnabled) R.string.list_empty_no_enabled else R.string.list_empty_no_apps
                         1 -> R.string.list_empty_preset
                         else -> R.string.list_empty_no_apps
                     }

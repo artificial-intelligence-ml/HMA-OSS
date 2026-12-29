@@ -319,7 +319,8 @@ class UsageStatsHook : IFrameworkHook {
 
             hookAfter(
                 nsCollectionClazz,
-                "getHistory"
+                "getHistory",
+                argumentCount = 10,
             ) { methodName, frame, hookData ->
                 val callingUid = frame.getArgument(10) as? Int ?: return@hookAfter
                 val caller = getPackagesForUidLocal(callingUid).firstOrNull {
@@ -341,6 +342,7 @@ class UsageStatsHook : IFrameworkHook {
                     if (last != caller) logI(TAG) { "@$methodName: query from $caller" }
                     logD(TAG) { "@$methodName: caller: $caller targets: ${targets.contentToString()}" }
 
+                    service.increasePMFilterCount(caller)
                     hookData.result = NetworkStatsHistory(
                         millis,
                         0,
@@ -358,7 +360,7 @@ class UsageStatsHook : IFrameworkHook {
                     service.isHookEnabled(it)
                 } ?: return@hookAfter
 
-                val result = hookData.result as NetworkStats
+                val result = hookData.result as? NetworkStats ?: return@hookAfter
                 val entries = mutableListOf<NetworkStats.Entry>()
                 for (i in 0 ..< result.size()) {
                     val entry = result.getValues(i, null)
@@ -368,8 +370,10 @@ class UsageStatsHook : IFrameworkHook {
                     }
                 }
 
-                if (result.size() == entries.size) return@hookAfter
+                val removed = result.size() - entries.size
+                if (removed <= 0) return@hookAfter
 
+                service.increasePMFilterCount(caller, removed)
                 hookData.result = NetworkStats(result.elapsedRealtime, entries.size).apply {
                     for (entry in entries) {
                         insertEntryCompat(entry)
@@ -400,6 +404,9 @@ class UsageStatsHook : IFrameworkHook {
                     event.className?.let { poolToRemove.add(it) }
                     event.getTaskRootPackage()?.let { poolToRemove.add(it) }
                     event.getTaskRootClass()?.let { poolToRemove.add(it) }
+                    event.getOptionalStringField("mShortcutId")?.let { poolToRemove.add(it) }
+                    event.getOptionalStringField("mNotificationChannelId")?.let { poolToRemove.add(it) }
+                    event.getOptionalStringField("mLocusId")?.let { poolToRemove.add(it) }
                 }
             }
         }
@@ -412,6 +419,9 @@ class UsageStatsHook : IFrameworkHook {
                     event.className?.let { poolToRemove.remove(it) }
                     event.getTaskRootPackage()?.let { poolToRemove.remove(it) }
                     event.getTaskRootClass()?.let { poolToRemove.remove(it) }
+                    event.getOptionalStringField("mShortcutId")?.let { poolToRemove.remove(it) }
+                    event.getOptionalStringField("mNotificationChannelId")?.let { poolToRemove.remove(it) }
+                    event.getOptionalStringField("mLocusId")?.let { poolToRemove.remove(it) }
                 }
 
                 pool.removeAll(poolToRemove)
@@ -425,12 +435,12 @@ class UsageStatsHook : IFrameworkHook {
 
             setObjectField(events, "mEventsToWrite", filtered)
             AndroidUnsafe.putInt(events, mEventCountOffset, filtered.size)
-
-            if (pool.isNotEmpty()) {
-                setObjectField(events, "mStringPool", pool.toTypedArray())
-            }
+            setObjectField(events, "mStringPool", pool.toTypedArray())
         }
     }
+
+    private fun UsageEvents.Event.getOptionalStringField(name: String): String? =
+        runCatching { getObjectField(this, name) as? String }.getOrNull()
 
     private fun UsageEvents.Event.getTaskRootPackage() =
         getObjectField(this, "mTaskRootPackage") as? String

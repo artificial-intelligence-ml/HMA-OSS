@@ -96,6 +96,15 @@ class ActivityManagerHook : IFrameworkHook {
                         } else {
                             if (visiblePkgs.size != pkgList.size) {
                                 info.pkgList = visiblePkgs.toTypedArray()
+                                val procPkg = info.processName?.substringBefore(':')
+                                if (procPkg != null && service.shouldHide(caller, procPkg)) {
+                                    val suffix = info.processName?.substringAfter(':', "")
+                                    info.processName = if (suffix.isNullOrEmpty()) {
+                                        visiblePkgs.first()
+                                    } else {
+                                        "${visiblePkgs.first()}:$suffix"
+                                    }
+                                }
                                 removed += pkgList.size - visiblePkgs.size
                             }
                             filtered.add(info)
@@ -175,7 +184,7 @@ class ActivityManagerHook : IFrameworkHook {
                     val filtered = list.filterNot { info ->
                         val pkg = runCatching {
                             org.frknkrc44.hma_oss.zygote.util.ZLUtils.getObjectField(info, "mPackageName") as? String
-                        }.getOrNull() ?: info.processName.substringBefore(':')
+                        }.getOrNull() ?: info.processName?.substringBefore(':')
                         service.shouldHide(caller, pkg)
                     }
                     val count = list.size - filtered.size
@@ -184,23 +193,6 @@ class ActivityManagerHook : IFrameworkHook {
                         service.increasePMFilterCount(caller, count)
                         hookData.result = ParceledListSlice(filtered)
                     }
-                }
-            }
-
-            // startForegroundService non-exported component probe
-            hookAllBefore(
-                classes,
-                arrayOf("startForegroundService"),
-            ) { methodName, frame, hookData ->
-                val callingUid = Binder.getCallingUid()
-                if (callingUid == Constants.UID_SYSTEM || callingUid == service.appUid) return@hookAllBefore
-                val intent = frame.dumpArgs(skipFirst = true).firstOrNull { it is Intent } as? Intent ?: return@hookAllBefore
-                val targetPkg = intent.component?.packageName ?: intent.`package` ?: return@hookAllBefore
-                val caller = findHidingCaller(targetPkg, callingUid) ?: return@hookAllBefore
-                if (service.shouldHideActivityLaunch(caller, targetPkg)) {
-                    logD(TAG) { "@$methodName: hiding foreground service start for $targetPkg from $caller" }
-                    service.increaseALFilterCount(caller)
-                    hookData.result = null
                 }
             }
 
@@ -226,7 +218,7 @@ class ActivityManagerHook : IFrameworkHook {
                         caller,
                         info.topActivity?.packageName,
                         info.baseActivity?.packageName,
-                        info.baseIntent.component?.packageName ?: info.baseIntent.`package`,
+                        info.baseIntent?.component?.packageName ?: info.baseIntent?.`package`,
                     )
                 }
                 val count = list.size - filtered.size

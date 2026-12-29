@@ -186,9 +186,28 @@ class PermissionManagerHook : PmsHookTargetBase() {
                 }
             }
 
-            // Package permission check: checkPermission(permName, pkgName, ...)
+            // PermissionManagerService takes (packageName, permissionName, ...), whereas
+            // IPackageManagerImpl / PackageManagerService take (permName, pkgName, ...).
+            val pmsOnlyClasses = arrayOf(
+                org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PMS_IPACKAGE_MANAGER_IMPL_CLASS,
+                org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PACKAGE_MANAGER_SERVICE_CLASS,
+            )
+            val permServiceClasses = arrayOf(PERMISSION_MANAGER_SERVICE_CLASS)
+
             hookAllAfter(
-                permClasses,
+                permServiceClasses,
+                arrayOf("checkPermission"),
+            ) { methodName, frame, hookData ->
+                if ((hookData.result as? Int) != PackageManager.PERMISSION_GRANTED) return@hookAllAfter
+                val targetPkg = frame.getArgument(1) as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(targetPkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: denying permission query for $targetPkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = PackageManager.PERMISSION_DENIED
+            }
+
+            hookAllAfter(
+                pmsOnlyClasses,
                 arrayOf("checkPermission"),
             ) { methodName, frame, hookData ->
                 if ((hookData.result as? Int) != PackageManager.PERMISSION_GRANTED) return@hookAllAfter
@@ -200,7 +219,19 @@ class PermissionManagerHook : PmsHookTargetBase() {
             }
 
             hookAllAfter(
-                permClasses,
+                permServiceClasses,
+                arrayOf("isPermissionRevokedByPolicy"),
+            ) { methodName, frame, hookData ->
+                if (hookData.result != true) return@hookAllAfter
+                val targetPkg = frame.getArgument(1) as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(targetPkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding policy revocation for $targetPkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = false
+            }
+
+            hookAllAfter(
+                pmsOnlyClasses,
                 arrayOf("isPermissionRevokedByPolicy"),
             ) { methodName, frame, hookData ->
                 if (hookData.result != true) return@hookAllAfter

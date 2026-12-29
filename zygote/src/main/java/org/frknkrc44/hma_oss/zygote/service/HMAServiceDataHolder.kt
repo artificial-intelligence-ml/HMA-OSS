@@ -26,7 +26,7 @@ class HMAServiceDataHolder {
     fun addIntoPresetCache(preset: String, packageName: String): Boolean {
         var returnedValue = false
 
-        returnedValue = returnedValue or (presetCache.cache[preset]?.add(packageName) ?: false)
+        returnedValue = returnedValue or presetCache.cache.getOrPut(preset) { mutableSetOf() }.add(packageName)
         if (RiskyPackageUtils.instance.appHasGMSConnection(packageName, true)) {
             returnedValue = returnedValue or presetCache.riskyPackageCache.add(packageName)
         }

@@ -18,26 +18,49 @@ object ServiceClient : IHMAService, IBinder.DeathRecipient {
 
     private class ServiceProxy(private val obj: IHMAService) : InvocationHandler {
         override fun invoke(proxy: Any?, method: Method, args: Array<out Any?>?): Any? {
-            return runCatching { method.invoke(obj, *args.orEmpty()) }.getOrNull()
+            return runCatching { method.invoke(obj, *args.orEmpty()) }.getOrElse {
+                when (method.returnType) {
+                    java.lang.Boolean.TYPE -> false
+                    java.lang.Integer.TYPE -> 0
+                    java.lang.Long.TYPE -> 0L
+                    java.lang.Float.TYPE -> 0f
+                    java.lang.Double.TYPE -> 0.0
+                    java.lang.Short.TYPE -> 0.toShort()
+                    java.lang.Byte.TYPE -> 0.toByte()
+                    java.lang.Character.TYPE -> '\u0000'
+                    else -> null
+                }
+            }
         }
     }
 
     @Volatile
     private var service: IHMAService? = null
+    @Volatile
+    private var serviceBinder: IBinder? = null
+    @Volatile
     private var provider: ServiceProvider? = null
 
     fun linkService(provider: ServiceProvider, binder: IBinder) {
+        val oldBinder = serviceBinder
+        if (oldBinder != null && oldBinder !== binder) {
+            runCatching { oldBinder.unlinkToDeath(this, 0) }
+        }
         this.provider = provider
+        this.serviceBinder = binder
         service = Proxy.newProxyInstance(
             javaClass.classLoader,
             arrayOf(IHMAService::class.java),
             ServiceProxy(IHMAService.Stub.asInterface(binder))
         ) as IHMAService
-        binder.linkToDeath(this, 0)
+        runCatching { binder.linkToDeath(this, 0) }
+            .onFailure { Log.w(TAG, "Failed to link death recipient", it) }
     }
 
     override fun binderDied() {
         service = null
+        serviceBinder = null
+        provider = null
         Log.e(TAG, "Binder died")
     }
 
@@ -59,10 +82,17 @@ object ServiceClient : IHMAService, IBinder.DeathRecipient {
             val descriptor = service?.readFD(Constants.PARCEL_TYPE_CONFIG) ?: return "{}"
             return readFromPipe(descriptor)
         }
-        set(text) = writeFD(
-            Constants.PARCEL_TYPE_CONFIG,
-            writeIntoPipe(provider ?: return, text),
-        )
+        set(text) {
+            val currentService = service ?: return
+            val currentProvider = provider ?: return
+            val fd = writeIntoPipe(currentProvider, text)
+            try {
+                currentService.writeFD(Constants.PARCEL_TYPE_CONFIG, fd)
+            } catch (t: Throwable) {
+                runCatching { fd.close() }
+                throw t
+            }
+        }
 
     fun forceStop(packageName: String) {
         forceStop(packageName, 0)

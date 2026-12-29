@@ -22,10 +22,13 @@ class AppPresetListAdapter(
         updateList(context)
     }
 
+    override fun getItemViewType(position: Int) = if (list[position].type == null) 0 else 1
+
     inner class ViewHolder(view: ListItemView) : RecyclerView.ViewHolder(view) {
         fun bind(item: ConfigManager.PresetInfo) {
             with(itemView as ListItemView) {
                 if (item.type == null) {
+                    setOnClickListener(null)
                     showAsHeader()
                 } else {
                     setIcon(

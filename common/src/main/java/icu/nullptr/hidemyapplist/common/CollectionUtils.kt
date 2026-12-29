@@ -30,12 +30,24 @@ object CollectionUtils {
     }
 
     fun <T> MutableCollection<T>.sync(elements: Array<T>) {
+        if (this is MutableSet<T>) {
+            val newSet = elements.toHashSet()
+            retainAll(newSet)
+            addAll(newSet)
+            return
+        }
         clear()
         addAll(elements)
     }
 
     fun <T> MutableCollection<T>.sync(elements: Iterable<T>) {
         if (elements === this) return
+        if (this is MutableSet<T>) {
+            val newSet = if (elements is Set<T>) elements else elements.toHashSet()
+            retainAll(newSet)
+            addAll(newSet)
+            return
+        }
         clear()
         addAll(elements)
     }

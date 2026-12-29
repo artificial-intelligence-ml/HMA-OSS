@@ -111,7 +111,7 @@ abstract class PmsHookTargetBase : IFrameworkHook {
                 if (hookData.throwable != null) return@hookAllAfter
                 logD(TAG) { "@$methodName: hiding suspended state of $pkg from $caller" }
                 service.increasePMFilterCount(caller)
-                hookData.result = false
+                hookData.throwable = IllegalArgumentException("Unknown package: $pkg")
             }
 
             hookAllAfter(
@@ -251,7 +251,7 @@ abstract class PmsHookTargetBase : IFrameworkHook {
                 val caller = findHidingCaller(pkg) ?: return@hookAllAfter
                 logD(TAG) { "@$methodName: hiding mime group of $pkg from $caller" }
                 service.increasePMFilterCount(caller)
-                hookData.result = emptyList<String>()
+                hookData.throwable = IllegalArgumentException("Unknown package: $pkg")
             }
 
             hookAllAfter(
