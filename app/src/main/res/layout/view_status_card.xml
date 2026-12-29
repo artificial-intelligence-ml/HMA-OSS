@@ -1,196 +1,200 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="16dp"
     android:layout_marginTop="8dp"
-    android:layout_marginBottom="4dp"
-    app:cardCornerRadius="28dp"
-    app:cardElevation="0dp"
-    app:strokeWidth="0dp">
+    android:background="@drawable/bg_glass_hero"
+    android:clipToOutline="true"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingVertical="24dp">
 
-    <LinearLayout
+    <FrameLayout
+        android:id="@+id/status_ring_outer"
+        android:layout_width="88dp"
+        android:layout_height="88dp"
+        android:background="@drawable/bg_glass_ring_outer">
+
+        <FrameLayout
+            android:id="@+id/status_ring_inner"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_glass_ring_inner">
+
+            <ImageView
+                android:id="@+id/status_icon"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                app:tint="@color/glass_accent"
+                tools:src="@drawable/outline_shield_24" />
+        </FrameLayout>
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/module_status"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
+        android:layout_marginTop="16dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
+        android:textColor="@color/glass_text_primary"
+        android:textStyle="bold"
+        tools:text="Protection Active" />
+
+    <TextView
+        android:id="@+id/service_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="2"
+        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+        android:textColor="@color/glass_text_secondary"
+        tools:text="System service running [12]" />
+
+    <LinearLayout
+        android:id="@+id/stats_strip"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        tools:visibility="visible">
 
         <LinearLayout
-            android:layout_width="match_parent"
+            android:id="@+id/stat_blocked_tile"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <FrameLayout
-                android:id="@+id/status_icon_container"
-                android:layout_width="52dp"
-                android:layout_height="52dp"
-                android:background="@drawable/bg_hero_icon">
-
-                <ImageView
-                    android:id="@+id/status_icon"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:layout_gravity="center"
-                    android:importantForAccessibility="no"
-                    tools:src="@drawable/outline_shield_24" />
-            </FrameLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
-                android:layout_marginEnd="10dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/module_status"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                    android:textStyle="bold"
-                    tools:text="Module Activated [v1.0]" />
-
-                <TextView
-                    android:id="@+id/service_status"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:alpha="0.86"
-                    android:ellipsize="end"
-                    android:maxLines="2"
-                    android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-                    tools:text="System service running [12]" />
-            </LinearLayout>
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingVertical="4dp">
 
             <TextView
-                android:id="@+id/status_badge"
+                android:id="@+id/filter_count"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_status_badge"
-                android:letterSpacing="0.06"
+                android:fontFeatureSettings="tnum"
                 android:maxLines="1"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
-                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+                android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                android:textColor="@color/glass_text_primary"
                 android:textStyle="bold"
-                tools:text="ACTIVE" />
+                tools:text="1,284" />
+
+            <TextView
+                android:id="@+id/filter_count_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:maxLines="1"
+                android:text="@string/home_stat_blocked"
+                android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+                android:textColor="@color/glass_text_secondary" />
         </LinearLayout>
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="30dp"
+            android:background="@color/glass_divider" />
 
         <LinearLayout
-            android:id="@+id/stats_strip"
-            android:layout_width="match_parent"
+            android:id="@+id/stat_protected_tile"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:baselineAligned="false"
-            android:orientation="horizontal"
-            android:visibility="gone"
-            tools:visibility="visible">
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingVertical="4dp">
 
-            <LinearLayout
-                android:id="@+id/stat_blocked_tile"
-                android:layout_width="0dp"
+            <TextView
+                android:id="@+id/protected_count"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_hero_stat"
-                android:clickable="true"
-                android:clipToOutline="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                android:orientation="vertical"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="12dp">
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                android:textColor="@color/glass_text_primary"
+                android:textStyle="bold"
+                tools:text="14" />
 
-                <TextView
-                    android:id="@+id/filter_count"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:fontFeatureSettings="tnum"
-                    android:maxLines="1"
-                    android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
-                    android:textStyle="bold"
-                    tools:text="1,284" />
-
-                <TextView
-                    android:id="@+id/filter_count_label"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:alpha="0.82"
-                    android:maxLines="1"
-                    android:text="@string/home_stat_blocked"
-                    android:textAppearance="@style/TextAppearance.Material3.LabelMedium" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/stat_protected_tile"
-                android:layout_width="0dp"
+            <TextView
+                android:id="@+id/protected_count_label"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_hero_stat"
-                android:clickable="true"
-                android:clipToOutline="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                android:orientation="vertical"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="12dp">
-
-                <TextView
-                    android:id="@+id/protected_count"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:fontFeatureSettings="tnum"
-                    android:maxLines="1"
-                    android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
-                    android:textStyle="bold"
-                    tools:text="14" />
-
-                <TextView
-                    android:id="@+id/protected_count_label"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:alpha="0.82"
-                    android:maxLines="1"
-                    android:text="@string/home_stat_protected"
-                    android:textAppearance="@style/TextAppearance.Material3.LabelMedium" />
-            </LinearLayout>
+                android:layout_marginTop="2dp"
+                android:maxLines="1"
+                android:text="@string/home_stat_apps"
+                android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+                android:textColor="@color/glass_text_secondary" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/hero_hint"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:alpha="0.72"
-            android:gravity="end"
-            android:maxLines="1"
-            android:text="@string/home_hero_long_press_hint"
-            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-            android:visibility="gone"
-            tools:visibility="visible" />
+        <View
+            android:layout_width="1dp"
+            android:layout_height="30dp"
+            android:background="@color/glass_divider" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/migrate_btn"
-            style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:id="@+id/stat_templates_tile"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:text="@string/home_migrate_data_fix_button"
-            android:visibility="gone"
-            app:cornerRadius="100dp"
-            tools:visibility="gone" />
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingVertical="4dp">
 
+            <TextView
+                android:id="@+id/templates_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                android:textColor="@color/glass_text_primary"
+                android:textStyle="bold"
+                tools:text="3" />
+
+            <TextView
+                android:id="@+id/templates_count_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:maxLines="1"
+                android:text="@string/home_stat_templates"
+                android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+                android:textColor="@color/glass_text_secondary" />
+        </LinearLayout>
     </LinearLayout>
 
-</com.google.android.material.card.MaterialCardView>
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/migrate_btn"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/home_migrate_data_fix_button"
+        android:visibility="gone"
+        app:cornerRadius="100dp"
+        tools:visibility="gone" />
+
+</LinearLayout>

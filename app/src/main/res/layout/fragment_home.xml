@@ -4,184 +4,364 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_glass_canvas"
     android:orientation="vertical"
     tools:context=".ui.fragment.HomeFragment">
 
-    <com.google.android.material.appbar.AppBarLayout
-        android:id="@+id/app_bar"
+    <!-- Top header bar (static, lightweight) -->
+    <LinearLayout
+        android:id="@+id/header_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@android:color/transparent"
-        android:fitsSystemWindows="true">
+        android:fitsSystemWindows="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="10dp">
 
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="?actionBarSize"
-            android:elevation="0dp"
-            app:titleTextAppearance="@style/TextAppearance.Material3.HeadlineSmall" />
+        <TextView
+            android:id="@+id/header_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/app_name"
+            android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium"
+            android:textColor="@color/glass_text_primary"
+            android:textStyle="bold" />
 
-    </com.google.android.material.appbar.AppBarLayout>
+        <TextView
+            android:id="@+id/version_pill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_glass_pill"
+            android:ellipsize="end"
+            android:fontFeatureSettings="tnum"
+            android:maxLines="1"
+            android:maxWidth="140dp"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="5dp"
+            android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+            android:textColor="@color/glass_accent"
+            android:textStyle="bold"
+            tools:text="oss-48" />
+    </LinearLayout>
 
+    <!-- Scrollable center content -->
     <ScrollView
         android:id="@+id/home_scroll"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:clipToPadding="false"
-        android:scrollbars="none"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        android:overScrollMode="never"
+        android:scrollbars="none">
 
         <LinearLayout
             android:id="@+id/home_content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="24dp">
+            android:paddingBottom="16dp">
 
             <include
                 android:id="@+id/status_card"
                 layout="@layout/view_status_card" />
 
-            <!-- Protection section -->
-            <TextView
-                android:id="@+id/section_protection_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="28dp"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="8dp"
-                android:letterSpacing="0.08"
-                android:text="@string/home_section_protection"
-                android:textAllCaps="true"
-                android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
-                android:textColor="?colorPrimary"
-                android:textStyle="bold" />
-
+            <!-- 2x2 Frosted Glass Action Grid -->
             <LinearLayout
-                android:id="@+id/group_protection"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <include
-                    android:id="@+id/manage_apps"
-                    layout="@layout/view_home_item" />
-
-                <include
-                    android:id="@+id/manage_templates"
-                    layout="@layout/view_home_item" />
-
-                <include
-                    android:id="@+id/manage_presets"
-                    layout="@layout/view_home_item" />
-
-            </LinearLayout>
-
-            <!-- Tools section -->
-            <TextView
-                android:id="@+id/section_tools_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="28dp"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="8dp"
-                android:letterSpacing="0.08"
-                android:text="@string/home_section_tools"
-                android:textAllCaps="true"
-                android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
-                android:textColor="?colorPrimary"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:id="@+id/group_tools"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <include
-                    android:id="@+id/nav_bulk_config_wizard"
-                    layout="@layout/view_home_item" />
-
-                <include
-                    android:id="@+id/nav_logs"
-                    layout="@layout/view_home_item" />
-
-            </LinearLayout>
-
-            <!-- System section -->
-            <TextView
-                android:id="@+id/section_system_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="28dp"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="8dp"
-                android:letterSpacing="0.08"
-                android:text="@string/home_section_system"
-                android:textAllCaps="true"
-                android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
-                android:textColor="?colorPrimary"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:id="@+id/group_system"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <include
-                    android:id="@+id/nav_settings"
-                    layout="@layout/view_home_item" />
-
-                <include
-                    android:id="@+id/nav_about"
-                    layout="@layout/view_home_item" />
-
-            </LinearLayout>
-
-            <!-- Backup & Restore actions -->
-            <LinearLayout
-                android:id="@+id/backup_restore_row"
+                android:id="@+id/grid_actions"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="20dp"
-                android:orientation="horizontal">
+                android:layout_marginTop="14dp"
+                android:orientation="vertical">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/backup_config"
-                    style="@style/Widget.Material3.Button.TonalButton"
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <include
+                        android:id="@+id/manage_apps"
+                        layout="@layout/view_glass_tile"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1" />
+
+                    <include
+                        android:id="@+id/manage_templates"
+                        layout="@layout/view_glass_tile"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <include
+                        android:id="@+id/manage_presets"
+                        layout="@layout/view_glass_tile"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1" />
+
+                    <include
+                        android:id="@+id/nav_bulk_config_wizard"
+                        layout="@layout/view_glass_tile"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Wide Filter Stats Glass Row -->
+            <LinearLayout
+                android:id="@+id/nav_logs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_glass_card"
+                android:clickable="true"
+                android:clipToOutline="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:minHeight="64dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="14dp">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/outline_assignment_24"
+                    app:tint="@color/glass_accent" />
+
+                <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
+                    android:layout_marginStart="14dp"
+                    android:layout_marginEnd="12dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:minHeight="52dp"
-                    android:text="@string/home_backup_config"
-                    app:cornerRadius="16dp"
-                    app:icon="@drawable/outline_backup_24"
-                    app:iconGravity="textStart" />
+                    android:text="@string/title_filter_logs"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                    android:textColor="@color/glass_text_primary"
+                    android:textStyle="bold" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/restore_config"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:minHeight="52dp"
-                    android:text="@string/home_restore_config"
-                    app:cornerRadius="16dp"
-                    app:icon="@drawable/outline_settings_backup_restore_24"
-                    app:iconGravity="textStart" />
+                <!-- Static mini 5-bar preview (zero animation) -->
+                <LinearLayout
+                    android:id="@+id/stats_mini_bars"
+                    android:layout_width="wrap_content"
+                    android:layout_height="24dp"
+                    android:layout_marginEnd="10dp"
+                    android:gravity="bottom"
+                    android:importantForAccessibility="no"
+                    android:orientation="horizontal">
 
+                    <View
+                        android:id="@+id/bar_pm"
+                        android:layout_width="4dp"
+                        android:layout_height="18dp"
+                        android:layout_marginEnd="3dp"
+                        android:background="@drawable/bg_glass_bar" />
+
+                    <View
+                        android:id="@+id/bar_al"
+                        android:layout_width="4dp"
+                        android:layout_height="12dp"
+                        android:layout_marginEnd="3dp"
+                        android:background="@drawable/bg_glass_bar"
+                        android:alpha="0.75" />
+
+                    <View
+                        android:id="@+id/bar_set"
+                        android:layout_width="4dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="3dp"
+                        android:background="@drawable/bg_glass_bar"
+                        android:alpha="0.6" />
+
+                    <View
+                        android:id="@+id/bar_inst"
+                        android:layout_width="4dp"
+                        android:layout_height="9dp"
+                        android:layout_marginEnd="3dp"
+                        android:background="@drawable/bg_glass_bar"
+                        android:alpha="0.45" />
+
+                    <View
+                        android:id="@+id/bar_other"
+                        android:layout_width="4dp"
+                        android:layout_height="6dp"
+                        android:background="@drawable/bg_glass_bar"
+                        android:alpha="0.35" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:alpha="0.7"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/arrow_forward_ios_24px"
+                    app:tint="@color/glass_text_secondary" />
             </LinearLayout>
 
         </LinearLayout>
-
     </ScrollView>
+
+    <!-- Floating Static Capsule Bottom Dock -->
+    <FrameLayout
+        android:id="@+id/bottom_dock_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="12dp">
+
+        <LinearLayout
+            android:id="@+id/bottom_dock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_glass_dock"
+            android:baselineAligned="false"
+            android:clipToOutline="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="10dp">
+
+            <LinearLayout
+                android:id="@+id/backup_config"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingVertical="4dp">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/outline_backup_24"
+                    app:tint="@color/glass_text_secondary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:maxLines="1"
+                    android:text="@string/home_dock_backup"
+                    android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+                    android:textColor="@color/glass_text_secondary" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/restore_config"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingVertical="4dp">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/outline_settings_backup_restore_24"
+                    app:tint="@color/glass_text_secondary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:maxLines="1"
+                    android:text="@string/home_dock_restore"
+                    android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+                    android:textColor="@color/glass_text_secondary" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/nav_settings"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingVertical="4dp">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/outline_settings_24"
+                    app:tint="@color/glass_text_secondary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:maxLines="1"
+                    android:text="@string/title_settings"
+                    android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+                    android:textColor="@color/glass_text_secondary" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/nav_about"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingVertical="4dp">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/outline_info_24"
+                    app:tint="@color/glass_text_secondary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:maxLines="1"
+                    android:text="@string/title_about"
+                    android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+                    android:textColor="@color/glass_text_secondary" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </FrameLayout>
 
 </LinearLayout>

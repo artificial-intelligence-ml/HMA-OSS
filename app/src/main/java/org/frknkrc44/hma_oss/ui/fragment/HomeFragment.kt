@@ -2,13 +2,9 @@ package org.frknkrc44.hma_oss.ui.fragment
 
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.view.View
-import android.view.ViewGroup
-import android.widget.LinearLayout
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import androidx.core.graphics.ColorUtils
@@ -26,20 +22,16 @@ import icu.nullptr.hidemyapplist.common.Constants.MANAGER_WORK_MODE_CRASHED
 import icu.nullptr.hidemyapplist.common.Constants.MANAGER_WORK_MODE_LOADING
 import icu.nullptr.hidemyapplist.common.Constants.MANAGER_WORK_MODE_NO_HOOKS
 import icu.nullptr.hidemyapplist.common.Constants.MANAGER_WORK_MODE_UNKNOWN
+import icu.nullptr.hidemyapplist.common.FilterHolder
 import icu.nullptr.hidemyapplist.data.fetchLatestUpdate
 import icu.nullptr.hidemyapplist.service.ConfigManager
 import icu.nullptr.hidemyapplist.service.PrefManager
 import icu.nullptr.hidemyapplist.service.ServiceClient
-import icu.nullptr.hidemyapplist.ui.util.AccessibilityUtils
-import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.attrDrawable
 import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.getColor
-import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.homeItemBackgroundColor
-import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.themeColor
 import icu.nullptr.hidemyapplist.ui.util.applyPageWindowInsets
 import icu.nullptr.hidemyapplist.ui.util.dpToPx
 import icu.nullptr.hidemyapplist.ui.util.isTestBuild
 import icu.nullptr.hidemyapplist.ui.util.navigate
-import icu.nullptr.hidemyapplist.ui.util.setupToolbar
 import icu.nullptr.hidemyapplist.ui.util.showToast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -49,138 +41,75 @@ import kotlinx.coroutines.withContext
 import org.frknkrc44.hma_oss.BuildConfig
 import org.frknkrc44.hma_oss.R
 import org.frknkrc44.hma_oss.databinding.FragmentHomeBinding
-import org.frknkrc44.hma_oss.databinding.ViewHomeItemBinding
+import org.frknkrc44.hma_oss.databinding.ViewGlassTileBinding
 import java.text.NumberFormat
 
 class HomeFragment : Fragment(R.layout.fragment_home) {
     private val binding by viewBinding(FragmentHomeBinding::bind)
     private var serviceWaitJob: Job? = null
+    private var statsBarJob: Job? = null
     private val numberFormat by lazy { NumberFormat.getIntegerInstance() }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        setupToolbar(
-            toolbar = binding.toolbar,
-            title = getString(R.string.app_name),
-            menuRes = R.menu.menu_home,
-            onMenuOptionSelected = {},
-        )
-
-        binding.root.applyPageWindowInsets(binding.homeScroll)
-
-        if (savedInstanceState == null && AccessibilityUtils.isAnimationEnabled(requireContext().contentResolver)) {
-            binding.homeContent.alpha = 0f
-            binding.homeContent.translationY = 14.dpToPx
-            binding.homeContent.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setDuration(260L)
-                .start()
+        // Keep the live wallpaper visible when enabled; otherwise draw the static obsidian/aurora canvas.
+        if (PrefManager.systemWallpaper) {
+            binding.root.background = null
+        } else {
+            binding.root.setBackgroundResource(R.drawable.bg_glass_canvas)
         }
+
+        binding.root.applyPageWindowInsets(binding.bottomDockContainer)
+
+        binding.versionPill.text = BuildConfig.VERSION_NAME
+        binding.versionPill.setOnClickListener { navigate(R.id.nav_about) }
     }
 
     override fun onStart() {
         super.onStart()
 
-        val primaryContainer = themeColor(com.google.android.material.R.attr.colorPrimaryContainer)
-        val onPrimaryContainer = themeColor(com.google.android.material.R.attr.colorOnPrimaryContainer)
-        val secondaryContainer = themeColor(com.google.android.material.R.attr.colorSecondaryContainer)
-        val onSecondaryContainer = themeColor(com.google.android.material.R.attr.colorOnSecondaryContainer)
-        val tertiaryContainer = themeColor(com.google.android.material.R.attr.colorTertiaryContainer)
-        val onTertiaryContainer = themeColor(com.google.android.material.R.attr.colorOnTertiaryContainer)
-        val onSurface = themeColor(com.google.android.material.R.attr.colorOnSurface)
-
-        bindHomeRow(
-            item = binding.manageApps,
+        bindTile(
+            tile = binding.manageApps,
             title = getString(R.string.title_app_manage),
             subtitle = getString(R.string.home_subtitle_apps),
             iconRes = R.drawable.outline_android_24,
-            textColor = onSurface,
-            badgeBg = primaryContainer,
-            badgeTint = onPrimaryContainer,
         ) { navigate(R.id.nav_app_manage) }
 
-        bindHomeRow(
-            item = binding.manageTemplates,
+        bindTile(
+            tile = binding.manageTemplates,
             title = getString(R.string.title_template_manage),
             subtitle = getString(R.string.home_subtitle_templates),
             iconRes = R.drawable.ic_outline_layers_24,
-            textColor = onSurface,
-            badgeBg = primaryContainer,
-            badgeTint = onPrimaryContainer,
         ) { navigate(R.id.nav_template_manage) }
 
-        bindHomeRow(
-            item = binding.managePresets,
+        bindTile(
+            tile = binding.managePresets,
             title = getString(R.string.title_preset_manage),
-            subtitle = getString(R.string.home_subtitle_presets),
+            subtitle = getString(R.string.home_subtitle_presets_short),
             iconRes = R.drawable.baseline_my_location_24,
-            textColor = onSurface,
-            badgeBg = primaryContainer,
-            badgeTint = onPrimaryContainer,
         ) { navigate(R.id.nav_presets) }
 
-        bindHomeRow(
-            item = binding.navBulkConfigWizard,
+        bindTile(
+            tile = binding.navBulkConfigWizard,
             title = getString(R.string.title_bulk_config_wizard),
-            subtitle = getString(R.string.home_subtitle_wizard),
+            subtitle = getString(R.string.home_subtitle_wizard_short),
             iconRes = R.drawable.outline_storage_24,
-            textColor = onSurface,
-            badgeBg = secondaryContainer,
-            badgeTint = onSecondaryContainer,
         ) { navigate(R.id.nav_bulk_config_wizard) }
 
-        bindHomeRow(
-            item = binding.navLogs,
-            title = getString(R.string.title_filter_logs),
-            subtitle = getString(R.string.home_subtitle_stats),
-            iconRes = R.drawable.outline_assignment_24,
-            textColor = onSurface,
-            badgeBg = secondaryContainer,
-            badgeTint = onSecondaryContainer,
-        ) { navigate(R.id.nav_logs) }
-
-        bindHomeRow(
-            item = binding.navSettings,
-            title = getString(R.string.title_settings),
-            subtitle = getString(R.string.home_subtitle_settings),
-            iconRes = R.drawable.outline_settings_24,
-            textColor = onSurface,
-            badgeBg = tertiaryContainer,
-            badgeTint = onTertiaryContainer,
-        ) { navigate(R.id.nav_settings) }
-
-        bindHomeRow(
-            item = binding.navAbout,
-            title = getString(R.string.title_about),
-            subtitle = getString(R.string.home_subtitle_about),
-            iconRes = R.drawable.outline_info_24,
-            textColor = onSurface,
-            badgeBg = tertiaryContainer,
-            badgeTint = onTertiaryContainer,
-        ) { navigate(R.id.nav_about) }
-
-        with(binding.backupConfig) {
-            if (PrefManager.systemWallpaper) background?.mutate()?.alpha = 0xCC
-            setOnClickListener {
-                navigate(
-                    R.id.nav_backup_restore,
-                    BackupRestoreFragmentArgs(true).toBundle()
-                )
-            }
+        binding.navLogs.setOnClickListener { navigate(R.id.nav_logs) }
+        binding.backupConfig.setOnClickListener {
+            navigate(R.id.nav_backup_restore, BackupRestoreFragmentArgs(true).toBundle())
         }
-
-        with(binding.restoreConfig) {
-            if (PrefManager.systemWallpaper) background?.mutate()?.alpha = 0xCC
-            setOnClickListener {
-                navigate(
-                    R.id.nav_backup_restore,
-                    BackupRestoreFragmentArgs(false).toBundle()
-                )
-            }
+        binding.restoreConfig.setOnClickListener {
+            navigate(R.id.nav_backup_restore, BackupRestoreFragmentArgs(false).toBundle())
         }
+        binding.navSettings.setOnClickListener { navigate(R.id.nav_settings) }
+        binding.navAbout.setOnClickListener { navigate(R.id.nav_about) }
 
-        binding.statusCard.statBlockedTile.setOnClickListener { navigate(R.id.nav_logs) }
-        binding.statusCard.statProtectedTile.setOnClickListener { navigate(R.id.nav_app_manage) }
+        with(binding.statusCard) {
+            statBlockedTile.setOnClickListener { navigate(R.id.nav_logs) }
+            statProtectedTile.setOnClickListener { navigate(R.id.nav_app_manage) }
+            statTemplatesTile.setOnClickListener { navigate(R.id.nav_template_manage) }
+        }
 
         waitForService()
 
@@ -192,71 +121,89 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     override fun onStop() {
         serviceWaitJob?.cancel()
         serviceWaitJob = null
+        statsBarJob?.cancel()
+        statsBarJob = null
         super.onStop()
     }
 
-    private fun bindHomeRow(
-        item: ViewHomeItemBinding,
+    private fun bindTile(
+        tile: ViewGlassTileBinding,
         title: String,
         subtitle: String,
         @DrawableRes iconRes: Int,
-        @ColorInt textColor: Int,
-        @ColorInt badgeBg: Int,
-        @ColorInt badgeTint: Int,
         onClick: () -> Unit,
     ) {
-        item.text1.text = title
-        item.text1.setTextColor(textColor)
-        item.text2.text = subtitle
-        item.text2.isVisible = subtitle.isNotBlank()
-        item.icon.setImageResource(iconRes)
-        item.icon.imageTintList = ColorStateList.valueOf(badgeTint)
-        item.iconContainer.backgroundTintList = ColorStateList.valueOf(badgeBg)
-        item.root.setOnClickListener { onClick() }
+        tile.text1.text = title
+        tile.text2.text = subtitle
+        tile.icon.setImageResource(iconRes)
+        tile.root.setOnClickListener { onClick() }
     }
 
-    private fun styleGroupedSection(group: ViewGroup, sectionLabel: View) {
-        val visibleChildren = buildList {
-            for (i in 0..<group.childCount) {
-                val child = group.getChildAt(i)
-                if (child.isVisible) add(child)
+    private fun applyRingAccent(@ColorInt accent: Int) {
+        val strokePx = 1.dpToPx.toInt().coerceAtLeast(1)
+        val innerStrokePx = (1.5f * resources.displayMetrics.density).toInt().coerceAtLeast(1)
+
+        with(binding.statusCard) {
+            statusIcon.imageTintList = ColorStateList.valueOf(accent)
+            (statusRingOuter.background?.mutate() as? GradientDrawable)?.apply {
+                setColor(ColorUtils.setAlphaComponent(accent, 0x16))
+                setStroke(strokePx, ColorUtils.setAlphaComponent(accent, 0x44))
+            }
+            (statusRingInner.background?.mutate() as? GradientDrawable)?.apply {
+                setColor(ColorUtils.setAlphaComponent(accent, 0x26))
+                setStroke(innerStrokePx, accent)
+            }
+            (root.background?.mutate() as? GradientDrawable)?.apply {
+                setStroke(strokePx, ColorUtils.setAlphaComponent(accent, 0x4A))
             }
         }
+    }
 
-        val hasVisible = visibleChildren.isNotEmpty()
-        group.isVisible = hasVisible
-        sectionLabel.isVisible = hasVisible
-        if (!hasVisible) return
+    private fun updateMiniStatsBars(isWorking: Boolean) {
+        statsBarJob?.cancel()
+        if (!isWorking) return
 
-        val outerCorner = 22.dpToPx
-        val innerCorner = 6.dpToPx
-        val horizontalMargin = 16.dpToPx.toInt()
-        val gap = 2.dpToPx.toInt()
-        val bgColor = homeItemBackgroundColor()
+        statsBarJob = viewLifecycleOwner.lifecycleScope.launch {
+            val totals = withContext(Dispatchers.IO) {
+                val raw = runCatching { ServiceClient.detailedFilterStats }.getOrNull() ?: return@withContext null
+                val holder = runCatching { FilterHolder.parse(raw) }.getOrNull() ?: return@withContext null
+                var pm = 0
+                var al = 0
+                var settings = 0
+                var installer = 0
+                var others = 0
+                for (entry in holder.filterCounts.values) {
+                    pm += entry.packageManagerCount
+                    al += entry.activityLaunchCount
+                    settings += entry.settingsCount
+                    installer += entry.installerCount
+                    others += entry.othersCount
+                }
+                intArrayOf(pm, al, settings, installer, others)
+            } ?: return@launch
 
-        visibleChildren.forEachIndexed { index, child ->
-            val isFirst = index == 0
-            val isLast = index == visibleChildren.lastIndex
-            val top = if (isFirst) outerCorner else innerCorner
-            val bottom = if (isLast) outerCorner else innerCorner
+            if (!isAdded || view == null) return@launch
+            val max = totals.maxOrNull() ?: 0
+            if (max <= 0) return@launch
 
-            (child.layoutParams as LinearLayout.LayoutParams).setMargins(
-                horizontalMargin,
-                if (isFirst) 0 else gap,
-                horizontalMargin,
-                0,
+            val minHeight = 5.dpToPx.toInt()
+            val maxHeight = 22.dpToPx.toInt()
+            val views = arrayOf(
+                binding.barPm,
+                binding.barAl,
+                binding.barSet,
+                binding.barInst,
+                binding.barOther,
             )
 
-            val backgroundDrawable = GradientDrawable().apply {
-                setColor(bgColor)
-                cornerRadii = floatArrayOf(
-                    top, top, top, top,
-                    bottom, bottom, bottom, bottom,
-                )
+            for (i in views.indices) {
+                val targetHeight = minHeight + ((maxHeight - minHeight) * (totals[i].toFloat() / max)).toInt()
+                val lp = views[i].layoutParams
+                if (lp.height != targetHeight) {
+                    lp.height = targetHeight
+                    views[i].layoutParams = lp
+                }
             }
-            val ripple = attrDrawable(android.R.attr.selectableItemBackground)
-            child.background = LayerDrawable(arrayOf(backgroundDrawable, ripple))
-            child.clipToOutline = true
         }
     }
 
@@ -290,83 +237,55 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val isCrashed = workMode == MANAGER_WORK_MODE_CRASHED
         val isNoHooks = isCrashed || workMode == MANAGER_WORK_MODE_NO_HOOKS
         val isVersionMismatch = isWorking && ServiceClient.serviceVersionName != BuildConfig.VERSION_NAME
-
-        val (rawBg, onBg) = when {
-            !isWorking -> getColor(R.color.gray) to Color.WHITE
-            isNoHooks -> getColor(R.color.invalid) to Color.WHITE
-            isVersionMismatch -> themeColor(androidx.appcompat.R.attr.colorError) to
-                themeColor(com.google.android.material.R.attr.colorOnError)
-            else -> themeColor(androidx.appcompat.R.attr.colorPrimary) to
-                themeColor(com.google.android.material.R.attr.colorOnPrimary)
-        }
-
-        val cardBg = if (PrefManager.systemWallpaper) {
-            ColorUtils.setAlphaComponent(rawBg, 0xCC)
-        } else {
-            rawBg
-        }
-        val onBgTint = ColorStateList.valueOf(onBg)
-        val overlayTint = ColorStateList.valueOf(ColorUtils.setAlphaComponent(onBg, 0x24))
-
         val isHooks = !isNoHooks && isWorking
 
-        with(binding.statusCard) {
-            root.setCardBackgroundColor(cardBg)
-            root.setOnLongClickListener(null)
+        val accent = when {
+            !isWorking -> getColor(R.color.glass_status_offline)
+            isNoHooks -> getColor(R.color.glass_status_sick)
+            isVersionMismatch -> getColor(R.color.glass_status_mismatch)
+            workMode == MANAGER_WORK_MODE_LOADING -> getColor(R.color.glass_status_loading)
+            else -> getColor(R.color.glass_accent)
+        }
+        applyRingAccent(accent)
 
-            moduleStatus.setTextColor(onBg)
-            serviceStatus.setTextColor(onBg)
-            statusBadge.setTextColor(onBg)
-            statusBadge.backgroundTintList = overlayTint
-            statusIcon.imageTintList = onBgTint
-            statusIconContainer.backgroundTintList = overlayTint
-            filterCount.setTextColor(onBg)
-            filterCountLabel.setTextColor(onBg)
-            protectedCount.setTextColor(onBg)
-            protectedCountLabel.setTextColor(onBg)
-            heroHint.setTextColor(onBg)
-            statBlockedTile.backgroundTintList = overlayTint
-            statProtectedTile.backgroundTintList = overlayTint
+        with(binding.statusCard) {
+            root.setOnLongClickListener(null)
             migrateBtn.isVisible = false
             statsStrip.isVisible = isHooks
-            heroHint.isVisible = isHooks
 
             if (isWorking) {
                 if (isNoHooks) {
                     statusIcon.setImageResource(R.drawable.sick_24px)
-                    statusBadge.setText(R.string.home_badge_sick)
                     moduleStatus.setText(R.string.sick_mode_title)
                     serviceStatus.setText(R.string.sick_mode_description)
 
                     migrateBtn.isVisible = !isCrashed
                     @Suppress("DEPRECATION")
-                    migrateBtn.setOnClickListener {
-                        navigate(R.id.nav_fix_issue)
-                    }
+                    migrateBtn.setOnClickListener { navigate(R.id.nav_fix_issue) }
                 } else {
                     val iconRes = when {
                         isVersionMismatch -> R.drawable.sentiment_worried_24px
                         workMode == MANAGER_WORK_MODE_LOADING -> R.drawable.sentiment_stressed_24px
                         else -> R.drawable.outline_shield_24
                     }
-                    val badgeRes = when {
-                        isVersionMismatch -> R.string.home_badge_mismatch
-                        workMode == MANAGER_WORK_MODE_LOADING -> R.string.home_badge_loading
-                        else -> R.string.home_badge_active
+                    val titleRes = when {
+                        isVersionMismatch -> R.string.home_protection_mismatch
+                        workMode == MANAGER_WORK_MODE_LOADING -> R.string.home_protection_loading
+                        else -> R.string.home_protection_active
                     }
                     statusIcon.setImageResource(iconRes)
-                    statusBadge.setText(badgeRes)
+                    moduleStatus.setText(titleRes)
 
-                    val versionNameSimple = if (isVersionMismatch) {
-                        "${ServiceClient.serviceVersionName} - ${BuildConfig.VERSION_NAME}"
+                    val versionText = if (isVersionMismatch) {
+                        "${ServiceClient.serviceVersionName} / ${BuildConfig.VERSION_NAME}"
                     } else {
                         ServiceClient.serviceVersionName
                     }
-                    moduleStatus.text = getString(R.string.home_xposed_activated, versionNameSimple)
-                    serviceStatus.text = getString(R.string.home_xposed_service_on, serviceVersion)
+                    serviceStatus.text = getString(R.string.home_xposed_service_on, serviceVersion) + " · $versionText"
 
                     filterCount.text = numberFormat.format(ServiceClient.filterCount)
                     protectedCount.text = numberFormat.format(ConfigManager.scopeCount)
+                    templatesCount.text = numberFormat.format(ConfigManager.templateCount)
 
                     root.setOnLongClickListener {
                         ServiceClient.reloadConfigFromFile()
@@ -376,7 +295,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 }
             } else {
                 statusIcon.setImageResource(R.drawable.sentiment_very_dissatisfied_24px)
-                statusBadge.setText(R.string.home_badge_offline)
                 moduleStatus.setText(R.string.home_xposed_not_activated)
                 serviceStatus.setText(R.string.home_xposed_service_off)
             }
@@ -391,24 +309,20 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 getString(R.string.home_subtitle_apps)
             }
             binding.manageTemplates.text2.text = if (templateCount > 0) {
-                getString(R.string.home_subtitle_templates_count, templateCount)
+                getString(R.string.home_subtitle_templates_saved, templateCount)
             } else {
                 getString(R.string.home_subtitle_templates)
             }
         }
 
-        binding.manageApps.root.isVisible = isHooks
-        binding.manageTemplates.root.isVisible = isHooks
-        binding.managePresets.root.isVisible = isHooks
-        binding.navBulkConfigWizard.root.isVisible = isHooks
-        binding.navLogs.root.isVisible = isWorking
-        binding.navSettings.root.isVisible = isWorking
-        binding.navAbout.root.isVisible = true
-        binding.backupRestoreRow.isVisible = isHooks
+        binding.gridActions.isVisible = isHooks
+        binding.navLogs.isVisible = isWorking
+        binding.backupConfig.isVisible = isHooks
+        binding.restoreConfig.isVisible = isHooks
+        binding.navSettings.isVisible = isWorking
+        binding.navAbout.isVisible = true
 
-        styleGroupedSection(binding.groupProtection, binding.sectionProtectionLabel)
-        styleGroupedSection(binding.groupTools, binding.sectionToolsLabel)
-        styleGroupedSection(binding.groupSystem, binding.sectionSystemLabel)
+        updateMiniStatsBars(isWorking)
     }
 
     private suspend fun loadDialogs() {

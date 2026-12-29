@@ -312,4 +312,14 @@
     <string name="stat_chip_set">Set %d</string>
     <string name="stat_chip_inst">Inst %d</string>
     <string name="stat_chip_other">Other %d</string>
+    <string name="home_protection_active">Protection Active</string>
+    <string name="home_protection_loading">Starting Up</string>
+    <string name="home_protection_mismatch">Version Mismatch</string>
+    <string name="home_stat_apps">Apps</string>
+    <string name="home_stat_templates">Templates</string>
+    <string name="home_subtitle_templates_saved">%d saved</string>
+    <string name="home_subtitle_presets_short">Built-in rules</string>
+    <string name="home_subtitle_wizard_short">Batch apply</string>
+    <string name="home_dock_backup">Backup</string>
+    <string name="home_dock_restore">Restore</string>
 </resources>
