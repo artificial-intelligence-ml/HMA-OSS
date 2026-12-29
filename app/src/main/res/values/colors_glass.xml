@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light Liquid Glass palette (static, zero-blur, low-end friendly) -->
+    <color name="glass_bg_base">#EDF3F6</color>
+    <color name="glass_aurora_start">#405EEAD4</color>
+    <color name="glass_aurora_mid">#1A38BDF8</color>
+    <color name="glass_card_top">#EBFFFFFF</color>
+    <color name="glass_card_bottom">#BDFFFFFF</color>
+    <color name="glass_card_stroke">#D8FFFFFF</color>
+    <color name="glass_hero_top">#F2FFFFFF</color>
+    <color name="glass_hero_bottom">#CEE3F5F3</color>
+    <color name="glass_hero_stroke">#99FFFFFF</color>
+    <color name="glass_dock_bg">#F0F6FAFC</color>
+    <color name="glass_dock_stroke">#D8FFFFFF</color>
+    <color name="glass_pill_bg">#160D9488</color>
+    <color name="glass_pill_stroke">#400D9488</color>
+    <color name="glass_divider">#1A0F172A</color>
+    <color name="glass_accent">#0D9488</color>
+    <color name="glass_accent_muted">#1F0D9488</color>
+    <color name="glass_accent_halo">#140D9488</color>
+    <color name="glass_text_primary">#0F172A</color>
+    <color name="glass_text_secondary">#475569</color>
+    <color name="glass_bar_inactive">#380D9488</color>
+    <color name="glass_status_loading">#0284C7</color>
+    <color name="glass_status_mismatch">#DC2626</color>
+    <color name="glass_status_sick">#D97706</color>
+    <color name="glass_status_offline">#64748B</color>
+</resources>

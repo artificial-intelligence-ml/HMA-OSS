@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark Obsidian Liquid Glass palette (static, zero-blur, low-end friendly) -->
+    <color name="glass_bg_base">#070A12</color>
+    <color name="glass_aurora_start">#48134E4A</color>
+    <color name="glass_aurora_mid">#22122645</color>
+    <color name="glass_card_top">#20FFFFFF</color>
+    <color name="glass_card_bottom">#0CFFFFFF</color>
+    <color name="glass_card_stroke">#2EFFFFFF</color>
+    <color name="glass_hero_top">#2C366B69</color>
+    <color name="glass_hero_bottom">#14131B26</color>
+    <color name="glass_hero_stroke">#4A5EEAD4</color>
+    <color name="glass_dock_bg">#D4121924</color>
+    <color name="glass_dock_stroke">#30FFFFFF</color>
+    <color name="glass_pill_bg">#1F2DD4BF</color>
+    <color name="glass_pill_stroke">#445EEAD4</color>
+    <color name="glass_divider">#24FFFFFF</color>
+    <color name="glass_accent">#5EEAD4</color>
+    <color name="glass_accent_muted">#262DD4BF</color>
+    <color name="glass_accent_halo">#142DD4BF</color>
+    <color name="glass_text_primary">#F8FAFC</color>
+    <color name="glass_text_secondary">#94A3B8</color>
+    <color name="glass_bar_inactive">#385EEAD4</color>
+    <color name="glass_status_loading">#38BDF8</color>
+    <color name="glass_status_mismatch">#F87171</color>
+    <color name="glass_status_sick">#FBBF24</color>
+    <color name="glass_status_offline">#94A3B8</color>
+</resources>
