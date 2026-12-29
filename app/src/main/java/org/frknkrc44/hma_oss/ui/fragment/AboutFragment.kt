@@ -46,19 +46,10 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
 
         binding.root.applyPageWindowInsets(binding.aboutScroll)
 
-        val tint = ColorStateList.valueOf(homeItemBackgroundColor())
-
-        if (!AccessibilityUtils.isAnimationEnabled(requireContext().contentResolver)) {
-            with(binding.aboutScroll) {
-                overScrollMode = View.OVER_SCROLL_NEVER
-            }
-        }
+        binding.aboutScroll.overScrollMode = View.OVER_SCROLL_NEVER
 
         with(binding.aboutHeader) {
-            with(backButton.parent as View) {
-                setOnClickListener { navController.navigateUp()  }
-                backgroundTintList = tint
-            }
+            (backButton.parent as View).setOnClickListener { navController.navigateUp() }
 
             val activityName = findEnabledAppComponent(requireContext())
             appIcon.setImageResource(
@@ -70,54 +61,36 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
             appName.setText(R.string.app_name)
             appVersion.text = BuildConfig.APP_VERSION_NAME
 
-            if (PrefManager.systemWallpaper) {
-                linkGithub.background?.mutate()?.alpha = 0xCC
-                linkTelegram.background?.mutate()?.alpha = 0xCC
-            }
-
             setOnClickUrl(linkGithub, "https://github.com/frknkrc44/HMA-OSS")
             setOnClickUrl(linkTelegram, "https://t.me/aerathfuns")
-
-            appInfoTop.backgroundTintList = tint
-            (appName.parent as View).backgroundTintList = tint
         }
 
         with(binding.aboutDescription) {
             contentTitle.setText(R.string.title_about)
             contentDescription.setText(R.string.about_description)
-            contentDescription.backgroundTintList = tint
         }
 
         with(binding.aboutForkDescription) {
             contentTitle.setText(R.string.title_about_fork)
             contentDescription.setText(R.string.about_fork_description)
-            contentDescription.backgroundTintList = tint
         }
 
-        with(binding.listDeveloper) {
-            backgroundTintList = tint
-            clipToOutline = true
-        }
+        binding.listDeveloper.clipToOutline = true
 
         with(binding.devHeader) {
             background = LayerDrawable(arrayOf(
                 GradientDrawable().apply {
                     setColor(0)
-                    cornerRadius = 24.dpToPx
+                    cornerRadius = 22.dpToPx
                 },
                 attrDrawable(android.R.attr.selectableItemBackground),
             ))
             clipToOutline = true
 
             setOnClickListener {
-                if (binding.listHma.isVisible) {
-                    binding.expandDevs.animate().rotation(0.0f).start()
-                } else {
-                    TransitionManager.beginDelayedTransition(binding.listDeveloper, AutoTransition())
-                    binding.expandDevs.animate().rotation(180.0f).start()
-                }
-
-                binding.listHma.isVisible = !binding.listHma.isVisible
+                val show = !binding.listHma.isVisible
+                binding.expandDevs.rotation = if (show) 180.0f else 0.0f
+                binding.listHma.isVisible = show
             }
         }
 
@@ -139,7 +112,6 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
         }
 
         with(binding.listTranslator) {
-            backgroundTintList = tint
             clipToOutline = true
 
             val jsonObj = JSONObject(String(requireContext().assets.open("translators.json").use { it.readBytes() }))
@@ -151,7 +123,6 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
         }
 
         with(binding.listOpenSource) {
-            backgroundTintList = tint
             clipToOutline = true
 
             addLibraryItem(this, "ZygoteLoader (fork)", "MIT License", "https://github.com/aerath-stuff/ZygoteLoader")

@@ -1,28 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<animated-selector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:enterFadeDuration="200"
-    android:exitFadeDuration="200">
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_checked="true" android:state_enabled="true">
         <shape android:shape="oval">
-            <solid android:color="@color/switch_neutral" />
+            <solid android:color="@color/glass_on_accent" />
             <size android:width="28dp" android:height="28dp" />
-            <stroke android:color="@android:color/transparent" android:width="6dp" />
+            <stroke android:width="6dp" android:color="@android:color/transparent" />
         </shape>
     </item>
 
     <item android:state_checked="false" android:state_enabled="true">
         <shape android:shape="oval">
-            <solid android:color="@color/switch_accent_enabled" />
+            <solid android:color="@color/glass_text_secondary" />
             <size android:width="28dp" android:height="28dp" />
-			<stroke android:color="@android:color/transparent" android:width="16dp" />
+            <stroke android:width="8dp" android:color="@android:color/transparent" />
         </shape>
     </item>
 
     <item android:state_checked="true" android:state_enabled="false">
         <shape android:shape="oval">
-            <solid android:color="@color/switch_neutral" />
+            <solid android:color="@color/glass_bg_base" />
             <size android:width="28dp" android:height="28dp" />
-            <stroke android:color="@android:color/transparent" android:width="6dp" />
+            <stroke android:width="6dp" android:color="@android:color/transparent" />
         </shape>
     </item>
 
@@ -30,7 +28,7 @@
         <shape android:shape="oval">
             <solid android:color="@color/switch_accent_disabled" />
             <size android:width="28dp" android:height="28dp" />
-            <stroke android:color="@android:color/transparent" android:width="16dp" />
+            <stroke android:width="8dp" android:color="@android:color/transparent" />
         </shape>
     </item>
-</animated-selector>
+</selector>

@@ -1,24 +1,12 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Base.AppTheme.Light" parent="Theme.Material3.DynamicColors.Light">
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowActionBar">false</item>
-        <item name="android:windowNoTitle">true</item>
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
+    <style name="Base.AppTheme.Light" parent="Base.AppTheme" />
 
-        <!-- Preference title -->
-        <item name="android:textAppearanceListItem">?textAppearanceTitleMedium</item>
+    <style name="Theme.Light" parent="Base.AppTheme" />
 
-        <item name="alertDialogTheme">@style/AppTheme.AlertDialog.Light</item>
-        <item name="dialogCornerRadius">28dp</item>
-    </style>
-
-    <style name="Theme.Light" parent="Base.AppTheme.Light" />
-
-    <style name="Base.AppTheme" parent="Theme.Material3.DynamicColors.Dark">
+    <style name="Base.AppTheme" parent="Theme.Material3.Dark">
+        <item name="android:windowBackground">@drawable/bg_glass_canvas</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowActionBar">false</item>
@@ -26,14 +14,102 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
 
-        <!-- Preference title -->
+        <!-- Liquid Glass surfaces and typography -->
+        <item name="colorPrimary">@color/glass_accent</item>
+        <item name="colorOnPrimary">@color/glass_on_accent</item>
+        <item name="colorPrimaryContainer">@color/glass_pill_bg</item>
+        <item name="colorOnPrimaryContainer">@color/glass_accent</item>
+        <item name="colorSecondary">@color/glass_accent</item>
+        <item name="colorOnSecondary">@color/glass_on_accent</item>
+        <item name="colorSecondaryContainer">@color/glass_accent_muted</item>
+        <item name="colorOnSecondaryContainer">@color/glass_text_primary</item>
+        <item name="colorSurface">@color/glass_surface_solid</item>
+        <item name="colorSurfaceDim">@color/glass_bg_base</item>
+        <item name="colorSurfaceBright">@color/glass_surface_container_high</item>
+        <item name="colorSurfaceContainerLowest">@color/glass_bg_base</item>
+        <item name="colorSurfaceContainerLow">@color/glass_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/glass_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/glass_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/glass_surface_container_highest</item>
+        <item name="colorOnSurface">@color/glass_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/glass_text_secondary</item>
+        <item name="colorOnBackground">@color/glass_text_primary</item>
+        <item name="colorOutline">@color/glass_card_border_mid</item>
+        <item name="colorOutlineVariant">@color/glass_divider</item>
+        <item name="colorControlNormal">@color/glass_text_secondary</item>
+        <item name="colorControlActivated">@color/glass_accent</item>
+        <item name="colorControlHighlight">@color/glass_accent_halo</item>
+        <item name="android:textColorPrimary">@color/glass_text_primary</item>
+        <item name="android:textColorSecondary">@color/glass_text_secondary</item>
+        <item name="android:textColorTertiary">@color/glass_text_secondary</item>
+        <item name="android:colorBackground">@color/glass_bg_base</item>
+        <item name="android:listDivider">@null</item>
+
+        <!-- Preference title & category accent -->
         <item name="android:textAppearanceListItem">?textAppearanceTitleMedium</item>
+        <item name="preferenceCategoryTitleTextColor">@color/glass_accent</item>
 
         <item name="alertDialogTheme">@style/AppTheme.AlertDialog</item>
         <item name="dialogCornerRadius">28dp</item>
+        <item name="popupMenuBackground">@drawable/bg_glass_dialog</item>
+        <item name="actionBarTheme">@style/AppTheme.Toolbar</item>
+        <item name="toolbarStyle">@style/AppTheme.GlassToolbar</item>
     </style>
 
     <style name="Theme" parent="Base.AppTheme" />
+
+    <!-- Re-applied after DynamicColors so inner screens stay Obsidian Liquid Glass in all modes -->
+    <style name="ThemeOverlay.LiquidGlass" parent="">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+        <item name="colorPrimary">@color/glass_accent</item>
+        <item name="colorOnPrimary">@color/glass_on_accent</item>
+        <item name="colorPrimaryContainer">@color/glass_pill_bg</item>
+        <item name="colorOnPrimaryContainer">@color/glass_accent</item>
+        <item name="colorSecondary">@color/glass_accent</item>
+        <item name="colorOnSecondary">@color/glass_on_accent</item>
+        <item name="colorSecondaryContainer">@color/glass_accent_muted</item>
+        <item name="colorOnSecondaryContainer">@color/glass_text_primary</item>
+        <item name="colorSurface">@color/glass_surface_solid</item>
+        <item name="colorSurfaceDim">@color/glass_bg_base</item>
+        <item name="colorSurfaceBright">@color/glass_surface_container_high</item>
+        <item name="colorSurfaceContainerLowest">@color/glass_bg_base</item>
+        <item name="colorSurfaceContainerLow">@color/glass_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/glass_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/glass_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/glass_surface_container_highest</item>
+        <item name="colorOnSurface">@color/glass_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/glass_text_secondary</item>
+        <item name="colorOnBackground">@color/glass_text_primary</item>
+        <item name="colorOutline">@color/glass_card_border_mid</item>
+        <item name="colorOutlineVariant">@color/glass_divider</item>
+        <item name="colorControlNormal">@color/glass_text_secondary</item>
+        <item name="colorControlActivated">@color/glass_accent</item>
+        <item name="colorControlHighlight">@color/glass_accent_halo</item>
+        <item name="android:textColorPrimary">@color/glass_text_primary</item>
+        <item name="android:textColorSecondary">@color/glass_text_secondary</item>
+        <item name="android:textColorTertiary">@color/glass_text_secondary</item>
+        <item name="android:colorBackground">@color/glass_bg_base</item>
+        <item name="android:listDivider">@null</item>
+        <item name="preferenceCategoryTitleTextColor">@color/glass_accent</item>
+        <item name="alertDialogTheme">@style/AppTheme.AlertDialog</item>
+        <item name="popupMenuBackground">@drawable/bg_glass_dialog</item>
+        <item name="actionBarTheme">@style/AppTheme.Toolbar</item>
+        <item name="toolbarStyle">@style/AppTheme.GlassToolbar</item>
+    </style>
+
+    <style name="AppTheme.Toolbar" parent="ThemeOverlay.Material3.Dark.ActionBar">
+        <item name="colorControlNormal">@color/glass_text_primary</item>
+        <item name="android:textColorPrimary">@color/glass_text_primary</item>
+        <item name="android:textColorSecondary">@color/glass_text_secondary</item>
+    </style>
+
+    <style name="AppTheme.GlassToolbar" parent="Widget.Material3.Toolbar">
+        <item name="titleTextColor">@color/glass_text_primary</item>
+        <item name="subtitleTextColor">@color/glass_text_secondary</item>
+        <item name="navigationIconTint">@color/glass_text_primary</item>
+        <item name="android:background">@drawable/bg_glass_toolbar</item>
+    </style>
 
     <style name="AppTheme.SideImage">
         <item name="android:layout_width">@dimen/vector_icon_size</item>
@@ -55,10 +131,16 @@
     </style>
 
     <style name="AppTheme.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="android:background">?colorSurfaceContainerHigh</item>
+        <item name="android:background">@drawable/bg_glass_dialog</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="colorSurface">@color/glass_dialog_top</item>
+        <item name="colorSurfaceContainerHigh">@color/glass_dialog_top</item>
+        <item name="colorOnSurface">@color/glass_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/glass_text_secondary</item>
+        <item name="colorPrimary">@color/glass_accent</item>
+        <item name="android:textColorPrimary">@color/glass_text_primary</item>
+        <item name="android:textColorSecondary">@color/glass_text_secondary</item>
     </style>
 
-    <style name="AppTheme.AlertDialog.Light" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="android:background">?colorSurfaceContainerHigh</item>
-    </style>
+    <style name="AppTheme.AlertDialog.Light" parent="AppTheme.AlertDialog" />
 </resources>

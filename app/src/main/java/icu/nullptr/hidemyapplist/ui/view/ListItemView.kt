@@ -8,7 +8,6 @@ import androidx.annotation.DrawableRes
 import androidx.core.view.isVisible
 import dev.androidbroadcast.vbpd.CreateMethod
 import dev.androidbroadcast.vbpd.viewBinding
-import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.themeColor
 import icu.nullptr.hidemyapplist.ui.util.dpToPx
 import org.frknkrc44.hma_oss.R
 import org.frknkrc44.hma_oss.databinding.ListItemViewBinding
@@ -23,6 +22,9 @@ class ListItemView @JvmOverloads constructor(
     val binding by viewBinding<ListItemViewBinding>(createMethod = CreateMethod.INFLATE)
 
     init {
+        setBackgroundResource(R.drawable.bg_glass_row)
+        clipToOutline = true
+
         val typedArray = context.theme.obtainStyledAttributes(attrs, R.styleable.ListItemView, defStyleAttr, defStyleRes)
         val icon = typedArray.getResourceId(R.styleable.ListItemView_icon, 0)
         val text = typedArray.getString(R.styleable.ListItemView_text)
@@ -70,17 +72,16 @@ class ListItemView @JvmOverloads constructor(
 
     fun showAsHeader() {
         showIcon(false)
+        background = null
+        clipToOutline = false
+        binding.root.background = null
 
         with(binding.text) {
             typeface = Typeface.DEFAULT_BOLD
+            setTextColor(context.getColor(R.color.glass_accent))
 
-            val textColor = context.themeColor(
-                androidx.appcompat.R.attr.colorPrimary,
-            )
-            setTextColor(textColor)
-
-            val padding = 8.dpToPx.toInt()
-            setPaddingRelative(paddingStart, padding, paddingEnd, padding)
+            val padding = 6.dpToPx.toInt()
+            setPaddingRelative(0, padding, 0, padding)
         }
     }
 

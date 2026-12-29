@@ -7,6 +7,7 @@ import androidx.core.view.isVisible
 import dev.androidbroadcast.vbpd.CreateMethod
 import dev.androidbroadcast.vbpd.viewBinding
 import icu.nullptr.hidemyapplist.util.PackageHelper
+import org.frknkrc44.hma_oss.R
 import org.frknkrc44.hma_oss.databinding.AppItemViewBinding
 
 class AppItemView @JvmOverloads constructor(
@@ -17,6 +18,11 @@ class AppItemView @JvmOverloads constructor(
 ) : LinearLayout(context, attrs, defStyleAttr, defStyleRes) {
 
     val binding by viewBinding<AppItemViewBinding>(createMethod = CreateMethod.INFLATE)
+
+    init {
+        setBackgroundResource(R.drawable.bg_glass_row)
+        clipToOutline = true
+    }
 
     var showEnabled: Boolean
         get() = binding.enabled.isVisible

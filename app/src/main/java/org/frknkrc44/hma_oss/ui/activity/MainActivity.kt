@@ -45,16 +45,28 @@ class MainActivity : AppCompatActivity() {
             theme.applyStyle(ThemeUtils.getColorThemeStyleRes(this), true)
         }
 
+        // Enforce Obsidian + Teal frosted surfaces and light-on-dark typography on every screen
+        theme.applyStyle(R.style.ThemeOverlay_LiquidGlass, true)
+        if (!PrefManager.systemWallpaper) {
+            window.setBackgroundDrawableResource(R.drawable.bg_glass_canvas)
+        }
+
         currentConfiguration = resources.configuration
 
         val binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        androidx.core.view.WindowInsetsControllerCompat(window, binding.root).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
     }
 
     override fun onApplyThemeResource(theme: Resources.Theme, resid: Int, first: Boolean) {
         super.onApplyThemeResource(theme, resid, first)
 
         theme.applyStyle(ThemeUtils.getOverlayThemeStyleRes(this), true)
+        theme.applyStyle(R.style.ThemeOverlay_LiquidGlass, true)
 
         applyWallpaperBackgroundColor()
     }
@@ -91,13 +103,12 @@ class MainActivity : AppCompatActivity() {
 
     fun applyWallpaperBackgroundColor(value: Int = PrefManager.systemWallpaperAlpha) {
         if (PrefManager.systemWallpaper) {
-            val color = (value shl 24) + if (ThemeUtils.isNightMode(this)) {
-                0x00000000
-            } else {
-                0x00FFFFFF
-            }
-
+            // Keep a dark translucent obsidian scrim behind white Liquid Glass typography
+            val alpha = value.coerceIn(0x40, 0xE8)
+            val color = (alpha shl 24) or 0x00050810
             window.setBackgroundDrawable(color.toDrawable())
+        } else {
+            window.setBackgroundDrawableResource(R.drawable.bg_glass_canvas)
         }
     }
 

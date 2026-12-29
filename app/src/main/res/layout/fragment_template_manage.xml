@@ -5,11 +5,11 @@
     android:layout_height="match_parent">
 
     <com.google.android.material.appbar.AppBarLayout
-        android:fitsSystemWindows="true"
-        android:background="@android:color/transparent"
         android:id="@+id/app_bar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:background="@android:color/transparent"
+        android:fitsSystemWindows="true">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
@@ -20,14 +20,17 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:orientation="vertical"
+        android:paddingTop="10dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <icu.nullptr.hidemyapplist.ui.view.ListItemView
             android:id="@+id/new_blacklist_template"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="14dp"
+            android:layout_marginVertical="4dp"
             app:icon="@drawable/baseline_add_24"
             app:text="@string/template_new_blacklist" />
 
@@ -35,6 +38,8 @@
             android:id="@+id/new_whitelist_template"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="14dp"
+            android:layout_marginVertical="4dp"
             app:icon="@drawable/baseline_add_24"
             app:text="@string/template_new_whitelist" />
 
@@ -42,6 +47,8 @@
             android:id="@+id/new_setting_template"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="14dp"
+            android:layout_marginVertical="4dp"
             app:icon="@drawable/baseline_add_24"
             app:text="@string/template_new_setting" />
 
@@ -51,7 +58,9 @@
             android:id="@+id/template_list"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="10dp"
-            android:layout_weight="1" />
+            android:layout_marginTop="4dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:overScrollMode="never" />
     </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

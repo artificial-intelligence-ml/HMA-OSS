@@ -23,7 +23,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:indeterminate="true"
-            android:visibility="gone" />
+            android:visibility="gone"
+            app:indicatorColor="@color/glass_accent"
+            app:trackColor="@color/glass_accent_halo" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -37,13 +39,15 @@
             android:layout_height="match_parent"
             android:gravity="center"
             android:text="@string/home_xposed_service_off"
-            android:textAppearance="?textAppearanceTitleLarge" />
+            android:textAppearance="?textAppearanceTitleLarge"
+            android:textColor="@color/glass_text_secondary" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/list"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
+            android:overScrollMode="never"
             android:paddingTop="8dp"
             android:paddingBottom="16dp" />
 

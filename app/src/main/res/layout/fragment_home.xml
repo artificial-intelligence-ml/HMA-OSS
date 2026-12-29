@@ -45,6 +45,28 @@
             android:textColor="@color/glass_accent"
             android:textStyle="bold"
             tools:text="oss-48" />
+
+        <FrameLayout
+            android:id="@+id/nav_settings"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_glass_icon_button"
+            android:clickable="true"
+            android:clipToOutline="true"
+            android:contentDescription="@string/title_settings"
+            android:elevation="4dp"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackgroundBorderless">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/outline_settings_24"
+                app:tint="@color/glass_text_primary" />
+        </FrameLayout>
     </LinearLayout>
 
     <!-- Scrollable center content -->
@@ -236,73 +258,43 @@
 
         <LinearLayout
             android:id="@+id/bottom_dock"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:background="@drawable/bg_glass_dock"
-            android:baselineAligned="false"
             android:clipToOutline="true"
             android:elevation="8dp"
-            android:gravity="center_vertical"
+            android:gravity="center"
             android:orientation="horizontal"
-            android:paddingHorizontal="8dp"
+            android:paddingHorizontal="26dp"
             android:paddingVertical="10dp">
 
             <LinearLayout
-                android:id="@+id/nav_settings"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:paddingVertical="4dp">
-
-                <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/outline_settings_24"
-                    app:tint="@color/glass_text_secondary" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:maxLines="1"
-                    android:text="@string/title_settings"
-                    android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                    android:textColor="@color/glass_text_secondary" />
-            </LinearLayout>
-
-            <LinearLayout
                 android:id="@+id/nav_about"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:clickable="true"
                 android:focusable="true"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:paddingVertical="4dp">
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="2dp">
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/outline_info_24"
-                    app:tint="@color/glass_text_secondary" />
+                    app:tint="@color/glass_text_primary" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
+                    android:layout_marginStart="8dp"
                     android:maxLines="1"
                     android:text="@string/title_about"
-                    android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                    android:textColor="@color/glass_text_secondary" />
+                    android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+                    android:textColor="@color/glass_text_primary" />
             </LinearLayout>
 
         </LinearLayout>

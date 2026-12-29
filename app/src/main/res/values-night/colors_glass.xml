@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Original Obsidian Liquid Glass palette -->
+    <!-- Unified Obsidian + Teal Liquid Glass palette -->
     <color name="glass_bg_base">#050810</color>
     <color name="glass_aurora_start">#66146E6A</color>
     <color name="glass_aurora_mid">#2E0F2942</color>
@@ -14,6 +14,20 @@
     <color name="glass_card_border_mid">#20FFFFFF</color>
     <color name="glass_card_border_bottom">#3C5EEAD4</color>
     <color name="glass_card_stroke">#2EFFFFFF</color>
+    <color name="glass_row_top">#C2192332</color>
+    <color name="glass_row_bottom">#B80E1520</color>
+    <color name="glass_row_sheen">#18FFFFFF</color>
+    <color name="glass_row_border_top">#44FFFFFF</color>
+    <color name="glass_row_border_bottom">#285EEAD4</color>
+    <color name="glass_toolbar_bg">#9E080E18</color>
+    <color name="glass_chip_bg">#221E2F3D</color>
+    <color name="glass_dialog_top">#F01A2534</color>
+    <color name="glass_dialog_bottom">#F20D141F</color>
+    <color name="glass_surface_solid">#0B111B</color>
+    <color name="glass_surface_container">#D2172130</color>
+    <color name="glass_surface_container_low">#B8101723</color>
+    <color name="glass_surface_container_high">#E61A2534</color>
+    <color name="glass_surface_container_highest">#2E2DD4BF</color>
     <color name="glass_hero_top">#DC223A40</color>
     <color name="glass_hero_mid">#CE151E2A</color>
     <color name="glass_hero_bottom">#D80E141F</color>
@@ -29,6 +43,7 @@
     <color name="glass_pill_stroke">#725EEAD4</color>
     <color name="glass_divider">#2BFFFFFF</color>
     <color name="glass_accent">#5EEAD4</color>
+    <color name="glass_on_accent">#042422</color>
     <color name="glass_accent_muted">#2E2DD4BF</color>
     <color name="glass_accent_halo">#1C2DD4BF</color>
     <color name="glass_text_primary">#F8FAFC</color>

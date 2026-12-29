@@ -53,11 +53,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private var numberFormatInstance: NumberFormat? = null
     private val numberFormat: NumberFormat
         get() = numberFormatInstance ?: NumberFormat.getIntegerInstance().also { numberFormatInstance = it }
-    private var prevLightStatusBars: Boolean? = null
-    private var prevLightNavBars: Boolean? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        // Keep the live wallpaper visible when enabled; otherwise draw the rich obsidian/aurora canvas.
+        // Keep the live wallpaper visible when enabled; otherwise inherit the obsidian/aurora canvas.
         if (PrefManager.systemWallpaper) {
             binding.root.background = null
         } else {
@@ -72,17 +70,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     override fun onStart() {
         super.onStart()
-
-        // Home uses the dark obsidian Liquid Glass canvas in both system themes,
-        // so keep status/navigation bar icons crisp white while Home is visible.
-        view?.let { v ->
-            val window = activity?.window ?: return@let
-            val controller = androidx.core.view.WindowInsetsControllerCompat(window, v)
-            prevLightStatusBars = controller.isAppearanceLightStatusBars
-            prevLightNavBars = controller.isAppearanceLightNavigationBars
-            controller.isAppearanceLightStatusBars = false
-            controller.isAppearanceLightNavigationBars = false
-        }
 
         bindTile(
             tile = binding.manageApps,
@@ -131,12 +118,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     override fun onStop() {
-        view?.let { v ->
-            val window = activity?.window ?: return@let
-            val controller = androidx.core.view.WindowInsetsControllerCompat(window, v)
-            prevLightStatusBars?.let { controller.isAppearanceLightStatusBars = it }
-            prevLightNavBars?.let { controller.isAppearanceLightNavigationBars = it }
-        }
         serviceWaitJob?.cancel()
         serviceWaitJob = null
         statsBarJob?.cancel()

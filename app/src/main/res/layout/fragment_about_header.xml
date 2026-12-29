@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:orientation="vertical"
-    android:paddingHorizontal="@dimen/item_padding_vertical"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="14dp">
 
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
         <RelativeLayout
-            android:layout_marginTop="16dp"
             android:layout_width="match_parent"
-            android:layout_height="96dp">
+            android:layout_height="96dp"
+            android:layout_marginTop="16dp">
 
             <LinearLayout
-                android:orientation="vertical"
                 android:layout_width="match_parent"
-                android:layout_height="96dp">
+                android:layout_height="96dp"
+                android:orientation="vertical">
 
                 <Space
                     android:layout_width="match_parent"
@@ -26,109 +26,119 @@
 
                 <View
                     android:id="@+id/app_info_top"
-                    android:background="@drawable/about_header_bg_top"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent" />
+                    android:layout_height="match_parent"
+                    android:background="@drawable/about_header_bg_top" />
 
             </LinearLayout>
 
             <ImageView
-                android:layout_centerInParent="true"
                 android:id="@+id/app_icon"
                 android:layout_width="96dp"
-                android:layout_height="96dp" />
+                android:layout_height="96dp"
+                android:layout_centerInParent="true"
+                android:importantForAccessibility="no" />
 
         </RelativeLayout>
 
-        <androidx.cardview.widget.CardView
-            app:cardCornerRadius="24dp"
-            android:layout_marginTop="8dp"
-            android:layout_marginStart="8dp"
-            app:cardElevation="0dp"
-            android:layout_alignParentTop="true"
+        <FrameLayout
+            android:layout_width="42dp"
+            android:layout_height="42dp"
             android:layout_alignParentStart="true"
-            android:layout_width="48dp"
-            android:layout_height="48dp">
+            android:layout_alignParentTop="true"
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_glass_icon_button"
+            android:clipToOutline="true"
+            android:elevation="4dp">
 
             <ImageView
                 android:id="@+id/back_button"
-                android:importantForAccessibility="no"
-                android:src="@drawable/baseline_arrow_back_24"
-                android:background="?attr/selectableItemBackground"
-                android:padding="8dp"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                app:tint="?attr/colorOnBackground" />
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:importantForAccessibility="no"
+                android:padding="9dp"
+                android:src="@drawable/baseline_arrow_back_24"
+                app:tint="@color/glass_text_primary" />
 
-        </androidx.cardview.widget.CardView>
+        </FrameLayout>
 
     </RelativeLayout>
 
     <LinearLayout
-        android:background="@drawable/about_header_bg_bottom"
-        android:orientation="vertical"
-        android:padding="16dp"
-        android:gravity="center"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:background="@drawable/about_header_bg_bottom"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="16dp">
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/app_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:gravity="center"
             android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
-            android:textStyle="bold"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:textColor="@color/glass_text_primary"
+            android:textStyle="bold" />
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/app_version"
-            android:layout_marginTop="6dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_glass_pill"
+            android:gravity="center"
             android:paddingHorizontal="12dp"
             android:paddingVertical="4dp"
-            android:background="@drawable/bg_stat_chip"
-            android:gravity="center"
             android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
-            android:textColor="?colorOnSurfaceVariant"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:textColor="@color/glass_accent"
+            android:textStyle="bold" />
 
         <androidx.appcompat.widget.AppCompatTextView
-            android:layout_marginTop="@dimen/item_padding_vertical"
-            android:text="@string/about_support"
-            android:gravity="center"
-            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-            android:textColor="?colorOnSurfaceVariant"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center"
+            android:text="@string/about_support"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textColor="@color/glass_text_secondary" />
 
         <LinearLayout
             android:id="@+id/link_buttons"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/link_github"
                 style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_marginEnd="6dp"
-                android:minHeight="48dp"
-                app:cornerRadius="16dp"
-                android:text="GitHub"
-                android:layout_weight="1"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:backgroundTint="@color/glass_accent"
+                android:minHeight="48dp"
+                android:text="GitHub"
+                android:textColor="@color/glass_on_accent"
+                android:textStyle="bold"
+                app:cornerRadius="16dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/link_telegram"
                 style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_marginStart="6dp"
-                android:minHeight="48dp"
-                app:cornerRadius="16dp"
-                android:text="Telegram"
-                android:layout_weight="1"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="Telegram"
+                android:textColor="@color/glass_accent"
+                android:textStyle="bold"
+                app:cornerRadius="16dp"
+                app:strokeColor="@color/glass_pill_stroke" />
 
         </LinearLayout>
 

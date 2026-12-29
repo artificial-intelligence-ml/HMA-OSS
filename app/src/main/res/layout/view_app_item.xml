@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:orientation="horizontal"
-    android:paddingVertical="@dimen/item_padding_vertical"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingVertical="@dimen/item_padding_vertical"
     tools:keep="@layout/view_app_item">
 
     <ImageView
         android:id="@android:id/icon"
-        android:layout_weight="0"
         android:layout_width="@dimen/app_icon_size"
         android:layout_height="@dimen/app_icon_size"
+        android:layout_weight="0"
         android:importantForAccessibility="no" />
 
     <LinearLayout
-        android:orientation="vertical"
-        android:layout_weight="1"
-        android:layout_marginStart="14dp"
         android:layout_width="0dp"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
 
         <TextView
             android:id="@+id/app_title"
@@ -29,6 +29,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+            android:textColor="@color/glass_text_primary"
             android:textStyle="bold" />
 
         <TextView
@@ -39,7 +40,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-            android:textColor="?colorOnSurfaceVariant" />
+            android:textColor="@color/glass_text_secondary" />
 
     </LinearLayout>
 

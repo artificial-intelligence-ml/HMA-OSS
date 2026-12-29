@@ -15,7 +15,7 @@
     <color name="ic_launcher_alt_3_background">#000000</color>
     <color name="ic_launcher_alt_4_background">#005F78</color>
 
-    <color name="switch_accent_enabled">?colorPrimary</color>
-    <color name="switch_accent_disabled">?colorOnSurfaceInverse</color>
-    <color name="switch_neutral">?colorSurfaceContainer</color>
+    <color name="switch_accent_enabled">@color/glass_accent</color>
+    <color name="switch_accent_disabled">#4D94A3B8</color>
+    <color name="switch_neutral">#CC182433</color>
 </resources>

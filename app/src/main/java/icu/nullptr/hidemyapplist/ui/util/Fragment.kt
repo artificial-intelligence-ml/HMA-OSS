@@ -139,3 +139,24 @@ private fun WindowInsetsCompat.contentBottomInset() =
 
 fun Fragment.registerOnBackCallback(back: () -> Unit) =
     requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) { back() }
+
+fun androidx.recyclerview.widget.RecyclerView.applyGlassRowSpacing(
+    horizontalDp: Int = 14,
+    verticalDp: Int = 4,
+) {
+    val h = horizontalDp.dpToPx.toInt()
+    val v = verticalDp.dpToPx.toInt()
+    overScrollMode = View.OVER_SCROLL_NEVER
+    clipToPadding = false
+    updatePadding(top = paddingTop + v, bottom = paddingBottom + v)
+    addItemDecoration(object : androidx.recyclerview.widget.RecyclerView.ItemDecoration() {
+        override fun getItemOffsets(
+            outRect: android.graphics.Rect,
+            view: View,
+            parent: androidx.recyclerview.widget.RecyclerView,
+            state: androidx.recyclerview.widget.RecyclerView.State,
+        ) {
+            outRect.set(h, v, h, v)
+        }
+    })
+}

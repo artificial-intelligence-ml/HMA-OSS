@@ -15,6 +15,7 @@ import icu.nullptr.hidemyapplist.service.PrefManager
 import icu.nullptr.hidemyapplist.ui.adapter.AppSelectAdapter
 import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.homeItemBackgroundColor
 import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.themeColor
+import icu.nullptr.hidemyapplist.ui.util.applyGlassRowSpacing
 import icu.nullptr.hidemyapplist.ui.util.applyPageWindowInsets
 import icu.nullptr.hidemyapplist.ui.util.navController
 import icu.nullptr.hidemyapplist.ui.util.registerOnBackCallback
@@ -161,6 +162,7 @@ abstract class AppSelectFragment : Fragment(R.layout.fragment_app_select) {
 
         sortList()
 
+        binding.list.applyGlassRowSpacing()
         binding.root.applyPageWindowInsets(binding.list)
     }
 

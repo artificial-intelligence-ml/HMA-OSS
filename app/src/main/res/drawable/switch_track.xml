@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<animated-selector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:enterFadeDuration="200"
-    android:exitFadeDuration="200">
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_checked="true" android:state_enabled="true">
         <shape android:shape="rectangle">
             <solid android:color="@color/switch_accent_enabled" />
             <corners android:radius="28dp" />
-            <size android:width="28dp" android:height="26dp" />
-            <stroke android:color="@color/switch_accent_enabled" android:width="1dp" />
+            <size android:width="44dp" android:height="26dp" />
+            <stroke android:width="1dp" android:color="@color/glass_hero_border_top" />
         </shape>
     </item>
 
@@ -15,8 +13,8 @@
         <shape android:shape="rectangle">
             <solid android:color="@color/switch_neutral" />
             <corners android:radius="28dp" />
-            <size android:width="28dp" android:height="26dp" />
-            <stroke android:color="@color/switch_accent_enabled" android:width="1dp" />
+            <size android:width="44dp" android:height="26dp" />
+            <stroke android:width="1dp" android:color="@color/glass_row_border_top" />
         </shape>
     </item>
 
@@ -24,8 +22,8 @@
         <shape android:shape="rectangle">
             <solid android:color="@color/switch_accent_disabled" />
             <corners android:radius="28dp" />
-            <size android:width="28dp" android:height="26dp" />
-            <stroke android:color="@color/switch_accent_disabled" android:width="1dp" />
+            <size android:width="44dp" android:height="26dp" />
+            <stroke android:width="1dp" android:color="@color/glass_divider" />
         </shape>
     </item>
 
@@ -33,8 +31,8 @@
         <shape android:shape="rectangle">
             <solid android:color="@color/switch_neutral" />
             <corners android:radius="28dp" />
-            <size android:width="28dp" android:height="26dp" />
-            <stroke android:color="@color/switch_accent_disabled" android:width="1dp" />
+            <size android:width="44dp" android:height="26dp" />
+            <stroke android:width="1dp" android:color="@color/glass_divider" />
         </shape>
     </item>
-</animated-selector>
+</selector>

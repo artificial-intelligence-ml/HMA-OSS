@@ -7,7 +7,7 @@
     android:gravity="center_vertical"
     android:minHeight="72dp"
     android:orientation="horizontal"
-    android:paddingHorizontal="@dimen/item_padding_horizontal"
+    android:paddingHorizontal="16dp"
     android:paddingVertical="12dp"
     tools:context="icu.nullptr.hidemyapplist.ui.view.AppItemView">
 
@@ -38,6 +38,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+                android:textColor="@color/glass_text_primary"
                 android:textStyle="bold"
                 tools:text="@tools:sample/full_names" />
 
@@ -46,14 +47,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:background="@drawable/bg_status_badge"
-                android:backgroundTint="?attr/colorPrimaryContainer"
+                android:background="@drawable/bg_glass_pill"
                 android:maxLines="1"
-                android:paddingHorizontal="8dp"
+                android:paddingHorizontal="9dp"
                 android:paddingVertical="2dp"
                 android:text="@string/enabled"
                 android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                android:textColor="?attr/colorOnPrimaryContainer"
+                android:textColor="@color/glass_accent"
                 android:textStyle="bold"
                 android:visibility="gone"
                 tools:visibility="visible" />
@@ -67,7 +67,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-            android:textColor="?colorOnSurfaceVariant"
+            android:textColor="@color/glass_text_secondary"
             tools:text="com.example.app" />
     </LinearLayout>
 
@@ -77,5 +77,6 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_vertical"
         android:button="@drawable/check_box"
+        android:buttonTint="@color/glass_accent"
         android:clickable="false" />
 </LinearLayout>

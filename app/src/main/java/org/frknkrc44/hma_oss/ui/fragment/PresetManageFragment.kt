@@ -13,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import icu.nullptr.hidemyapplist.service.ConfigManager
 import icu.nullptr.hidemyapplist.service.ServiceClient
 import icu.nullptr.hidemyapplist.ui.fragment.ScopeFragmentArgs
+import icu.nullptr.hidemyapplist.ui.util.applyGlassRowSpacing
 import icu.nullptr.hidemyapplist.ui.util.applyPageWindowInsets
 import icu.nullptr.hidemyapplist.ui.util.navController
 import icu.nullptr.hidemyapplist.ui.util.navigate
@@ -65,6 +66,7 @@ class PresetManageFragment : Fragment(R.layout.fragment_preset_manage) {
 
         binding.presetList.layoutManager = LinearLayoutManager(context)
         binding.presetList.adapter = adapter
+        binding.presetList.applyGlassRowSpacing()
 
         binding.root.applyPageWindowInsets()
     }

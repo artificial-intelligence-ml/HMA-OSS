@@ -7,11 +7,11 @@
     tools:context=".ui.fragment.EditSettingFragment">
 
     <com.google.android.material.appbar.AppBarLayout
-        android:fitsSystemWindows="true"
-        android:background="@android:color/transparent"
         android:id="@+id/app_bar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:background="@android:color/transparent"
+        android:fitsSystemWindows="true">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
@@ -24,97 +24,125 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:overScrollMode="never"
+        android:padding="14dp"
         android:scrollbars="none"
-        android:padding="@dimen/item_padding_vertical"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:background="@drawable/bg_glass_card"
+            android:orientation="vertical"
+            android:padding="16dp">
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/database_selector"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                android:focusable="false"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:focusable="false"
+                app:boxBackgroundColor="@color/glass_row_bottom"
+                app:boxCornerRadiusBottomEnd="16dp"
+                app:boxCornerRadiusBottomStart="16dp"
+                app:boxCornerRadiusTopEnd="16dp"
+                app:boxCornerRadiusTopStart="16dp"
+                app:boxStrokeColor="@color/glass_pill_stroke">
 
                 <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:focusable="false"
                     android:hint="@string/settings_templates_database"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="text" />
+                    android:inputType="text"
+                    android:textColor="@color/glass_text_primary" />
 
             </com.google.android.material.textfield.TextInputLayout>
-
-        <LinearLayout
-            android:orientation="horizontal"
-            android:layout_marginTop="@dimen/item_padding_mini2x"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/setting_name"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                app:endIconMode="clear_text"
-                android:enabled="false"
-                android:layout_weight="1"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                    android:hint="@string/settings_templates_name"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="text" />
-
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.button.MaterialButton
-                style="@style/Widget.Material3.Button.IconButton.Outlined"
-                android:id="@+id/settings_group_show_all"
-                app:icon="@drawable/unfold_more_24px"
-                android:layout_marginStart="@dimen/item_padding_mini2x"
-                android:layout_weight="0"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
-
-        </LinearLayout>
 
             <LinearLayout
-                android:orientation="horizontal"
-                android:layout_marginTop="@dimen/item_padding_mini2x"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/setting_name"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:enabled="false"
+                    app:boxBackgroundColor="@color/glass_row_bottom"
+                    app:boxCornerRadiusBottomEnd="16dp"
+                    app:boxCornerRadiusBottomStart="16dp"
+                    app:boxCornerRadiusTopEnd="16dp"
+                    app:boxCornerRadiusTopStart="16dp"
+                    app:boxStrokeColor="@color/glass_pill_stroke"
+                    app:endIconMode="clear_text">
+
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/settings_templates_name"
+                        android:inputType="text"
+                        android:textColor="@color/glass_text_primary" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/settings_group_show_all"
+                    style="@style/Widget.Material3.Button.IconButton.Outlined"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    app:icon="@drawable/unfold_more_24px"
+                    app:iconTint="@color/glass_accent"
+                    app:strokeColor="@color/glass_pill_stroke" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/setting_value"
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                    app:endIconMode="clear_text"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    app:boxBackgroundColor="@color/glass_row_bottom"
+                    app:boxCornerRadiusBottomEnd="16dp"
+                    app:boxCornerRadiusBottomStart="16dp"
+                    app:boxCornerRadiusTopEnd="16dp"
+                    app:boxCornerRadiusTopStart="16dp"
+                    app:boxStrokeColor="@color/glass_pill_stroke"
+                    app:endIconMode="clear_text">
 
                     <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                        android:hint="@string/settings_templates_value"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="text" />
+                        android:hint="@string/settings_templates_value"
+                        android:inputType="text"
+                        android:textColor="@color/glass_text_primary" />
 
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <CheckBox
-                    android:textAppearance="?textAppearanceBodyMedium"
                     android:id="@+id/setting_value_null"
-                    android:layout_marginStart="@dimen/item_padding_mini2x"
-                    android:text="@string/settings_templates_value_null"
-                    android:layout_weight="0"
-                    android:button="@drawable/check_box"
-                    android:paddingStart="@dimen/item_padding_mini2x"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:button="@drawable/check_box"
+                    android:buttonTint="@color/glass_accent"
+                    android:paddingStart="6dp"
+                    android:text="@string/settings_templates_value_null"
+                    android:textAppearance="?textAppearanceBodyMedium"
+                    android:textColor="@color/glass_text_primary"
                     tools:ignore="RtlSymmetry" />
 
             </LinearLayout>
