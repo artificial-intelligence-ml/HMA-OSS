@@ -172,7 +172,6 @@
     <string name="settings_translate_summary">%s을(를) 여러분의 언어로 번역하는 데 참여하세요.</string>
     <string name="settings_theme">테마</string>
     <string name="settings_system_theme_color">시스템 테마 색상</string>
-    <string name="settings_theme_color">테마 색상</string>
     <string name="settings_pure_black_dark_theme">완전 검정 다크 테마</string>
     <string name="settings_pure_black_dark_theme_summary">다크 테마가 활성화된 경우 완전 검정 배경을 사용합니다.</string>
     <string name="settings_service">서비스</string>
@@ -214,25 +213,6 @@
     <string name="about_support">지원 및 피드백</string>
     <string name="about_open_source">오픈 소스 라이선스</string>
     <!-- Colors -->
-    <string name="color_sakura">사쿠라</string>
-    <string name="color_red">빨강</string>
-    <string name="color_pink">분홍</string>
-    <string name="color_purple">보라</string>
-    <string name="color_deep_purple">진한 보라</string>
-    <string name="color_indigo">남색</string>
-    <string name="color_blue">파랑</string>
-    <string name="color_light_blue">연한 파랑</string>
-    <string name="color_cyan">청록</string>
-    <string name="color_teal">짙은 청록</string>
-    <string name="color_green">초록</string>
-    <string name="color_light_green">연한 초록</string>
-    <string name="color_lime">라임</string>
-    <string name="color_yellow">노랑</string>
-    <string name="color_amber">호박색</string>
-    <string name="color_orange">주황</string>
-    <string name="color_deep_orange">진한 주황</string>
-    <string name="color_brown">갈색</string>
-    <string name="color_blue_grey">청회색</string>
     <!-- Dark theme modes -->
     <string name="dark_theme">다크 테마</string>
     <string name="dark_theme_off">항상 끄기</string>

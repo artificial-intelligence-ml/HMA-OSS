@@ -172,7 +172,6 @@
     <string name="settings_translate_summary">Ayúdanos a traducir %s a tu idioma</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_system_theme_color">Color del tema del sistema</string>
-    <string name="settings_theme_color">Color del tema</string>
     <string name="settings_pure_black_dark_theme">Tema negro puro</string>
     <string name="settings_pure_black_dark_theme_summary">Usar el tema negro puro si el tema oscuro está activado</string>
     <string name="settings_service">Servicio</string>
@@ -211,25 +210,6 @@
     <string name="about_support">Soporte y comentarios</string>
     <string name="about_open_source">Licencias de código abierto</string>
     <!-- Colors -->
-    <string name="color_sakura">Sakura</string>
-    <string name="color_red">Rojo</string>
-    <string name="color_pink">Rosa</string>
-    <string name="color_purple">Morado</string>
-    <string name="color_deep_purple">Morado oscuro</string>
-    <string name="color_indigo">Índigo</string>
-    <string name="color_blue">Azul</string>
-    <string name="color_light_blue">Celeste</string>
-    <string name="color_cyan">Cian</string>
-    <string name="color_teal">Verde azulado</string>
-    <string name="color_green">Verde</string>
-    <string name="color_light_green">Verde claro</string>
-    <string name="color_lime">Lima</string>
-    <string name="color_yellow">Amarillo</string>
-    <string name="color_amber">Ámbar</string>
-    <string name="color_orange">Naranja</string>
-    <string name="color_deep_orange">Naranjo oscuro</string>
-    <string name="color_brown">Marrón</string>
-    <string name="color_blue_grey">Gris azulado</string>
     <!-- Dark theme modes -->
     <string name="dark_theme">Tema oscuro</string>
     <string name="dark_theme_off">Siempre apagado</string>

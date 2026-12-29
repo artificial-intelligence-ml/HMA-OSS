@@ -172,7 +172,6 @@
     <string name="settings_translate_summary">Aiutaci a tradurre %s nella tua lingua</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_system_theme_color">Colore tema di sistema</string>
-    <string name="settings_theme_color">Colore tema</string>
     <string name="settings_pure_black_dark_theme">Tema nero</string>
     <string name="settings_pure_black_dark_theme_summary">Usa tema nero se il tema scuro è abilitato</string>
     <string name="settings_service">Servizio</string>
@@ -211,25 +210,6 @@ Questa applicazione funge da manager del modulo Zygisk, quindi è necessario un 
     <string name="about_support">Supporto e feedback</string>
     <string name="about_open_source">Licenze open source</string>
     <!-- Colors -->
-    <string name="color_sakura">Sakura</string>
-    <string name="color_red">Rosso</string>
-    <string name="color_pink">Rosa</string>
-    <string name="color_purple">Viola</string>
-    <string name="color_deep_purple">Viola scuro</string>
-    <string name="color_indigo">Indaco</string>
-    <string name="color_blue">Blu</string>
-    <string name="color_light_blue">Celeste</string>
-    <string name="color_cyan">Ciano</string>
-    <string name="color_teal">Verde acqua</string>
-    <string name="color_green">Verde</string>
-    <string name="color_light_green">Verde chiaro</string>
-    <string name="color_lime">Lime</string>
-    <string name="color_yellow">Giallo</string>
-    <string name="color_amber">Ambra</string>
-    <string name="color_orange">Arancione</string>
-    <string name="color_deep_orange">Arancione scuro</string>
-    <string name="color_brown">Marrone</string>
-    <string name="color_blue_grey">Blu grigio</string>
     <!-- Dark theme modes -->
     <string name="dark_theme">Tema dark</string>
     <string name="dark_theme_off">Sempre spento</string>

@@ -172,7 +172,6 @@
     <string name="settings_translate_summary">Ajude-nos a traduzir o %s para o seu idioma</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_system_theme_color">Cor do tema do sistema</string>
-    <string name="settings_theme_color">Cor do tema</string>
     <string name="settings_pure_black_dark_theme">Tema escuro preto puro</string>
     <string name="settings_pure_black_dark_theme_summary">Usar o tema preto puro se o tema escuro estiver ativado</string>
     <string name="settings_service">Serviço</string>
@@ -215,25 +214,6 @@
     <string name="about_support">Suporte e feedback</string>
     <string name="about_open_source">Licenças de código aberto</string>
     <!-- Colors -->
-    <string name="color_sakura">Sakura</string>
-    <string name="color_red">Vermelho</string>
-    <string name="color_pink">Rosa</string>
-    <string name="color_purple">Roxo</string>
-    <string name="color_deep_purple">Roxo escuro</string>
-    <string name="color_indigo">Azul índigo</string>
-    <string name="color_blue">Azul</string>
-    <string name="color_light_blue">Azul claro</string>
-    <string name="color_cyan">Ciano</string>
-    <string name="color_teal">Verde-azulado</string>
-    <string name="color_green">Verde</string>
-    <string name="color_light_green">Verde claro</string>
-    <string name="color_lime">Verde-lima</string>
-    <string name="color_yellow">Amarelo</string>
-    <string name="color_amber">Âmbar</string>
-    <string name="color_orange">Laranja</string>
-    <string name="color_deep_orange">Laranja escuro</string>
-    <string name="color_brown">Castanho</string>
-    <string name="color_blue_grey">Azul acinzentado</string>
     <!-- Dark theme modes -->
     <string name="dark_theme">Tema escuro</string>
     <string name="dark_theme_off">Sempre desligado</string>

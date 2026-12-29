@@ -172,7 +172,6 @@
     <string name="settings_translate_summary">Βοηθήστε μας να μεταφράσουμε το %s στη γλώσσα σας</string>
     <string name="settings_theme">Θέμα</string>
     <string name="settings_system_theme_color">Χρώμα θέματος συστήματος</string>
-    <string name="settings_theme_color">Χρώμα θέματος</string>
     <string name="settings_pure_black_dark_theme">Καθαρό μαύρο σκούρο θέμα</string>
     <string name="settings_pure_black_dark_theme_summary">Χρήση καθαρού μαύρου θέματος εάν είναι ενεργοποιημένο το σκούρο θέμα</string>
     <string name="settings_service">Υπηρεσία</string>
@@ -212,25 +211,6 @@
     <string name="about_support">Υποστήριξη και ανατροφοδότηση</string>
     <string name="about_open_source">Άδειες ανοιχτού κώδικα</string>
     <!-- Colors -->
-    <string name="color_sakura">Σάκουρα</string>
-    <string name="color_red">Κόκκινο</string>
-    <string name="color_pink">Ροζ</string>
-    <string name="color_purple">Μώβ</string>
-    <string name="color_deep_purple">Βαθύ μωβ</string>
-    <string name="color_indigo">Indigo</string>
-    <string name="color_blue">Μπλε</string>
-    <string name="color_light_blue">Ανοιχτό μπλε</string>
-    <string name="color_cyan">Κυανό</string>
-    <string name="color_teal">Γαλαζοπράσινο</string>
-    <string name="color_green">Πράσινο</string>
-    <string name="color_light_green">Ανοιχτό πράσινο</string>
-    <string name="color_lime">Lime</string>
-    <string name="color_yellow">Κίτρινο</string>
-    <string name="color_amber">Κεχριμπάρι</string>
-    <string name="color_orange">Πορτοκαλί</string>
-    <string name="color_deep_orange">Βαθύ πορτοκαλί</string>
-    <string name="color_brown">Καφέ</string>
-    <string name="color_blue_grey">Μπλε γκρι</string>
     <!-- Dark theme modes -->
     <string name="dark_theme">Σκούρο θέμα</string>
     <string name="dark_theme_off">Πάντα απενεργοποιημένο</string>

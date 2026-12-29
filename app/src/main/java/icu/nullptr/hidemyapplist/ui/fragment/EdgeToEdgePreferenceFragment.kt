@@ -92,10 +92,10 @@ abstract class EdgeToEdgePreferenceFragment : PreferenceFragmentCompat() {
                     val isPrevSameGroup = position > 0 && getItem(position - 1) !is PreferenceCategory
                     val isNextSameGroup = position < itemCount - 1 && getItem(position + 1) !is PreferenceCategory
                     val bgRes = when {
-                        isPrevSameGroup && isNextSameGroup -> R.drawable.bg_m3e_group_middle
-                        !isPrevSameGroup && isNextSameGroup -> R.drawable.bg_m3e_group_top
-                        isPrevSameGroup && !isNextSameGroup -> R.drawable.bg_m3e_group_bottom
-                        else -> R.drawable.bg_m3e_group_single
+                        isPrevSameGroup && isNextSameGroup -> R.drawable.bg_card_middle
+                        !isPrevSameGroup && isNextSameGroup -> R.drawable.bg_card_top
+                        isPrevSameGroup && !isNextSameGroup -> R.drawable.bg_card_bottom
+                        else -> R.drawable.bg_card_single
                     }
                     val enabled = pref?.isEnabled != false
                     val contentAlpha = if (enabled) 1f else 0.45f

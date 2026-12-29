@@ -177,7 +177,6 @@ Vold ข้อมูลแอป: %2$s
     <string name="settings_translate_summary">ช่วยเราแปล %s เป็นภาษาของคุณ</string>
     <string name="settings_theme">ธีม</string>
     <string name="settings_system_theme_color">สีธีมของระบบ</string>
-    <string name="settings_theme_color">สีธีม</string>
     <string name="settings_pure_black_dark_theme">ธีมมืดสีดำสนิท</string>
     <string name="settings_pure_black_dark_theme_summary">ใช้ธีมสีดำสนิทเมื่อเปิดใช้งานธีมมืด</string>
     <string name="settings_service">บริการ</string>
@@ -216,25 +215,6 @@ Vold ข้อมูลแอป: %2$s
     <string name="about_support">การสนับสนุนและข้อเสนอแนะ</string>
     <string name="about_open_source">สัญญาอนุญาตโอเพนซอร์ส</string>
     <!-- Colors -->
-    <string name="color_sakura">สีซากุระ</string>
-    <string name="color_red">สีแดง</string>
-    <string name="color_pink">สีชมพู</string>
-    <string name="color_purple">สีม่วง</string>
-    <string name="color_deep_purple">สีม่วงเข้ม</string>
-    <string name="color_indigo">สีคราม</string>
-    <string name="color_blue">สีน้ำเงิน</string>
-    <string name="color_light_blue">สีฟ้าอ่อน</string>
-    <string name="color_cyan">สีฟ้าอมเขียว</string>
-    <string name="color_teal">สีเขียวน้ำทะเล</string>
-    <string name="color_green">สีเขียว</string>
-    <string name="color_light_green">สีเขียวอ่อน</string>
-    <string name="color_lime">สีเขียวมะนาว</string>
-    <string name="color_yellow">สีเหลือง</string>
-    <string name="color_amber">สีอำพัน</string>
-    <string name="color_orange">สีส้ม</string>
-    <string name="color_deep_orange">สีส้มเข้ม</string>
-    <string name="color_brown">สีน้ำตาล</string>
-    <string name="color_blue_grey">สีน้ำเงินเทา</string>
     <!-- Dark theme modes -->
     <string name="dark_theme">ธีมมืด</string>
     <string name="dark_theme_off">ปิดตลอดเวลา</string>

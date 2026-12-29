@@ -4,9 +4,8 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
-import android.view.ViewGroup
-import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
+import androidx.core.graphics.ColorUtils
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -14,7 +13,9 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import dev.androidbroadcast.vbpd.viewBinding
 import icu.nullptr.hidemyapplist.MyApp.Companion.hmaApp
 import icu.nullptr.hidemyapplist.common.Constants.ENABLE_INTERNET_OFF
@@ -29,6 +30,7 @@ import icu.nullptr.hidemyapplist.data.fetchLatestUpdate
 import icu.nullptr.hidemyapplist.service.ConfigManager
 import icu.nullptr.hidemyapplist.service.PrefManager
 import icu.nullptr.hidemyapplist.service.ServiceClient
+import icu.nullptr.hidemyapplist.ui.util.ThemeUtils
 import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.themeColor
 import icu.nullptr.hidemyapplist.ui.util.applyPageWindowInsets
 import icu.nullptr.hidemyapplist.ui.util.dpToPx
@@ -44,7 +46,7 @@ import kotlinx.coroutines.withContext
 import org.frknkrc44.hma_oss.BuildConfig
 import org.frknkrc44.hma_oss.R
 import org.frknkrc44.hma_oss.databinding.FragmentHomeBinding
-import org.frknkrc44.hma_oss.databinding.ViewM3eRowBinding
+import org.frknkrc44.hma_oss.databinding.ViewWorkspaceTileBinding
 import java.text.NumberFormat
 
 class HomeFragment : Fragment(R.layout.fragment_home) {
@@ -75,18 +77,24 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
         binding.root.applyPageWindowInsets(binding.homeScroll)
 
-        binding.versionPill.text = BuildConfig.VERSION_NAME
-        setupControlRows()
+        styleCards()
+        setupWorkspaceTiles()
     }
 
     override fun onStart() {
         super.onStart()
-        binding.navSettings.setOnClickListener { navigate(R.id.nav_settings) }
+        binding.statusPill.setOnClickListener {
+            Snackbar.make(
+                binding.root,
+                "${getString(R.string.app_name)} · ${BuildConfig.VERSION_NAME}",
+                Snackbar.LENGTH_SHORT,
+            ).show()
+        }
 
         with(binding.statusCard) {
-            statBlockedPill.setOnClickListener { navigate(R.id.nav_logs) }
-            statProtectedPill.setOnClickListener { navigate(R.id.nav_app_manage) }
-            statTemplatesPill.setOnClickListener { navigate(R.id.nav_template_manage) }
+            kpiBlocked.setOnClickListener { navigate(R.id.nav_logs) }
+            kpiProtected.setOnClickListener { navigate(R.id.nav_app_manage) }
+            kpiTemplates.setOnClickListener { navigate(R.id.nav_template_manage) }
         }
 
         waitForService()
@@ -107,80 +115,92 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         super.onStop()
     }
 
-    private fun setupControlRows() {
+    private fun styleCards() {
         val ctx = requireContext()
-        val colorPrimary = ctx.themeColor(androidx.appcompat.R.attr.colorPrimary)
-        val colorOnPrimary = ctx.themeColor(com.google.android.material.R.attr.colorOnPrimary)
+        val isNight = ThemeUtils.isNightMode(ctx)
+        val rawSurface = if (isNight) {
+            ctx.themeColor(com.google.android.material.R.attr.colorSurfaceContainer)
+        } else {
+            ctx.themeColor(com.google.android.material.R.attr.colorSurfaceContainerLowest)
+        }
+        val surfaceColor = if (PrefManager.systemWallpaper) {
+            ColorUtils.setAlphaComponent(rawSurface, 0xCC)
+        } else {
+            rawSurface
+        }
+        val elevationPx = if (isNight || PrefManager.systemWallpaper) 0f else 1.5f * 1.dpToPx
 
-        bindRow(
-            row = binding.manageApps,
-            bgRes = R.drawable.bg_m3e_group_top,
-            badgeBg = colorPrimary,
-            badgeFg = colorOnPrimary,
-            iconRes = R.drawable.ic_m3e_apps,
-            title = getString(R.string.title_app_manage),
+        val cards = listOf<MaterialCardView>(
+            binding.statusCard.cardRoot,
+            binding.tileManageApps.tileRoot,
+            binding.tileTemplates.tileRoot,
+            binding.tilePresets.tileRoot,
+            binding.tileBulkWizard.tileRoot,
+            binding.tileFilterStats.tileRoot,
+            binding.tileSettings.tileRoot,
+        )
+        for (card in cards) {
+            card.setCardBackgroundColor(surfaceColor)
+            card.cardElevation = elevationPx
+        }
+    }
+
+    private fun setupWorkspaceTiles() {
+        bindTile(
+            tile = binding.tileManageApps,
+            iconRes = R.drawable.ic_tile_apps,
+            title = getString(R.string.home_tile_manage_apps),
             subtitle = getString(R.string.home_subtitle_apps),
         ) { navigate(R.id.nav_app_manage) }
 
-        bindRow(
-            row = binding.manageTemplates,
-            bgRes = R.drawable.bg_m3e_group_middle,
-            badgeBg = ctx.getColor(R.color.m3e_badge_templates_bg),
-            badgeFg = ctx.getColor(R.color.m3e_badge_templates_fg),
-            iconRes = R.drawable.ic_m3e_templates,
-            title = getString(R.string.title_template_manage),
+        bindTile(
+            tile = binding.tileTemplates,
+            iconRes = R.drawable.ic_tile_templates,
+            title = getString(R.string.home_tile_templates),
             subtitle = getString(R.string.home_subtitle_templates),
         ) { navigate(R.id.nav_template_manage) }
 
-        bindRow(
-            row = binding.managePresets,
-            bgRes = R.drawable.bg_m3e_group_middle,
-            badgeBg = ctx.getColor(R.color.m3e_badge_presets_bg),
-            badgeFg = ctx.getColor(R.color.m3e_badge_presets_fg),
-            iconRes = R.drawable.ic_m3e_presets,
-            title = getString(R.string.title_preset_manage),
+        bindTile(
+            tile = binding.tilePresets,
+            iconRes = R.drawable.ic_tile_presets,
+            title = getString(R.string.home_tile_presets),
             subtitle = getString(R.string.home_subtitle_presets_short),
         ) { navigate(R.id.nav_presets) }
 
-        bindRow(
-            row = binding.navBulkConfigWizard,
-            bgRes = R.drawable.bg_m3e_group_middle,
-            badgeBg = ctx.getColor(R.color.m3e_badge_wizard_bg),
-            badgeFg = ctx.getColor(R.color.m3e_badge_wizard_fg),
-            iconRes = R.drawable.ic_m3e_wand,
-            title = getString(R.string.title_bulk_config_wizard),
+        bindTile(
+            tile = binding.tileBulkWizard,
+            iconRes = R.drawable.ic_tile_wizard,
+            title = getString(R.string.home_tile_bulk_wizard),
             subtitle = getString(R.string.home_subtitle_wizard_short),
         ) { navigate(R.id.nav_bulk_config_wizard) }
 
-        bindRow(
-            row = binding.navLogs,
-            bgRes = R.drawable.bg_m3e_group_bottom,
-            badgeBg = ctx.getColor(R.color.m3e_badge_logs_bg),
-            badgeFg = ctx.getColor(R.color.m3e_badge_logs_fg),
-            iconRes = R.drawable.ic_m3e_filter,
-            title = getString(R.string.title_filter_logs),
+        bindTile(
+            tile = binding.tileFilterStats,
+            iconRes = R.drawable.ic_tile_stats,
+            title = getString(R.string.home_tile_filter_stats),
             subtitle = getString(R.string.home_subtitle_logs_short),
         ) { navigate(R.id.nav_logs) }
-        binding.navLogs.miniBars.isVisible = true
+        binding.tileFilterStats.miniBars.isVisible = true
+
+        bindTile(
+            tile = binding.tileSettings,
+            iconRes = R.drawable.ic_tile_settings,
+            title = getString(R.string.home_tile_settings),
+            subtitle = getString(R.string.home_subtitle_settings),
+        ) { navigate(R.id.nav_settings) }
     }
 
-    private fun bindRow(
-        row: ViewM3eRowBinding,
-        @DrawableRes bgRes: Int,
-        @ColorInt badgeBg: Int,
-        @ColorInt badgeFg: Int,
+    private fun bindTile(
+        tile: ViewWorkspaceTileBinding,
         @DrawableRes iconRes: Int,
         title: String,
         subtitle: String,
         onClick: () -> Unit,
     ) {
-        row.root.setBackgroundResource(bgRes)
-        row.iconBadge.backgroundTintList = ColorStateList.valueOf(badgeBg)
-        row.icon.setImageResource(iconRes)
-        row.icon.imageTintList = ColorStateList.valueOf(badgeFg)
-        row.text1.text = title
-        row.text2.text = subtitle
-        row.root.setOnClickListener { onClick() }
+        tile.icon.setImageResource(iconRes)
+        tile.title.text = title
+        tile.subtitle.text = subtitle
+        tile.tileRoot.setOnClickListener { onClick() }
     }
 
     private fun updateMiniStatsBars(isWorking: Boolean) {
@@ -206,12 +226,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             val max = totals.maxOrNull() ?: 0
             if (max <= 0) return@launch
 
-            val minHeight = 5.dpToPx.toInt()
-            val maxHeight = 20.dpToPx.toInt()
+            val minHeight = 3.dpToPx.toInt()
+            val maxHeight = 12.dpToPx.toInt()
             val views = arrayOf(
-                binding.navLogs.bar1,
-                binding.navLogs.bar2,
-                binding.navLogs.bar3,
+                binding.tileFilterStats.bar1,
+                binding.tileFilterStats.bar2,
+                binding.tileFilterStats.bar3,
             )
 
             for (i in views.indices) {
@@ -260,33 +280,51 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         val badgeBg: Int
         val badgeFg: Int
+        val dotColor: Int
+        val pillLabelRes: Int
         when {
             !isWorking -> {
-                badgeBg = ctx.getColor(R.color.m3e_status_offline_bg)
-                badgeFg = ctx.getColor(R.color.m3e_status_offline_fg)
+                badgeBg = ctx.getColor(R.color.status_offline_bg)
+                badgeFg = ctx.getColor(R.color.status_offline_fg)
+                dotColor = badgeFg
+                pillLabelRes = R.string.home_badge_offline
             }
             isNoHooks -> {
-                badgeBg = ctx.getColor(R.color.m3e_status_warning_bg)
-                badgeFg = ctx.getColor(R.color.m3e_status_warning_fg)
+                badgeBg = ctx.getColor(R.color.status_warning_bg)
+                badgeFg = ctx.getColor(R.color.status_warning_fg)
+                dotColor = badgeFg
+                pillLabelRes = R.string.home_badge_sick
             }
             isVersionMismatch -> {
-                badgeBg = ctx.getColor(R.color.m3e_status_error_bg)
-                badgeFg = ctx.getColor(R.color.m3e_status_error_fg)
+                badgeBg = ctx.getColor(R.color.status_error_bg)
+                badgeFg = ctx.getColor(R.color.status_error_fg)
+                dotColor = badgeFg
+                pillLabelRes = R.string.home_badge_mismatch
             }
             workMode == MANAGER_WORK_MODE_LOADING -> {
-                badgeBg = ctx.getColor(R.color.m3e_status_loading_bg)
-                badgeFg = ctx.getColor(R.color.m3e_status_loading_fg)
+                badgeBg = ctx.getColor(R.color.status_loading_bg)
+                badgeFg = ctx.getColor(R.color.status_loading_fg)
+                dotColor = badgeFg
+                pillLabelRes = R.string.home_badge_loading
             }
             else -> {
                 badgeBg = ctx.themeColor(com.google.android.material.R.attr.colorPrimaryContainer)
-                badgeFg = ctx.themeColor(androidx.appcompat.R.attr.colorPrimary)
+                badgeFg = ctx.themeColor(com.google.android.material.R.attr.colorOnPrimaryContainer)
+                dotColor = ctx.themeColor(androidx.appcompat.R.attr.colorPrimary)
+                pillLabelRes = R.string.home_badge_active
             }
         }
 
+        // Sync top-right status pill
+        binding.statusPill.backgroundTintList = ColorStateList.valueOf(badgeBg)
+        binding.statusDot.backgroundTintList = ColorStateList.valueOf(dotColor)
+        binding.statusLabel.setTextColor(badgeFg)
+        binding.statusLabel.setText(pillLabelRes)
+
         with(binding.statusCard) {
-            statusBadgeShape.imageTintList = ColorStateList.valueOf(badgeBg)
+            statusBadgeCircle.backgroundTintList = ColorStateList.valueOf(badgeBg)
             statusIcon.imageTintList = ColorStateList.valueOf(badgeFg)
-            root.setOnLongClickListener(null)
+            cardRoot.setOnLongClickListener(null)
             migrateBtn.isVisible = false
             statsStrip.isVisible = isHooks
 
@@ -303,7 +341,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     val iconRes = when {
                         isVersionMismatch -> R.drawable.sentiment_worried_24px
                         workMode == MANAGER_WORK_MODE_LOADING -> R.drawable.sentiment_stressed_24px
-                        else -> R.drawable.ic_m3e_shield_split
+                        else -> R.drawable.ic_shield_check
                     }
                     val titleRes = when {
                         isVersionMismatch -> R.string.home_protection_mismatch
@@ -320,17 +358,14 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                             BuildConfig.VERSION_NAME,
                         )
                     } else {
-                        getString(R.string.home_service_running_short, serviceVersion)
+                        getString(R.string.home_service_running_short, BuildConfig.VERSION_NAME)
                     }
 
-                    val blockedStr = numberFormat.format(ServiceClient.filterCount)
-                    val appsStr = numberFormat.format(ConfigManager.scopeCount)
-                    val templatesStr = numberFormat.format(ConfigManager.templateCount)
-                    statBlockedPill.text = "$blockedStr ${getString(R.string.home_stat_blocked)}"
-                    statProtectedPill.text = "$appsStr ${getString(R.string.home_stat_apps)}"
-                    statTemplatesPill.text = "$templatesStr ${getString(R.string.home_stat_templates)}"
+                    kpiBlockedValue.text = numberFormat.format(ServiceClient.filterCount)
+                    kpiProtectedValue.text = numberFormat.format(ConfigManager.scopeCount)
+                    kpiTemplatesValue.text = numberFormat.format(ConfigManager.templateCount)
 
-                    root.setOnLongClickListener {
+                    cardRoot.setOnLongClickListener {
                         ServiceClient.reloadConfigFromFile()
                         showToast(android.R.string.ok)
                         true
@@ -349,34 +384,25 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             }
             val scopeCount = ConfigManager.scopeCount
             val templateCount = ConfigManager.templateCount
-            binding.manageApps.text2.text = if (scopeCount > 0) {
+            binding.tileManageApps.subtitle.text = if (scopeCount > 0) {
                 getString(R.string.home_subtitle_apps_count, scopeCount)
             } else {
                 getString(R.string.home_subtitle_apps)
             }
-            binding.manageApps.countPill.text = numberFormat.format(scopeCount)
-            binding.manageApps.countPill.isVisible = true
-            binding.manageTemplates.text2.text = if (templateCount > 0) {
+            binding.tileTemplates.subtitle.text = if (templateCount > 0) {
                 getString(R.string.home_subtitle_templates_saved, templateCount)
             } else {
                 getString(R.string.home_subtitle_templates)
             }
         }
 
-        binding.controlsLabel.isVisible = isWorking
-        binding.controlsGroup.isVisible = isWorking
-        binding.controlsHooksGroup.isVisible = isHooks
-        binding.navLogs.root.setBackgroundResource(
-            if (isHooks) R.drawable.bg_m3e_group_bottom else R.drawable.bg_m3e_group_single
-        )
-        (binding.navLogs.root.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
-            val targetTop = if (isHooks) 3.dpToPx.toInt() else 0
-            if (lp.topMargin != targetTop) {
-                lp.topMargin = targetTop
-                binding.navLogs.root.layoutParams = lp
-            }
-        }
-        binding.navSettings.isVisible = isWorking
+        binding.workspaceHooksRow1.isVisible = isHooks
+        binding.workspaceHooksRow2.isVisible = isHooks
+        binding.tileFilterStats.tileRoot.isVisible = isWorking
+        binding.row3Spacer.isVisible = isWorking
+        binding.workspaceRow3.isVisible = true
+        binding.workspaceLabel.isVisible = true
+        binding.workspaceGrid.isVisible = true
 
         updateMiniStatsBars(isWorking)
     }

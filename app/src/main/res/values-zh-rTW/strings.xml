@@ -172,7 +172,6 @@
     <string name="settings_translate_summary">幫助我們翻譯 %s 到您的語言</string>
     <string name="settings_theme">主題</string>
     <string name="settings_system_theme_color">使用系統主題色</string>
-    <string name="settings_theme_color">主題色</string>
     <string name="settings_pure_black_dark_theme">純黑的深色主題</string>
     <string name="settings_pure_black_dark_theme_summary">如果啟用了深色主題，則使用純黑色的背景色</string>
     <string name="settings_service">服務</string>
@@ -210,25 +209,6 @@
     <string name="about_support">支援和反饋</string>
     <string name="about_open_source">開源許可證</string>
     <!-- Colors -->
-    <string name="color_sakura">櫻花粉</string>
-    <string name="color_red">紅色</string>
-    <string name="color_pink">粉紅色</string>
-    <string name="color_purple">紫色</string>
-    <string name="color_deep_purple">深紫色</string>
-    <string name="color_indigo">靛藍</string>
-    <string name="color_blue">藍色</string>
-    <string name="color_light_blue">淺藍色</string>
-    <string name="color_cyan">青色</string>
-    <string name="color_teal">藍綠色</string>
-    <string name="color_green">綠色</string>
-    <string name="color_light_green">淺綠色</string>
-    <string name="color_lime">青檸色</string>
-    <string name="color_yellow">黃色</string>
-    <string name="color_amber">琥珀色</string>
-    <string name="color_orange">橘色</string>
-    <string name="color_deep_orange">深橘色</string>
-    <string name="color_brown">棕色</string>
-    <string name="color_blue_grey">藍灰色</string>
     <!-- Dark theme modes -->
     <string name="dark_theme">深色主題</string>
     <string name="dark_theme_off">總是關閉</string>

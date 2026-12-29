@@ -172,7 +172,6 @@
     <string name="settings_translate_summary">Bantu kami menerjemahkan %s ke dalam bahasa Anda</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_system_theme_color">Warna tema sistem</string>
-    <string name="settings_theme_color">Warna tema</string>
     <string name="settings_pure_black_dark_theme">Tema gelap hitam pekat</string>
     <string name="settings_pure_black_dark_theme_summary">Gunakan tema hitam pekat jika tema gelap diaktifkan</string>
     <string name="settings_service">Layanan</string>
@@ -215,25 +214,6 @@
     <string name="about_support">Dukungan dan umpan balik</string>
     <string name="about_open_source">Lisensi sumber terbuka</string>
     <!-- Colors -->
-    <string name="color_sakura">Sakura</string>
-    <string name="color_red">Merah</string>
-    <string name="color_pink">Merah muda</string>
-    <string name="color_purple">Ungu</string>
-    <string name="color_deep_purple">Ungu gelap</string>
-    <string name="color_indigo">Biru keunguan</string>
-    <string name="color_blue">Biru</string>
-    <string name="color_light_blue">Biru muda</string>
-    <string name="color_cyan">Biru kehijauan</string>
-    <string name="color_teal">Hijau kebiruan</string>
-    <string name="color_green">Hijau</string>
-    <string name="color_light_green">Hijau muda</string>
-    <string name="color_lime">Hijau limau</string>
-    <string name="color_yellow">Kuning</string>
-    <string name="color_amber">Amber</string>
-    <string name="color_orange">Jingga</string>
-    <string name="color_deep_orange">Jingga gelap</string>
-    <string name="color_brown">Coklat</string>
-    <string name="color_blue_grey">Abu-abu kebiruan</string>
     <!-- Dark theme modes -->
     <string name="dark_theme">Tema gelap</string>
     <string name="dark_theme_off">Selalu mati</string>

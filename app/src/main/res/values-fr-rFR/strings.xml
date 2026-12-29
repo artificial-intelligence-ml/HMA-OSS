@@ -172,7 +172,6 @@
     <string name="settings_translate_summary">Nous aider à traduire %s dans votre langue</string>
     <string name="settings_theme">Thème</string>
     <string name="settings_system_theme_color">Couleur du thème système</string>
-    <string name="settings_theme_color">Couleur du thème</string>
     <string name="settings_pure_black_dark_theme">Thème sombre avec noir profond</string>
     <string name="settings_pure_black_dark_theme_summary">Utilise un noir profond lorsque le thème sombre est activé</string>
     <string name="settings_service">Maintenance</string>
@@ -216,25 +215,6 @@ Ces applications (comme certaines applications de masquage de localisation ou d\
     <string name="about_support">Assistance et retours d\'expérience</string>
     <string name="about_open_source">Licences open source</string>
     <!-- Colors -->
-    <string name="color_sakura">Sakura</string>
-    <string name="color_red">Rouge</string>
-    <string name="color_pink">Rose</string>
-    <string name="color_purple">Violet</string>
-    <string name="color_deep_purple">Violet foncé</string>
-    <string name="color_indigo">Indigo</string>
-    <string name="color_blue">Bleu</string>
-    <string name="color_light_blue">Bleu clair</string>
-    <string name="color_cyan">Cyan</string>
-    <string name="color_teal">Turquoise</string>
-    <string name="color_green">Vert</string>
-    <string name="color_light_green">Vert clair</string>
-    <string name="color_lime">Citron vert</string>
-    <string name="color_yellow">Jaune</string>
-    <string name="color_amber">Ambre</string>
-    <string name="color_orange">Orange</string>
-    <string name="color_deep_orange">Orange foncé</string>
-    <string name="color_brown">Marron</string>
-    <string name="color_blue_grey">Gris bleuté</string>
     <!-- Dark theme modes -->
     <string name="dark_theme">Thème sombre</string>
     <string name="dark_theme_off">Désactivé</string>

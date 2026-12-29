@@ -173,7 +173,6 @@
     <string name="settings_translate_summary">ساعدنا في ترجمة %s إلى لغتك</string>
     <string name="settings_theme">الثيم</string>
     <string name="settings_system_theme_color">لون ثيم النظام</string>
-    <string name="settings_theme_color">لون الثيم</string>
     <string name="settings_pure_black_dark_theme">الثيم الأسود الخالص</string>
     <string name="settings_pure_black_dark_theme_summary">استخدم السمة السوداء الخالصة إذا كان المظهر الداكن مُفعل</string>
     <string name="settings_service">الخدمة</string>
@@ -206,25 +205,6 @@
     <string name="about_support">الدعم والمراجعات</string>
     <string name="about_open_source">ترخيصات مفتوحة المصدر</string>
     <!-- Colors -->
-    <string name="color_sakura">سكورا</string>
-    <string name="color_red">أحمر</string>
-    <string name="color_pink">وردي</string>
-    <string name="color_purple">بنفسجي</string>
-    <string name="color_deep_purple">بنفسجي غامق</string>
-    <string name="color_indigo">نيلي</string>
-    <string name="color_blue">أزرق</string>
-    <string name="color_light_blue">أزرق فاتح</string>
-    <string name="color_cyan">أزرق سماوي</string>
-    <string name="color_teal">أزرق مخضر</string>
-    <string name="color_green">أخضر</string>
-    <string name="color_light_green">أخضر فاتح</string>
-    <string name="color_lime">جيري</string>
-    <string name="color_yellow">أصفر</string>
-    <string name="color_amber">عنبري</string>
-    <string name="color_orange">برتقالي</string>
-    <string name="color_deep_orange">برتقالي غامق</string>
-    <string name="color_brown">بني</string>
-    <string name="color_blue_grey">رمادي أزرق</string>
     <!-- Dark theme modes -->
     <string name="dark_theme">سمة مظلمة</string>
     <string name="dark_theme_off">غلق دائما</string>

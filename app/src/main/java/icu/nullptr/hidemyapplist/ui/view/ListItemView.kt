@@ -23,7 +23,7 @@ class ListItemView @JvmOverloads constructor(
     val binding by viewBinding<ListItemViewBinding>(createMethod = CreateMethod.INFLATE)
 
     init {
-        setBackgroundResource(R.drawable.bg_m3e_group_single)
+        setBackgroundResource(R.drawable.bg_card_single)
 
         val typedArray = context.theme.obtainStyledAttributes(attrs, R.styleable.ListItemView, defStyleAttr, defStyleRes)
         val icon = typedArray.getResourceId(R.styleable.ListItemView_icon, 0)

@@ -20,7 +20,7 @@ class AppItemView @JvmOverloads constructor(
     val binding by viewBinding<AppItemViewBinding>(createMethod = CreateMethod.INFLATE)
 
     init {
-        setBackgroundResource(R.drawable.bg_m3e_group_single)
+        setBackgroundResource(R.drawable.bg_card_single)
     }
 
     var showEnabled: Boolean

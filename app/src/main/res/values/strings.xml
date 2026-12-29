@@ -189,8 +189,8 @@
     <string name="settings_translate_summary">Help us translate %s into your language</string>
 
     <string name="settings_theme">Theme</string>
-    <string name="settings_system_theme_color">System theme color</string>
-    <string name="settings_theme_color">Theme color</string>
+    <string name="settings_system_theme_color">Dynamic colors</string>
+    <string name="settings_dynamic_colors_summary">Use wallpaper colors (Android 12+); turn off for Mint</string>
     <string name="settings_pure_black_dark_theme">Pure black dark theme</string>
     <string name="settings_pure_black_dark_theme_summary">Use the pure black theme if dark theme is enabled</string>
 
@@ -238,27 +238,6 @@
     <string name="about_support">Support and feedback</string>
     <string name="about_open_source">Open source licenses</string>
 
-    <!-- Colors -->
-    <string name="color_sakura">Sakura</string>
-    <string name="color_red">Red</string>
-    <string name="color_pink">Pink</string>
-    <string name="color_purple">Purple</string>
-    <string name="color_deep_purple">Deep purple</string>
-    <string name="color_indigo">Indigo</string>
-    <string name="color_blue">Blue</string>
-    <string name="color_light_blue">Light blue</string>
-    <string name="color_cyan">Cyan</string>
-    <string name="color_teal">Teal</string>
-    <string name="color_green">Green</string>
-    <string name="color_light_green">Light green</string>
-    <string name="color_lime">Lime</string>
-    <string name="color_yellow">Yellow</string>
-    <string name="color_amber">Amber</string>
-    <string name="color_orange">Orange</string>
-    <string name="color_deep_orange">Deep orange</string>
-    <string name="color_brown">Brown</string>
-    <string name="color_blue_grey">Blue grey</string>
-
     <!-- Dark theme modes -->
     <string name="dark_theme">Dark theme</string>
     <string name="dark_theme_off">Always off</string>
@@ -268,41 +247,38 @@
     <string name="sick_mode_description">HMA-OSS detected possibly conflictable modules and limited its functionality</string>
     <string name="sick_mode_notice">HMA/HMAL configs are compatible with HMA-OSS and you can begin to use with your existing config but you need to uninstall HMA/HMAL then reboot at first</string>
 
-    <!-- Modern dashboard -->
-    <string name="home_badge_active">ACTIVE</string>
-    <string name="home_badge_loading">LOADING</string>
-    <string name="home_badge_mismatch">MISMATCH</string>
-    <string name="home_badge_sick">SICK</string>
-    <string name="home_badge_offline">OFFLINE</string>
+    <!-- Dashboard -->
+    <string name="home_badge_active">Active</string>
+    <string name="home_badge_loading">Loading</string>
+    <string name="home_badge_mismatch">Mismatch</string>
+    <string name="home_badge_sick">No hooks</string>
+    <string name="home_badge_offline">Offline</string>
+    <string name="home_protection_active">All shields active</string>
+    <string name="home_protection_loading">Starting up</string>
+    <string name="home_protection_mismatch">Version mismatch</string>
+    <string name="home_service_running_short">Service running · %s</string>
+    <string name="home_service_mismatch_short">Running %1$s · App %2$s</string>
     <string name="home_stat_blocked">Blocked</string>
     <string name="home_stat_protected">Protected apps</string>
-    <string name="home_section_protection">Protection</string>
-    <string name="home_section_tools">Tools</string>
-    <string name="home_section_system">System</string>
-    <string name="home_subtitle_apps">Per-app hiding &amp; spoofing rules</string>
-    <string name="home_subtitle_apps_count">%d configured</string>
-    <string name="home_subtitle_templates">App &amp; setting rules</string>
-    <string name="home_subtitle_templates_count">%d templates</string>
-    <string name="home_subtitle_presets">Built-in target app groups</string>
-    <string name="home_subtitle_wizard">Apply rules to multiple apps at once</string>
-    <string name="home_subtitle_stats">Live blocked request breakdown</string>
-    <string name="home_subtitle_settings">Theme, isolation &amp; hooks</string>
-    <string name="home_hero_long_press_hint">Long-press card to reload config</string>
+    <string name="home_stat_templates">Templates</string>
+    <string name="home_section_workspace">Workspace</string>
+    <string name="home_tile_manage_apps">Manage Apps</string>
+    <string name="home_tile_templates">Templates</string>
+    <string name="home_tile_presets">Presets</string>
+    <string name="home_tile_bulk_wizard">Bulk Wizard</string>
+    <string name="home_tile_filter_stats">Filter Stats</string>
+    <string name="home_tile_settings">Settings</string>
+    <string name="home_subtitle_apps">Per-app rules</string>
+    <string name="home_subtitle_apps_count">%d protected</string>
+    <string name="home_subtitle_templates">Saved rule sets</string>
+    <string name="home_subtitle_templates_saved">%d saved</string>
+    <string name="home_subtitle_presets_short">Quick rules</string>
+    <string name="home_subtitle_wizard_short">Batch setup</string>
+    <string name="home_subtitle_logs_short">Live counts</string>
+    <string name="home_subtitle_settings">Preferences</string>
     <string name="stat_chip_pm">PM %d</string>
     <string name="stat_chip_al">AL %d</string>
     <string name="stat_chip_set">Set %d</string>
     <string name="stat_chip_inst">Inst %d</string>
     <string name="stat_chip_other">Other %d</string>
-    <string name="home_protection_active">Protection Active</string>
-    <string name="home_protection_loading">Starting Up</string>
-    <string name="home_protection_mismatch">Version Mismatch</string>
-    <string name="home_stat_apps">Apps</string>
-    <string name="home_stat_templates">Templates</string>
-    <string name="home_subtitle_templates_saved">%d saved</string>
-    <string name="home_subtitle_presets_short">Built-in rules</string>
-    <string name="home_subtitle_wizard_short">Batch apply</string>
-    <string name="home_section_controls">Controls</string>
-    <string name="home_subtitle_logs_short">Activity history</string>
-    <string name="home_service_running_short">Service running · %d</string>
-    <string name="home_service_mismatch_short">Running %1$s · App %2$s</string>
 </resources>

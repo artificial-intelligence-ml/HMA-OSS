@@ -172,7 +172,6 @@
     <string name="settings_translate_summary">%s’i kendi dilinize çevirmemize yardımcı olun</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_system_theme_color">Sistem tema rengi</string>
-    <string name="settings_theme_color">Tema rengi</string>
     <string name="settings_pure_black_dark_theme">Saf siyah koyu tema</string>
     <string name="settings_pure_black_dark_theme_summary">Koyu tema etkinse saf siyah temayı kullan</string>
     <string name="settings_service">Servis</string>
@@ -211,25 +210,6 @@
     <string name="about_support">Destek ve geri bildirim</string>
     <string name="about_open_source">Açık kaynak lisansları</string>
     <!-- Colors -->
-    <string name="color_sakura">Sakura</string>
-    <string name="color_red">Kırmızı</string>
-    <string name="color_pink">Pembe</string>
-    <string name="color_purple">Mor</string>
-    <string name="color_deep_purple">Koyu mor</string>
-    <string name="color_indigo">Çivit mavisi</string>
-    <string name="color_blue">Mavi</string>
-    <string name="color_light_blue">Açık mavi</string>
-    <string name="color_cyan">Camgöbeği</string>
-    <string name="color_teal">Çuha çiçeği yeşili</string>
-    <string name="color_green">Yeşil</string>
-    <string name="color_light_green">Açık yeşil</string>
-    <string name="color_lime">Limon yeşili</string>
-    <string name="color_yellow">Sarı</string>
-    <string name="color_amber">Kehribar</string>
-    <string name="color_orange">Turuncu</string>
-    <string name="color_deep_orange">Koyu turuncu</string>
-    <string name="color_brown">Kahverengi</string>
-    <string name="color_blue_grey">Mavi gri</string>
     <!-- Dark theme modes -->
     <string name="dark_theme">Koyu tema</string>
     <string name="dark_theme_off">Her zaman kapalı</string>

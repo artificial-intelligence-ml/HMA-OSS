@@ -172,7 +172,6 @@
     <string name="settings_translate_summary">Pomóż nam przetłumaczyć %s na Twój język</string>
     <string name="settings_theme">Motyw</string>
     <string name="settings_system_theme_color">Kolor motywu systemowego</string>
-    <string name="settings_theme_color">Kolor motywu</string>
     <string name="settings_pure_black_dark_theme">Czysta czerń ciemnego motywu</string>
     <string name="settings_pure_black_dark_theme_summary">Użyj motywu czystej czerni, gdy motyw ciemny jest włączony</string>
     <string name="settings_service">Usługa</string>
@@ -209,25 +208,6 @@ Ta aplikacja zachowuje się jak menadżer dla modułu Zygisk od teraz. Potrzebuj
     <string name="about_support">Wsparcie i opinie</string>
     <string name="about_open_source">Licencje Open Source</string>
     <!-- Colors -->
-    <string name="color_sakura">Wiśniowy</string>
-    <string name="color_red">Czerwony</string>
-    <string name="color_pink">Różowy</string>
-    <string name="color_purple">Fioletowy</string>
-    <string name="color_deep_purple">Ciemnofioletowy</string>
-    <string name="color_indigo">Indygo</string>
-    <string name="color_blue">Niebieski</string>
-    <string name="color_light_blue">Jasnoniebieski</string>
-    <string name="color_cyan">Cyjan</string>
-    <string name="color_teal">Morski</string>
-    <string name="color_green">Zielony</string>
-    <string name="color_light_green">Jasnozielony</string>
-    <string name="color_lime">Limonkowy</string>
-    <string name="color_yellow">Zółty</string>
-    <string name="color_amber">Bursztynowy</string>
-    <string name="color_orange">Pomarańczowy</string>
-    <string name="color_deep_orange">Grejpfrutowy</string>
-    <string name="color_brown">Brązowy</string>
-    <string name="color_blue_grey">Niebieskoszary</string>
     <!-- Dark theme modes -->
     <string name="dark_theme">Motyw ciemny</string>
     <string name="dark_theme_off">Zawsze wył.</string>

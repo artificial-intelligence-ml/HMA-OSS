@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     tools:context=".ui.fragment.HomeFragment">
 
-    <!-- Top header bar (top inset applied in HomeFragment preserving horizontal padding) -->
+    <!-- Top header bar (status bar / cutout insets applied in HomeFragment) -->
     <LinearLayout
         android:id="@+id/header_bar"
         android:layout_width="match_parent"
@@ -15,57 +14,53 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="20dp"
-        android:paddingTop="14dp"
-        android:paddingBottom="10dp">
+        android:paddingTop="18dp"
+        android:paddingBottom="12dp">
 
         <TextView
             android:id="@+id/header_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:letterSpacing="-0.025"
+            android:letterSpacing="-0.03"
             android:text="@string/app_name"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="26sp"
+            android:textSize="28sp"
             android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/version_pill"
+        <LinearLayout
+            android:id="@+id/status_pill"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:background="@drawable/bg_m3e_pill"
-            android:ellipsize="end"
-            android:fontFeatureSettings="tnum"
-            android:letterSpacing="0.01"
-            android:maxLines="1"
-            android:maxWidth="156dp"
-            android:paddingHorizontal="14dp"
-            android:paddingVertical="7dp"
-            android:textColor="?attr/colorOnPrimaryContainer"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            tools:text="HEAD-6b2a0852" />
-
-        <FrameLayout
-            android:id="@+id/nav_settings"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:layout_marginStart="10dp"
-            android:background="@drawable/bg_m3e_circle_tonal"
+            android:background="@drawable/bg_status_pill"
+            android:backgroundTint="?attr/colorPrimaryContainer"
             android:clickable="true"
-            android:contentDescription="@string/title_settings"
-            android:focusable="true">
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="13dp"
+            android:paddingVertical="7dp">
 
-            <ImageView
-                android:id="@+id/nav_settings_icon"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_gravity="center"
-                android:importantForAccessibility="no"
-                android:src="@drawable/outline_settings_24"
-                app:tint="?attr/colorOnSurface" />
-        </FrameLayout>
+            <View
+                android:id="@+id/status_dot"
+                android:layout_width="7dp"
+                android:layout_height="7dp"
+                android:background="@drawable/bg_icon_circle"
+                android:backgroundTint="?attr/colorPrimary" />
+
+            <TextView
+                android:id="@+id/status_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="?attr/colorOnPrimaryContainer"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:text="Active" />
+        </LinearLayout>
     </LinearLayout>
 
     <ScrollView
@@ -82,72 +77,114 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="24dp">
+            android:paddingBottom="28dp">
 
             <include
                 android:id="@+id/status_card"
                 layout="@layout/view_status_card" />
 
             <TextView
-                android:id="@+id/controls_label"
+                android:id="@+id/workspace_label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="28dp"
-                android:layout_marginTop="22dp"
-                android:layout_marginBottom="8dp"
-                android:letterSpacing="0.08"
-                android:text="@string/home_section_controls"
+                android:layout_marginHorizontal="22dp"
+                android:layout_marginTop="28dp"
+                android:layout_marginBottom="12dp"
+                android:letterSpacing="0.1"
+                android:text="@string/home_section_workspace"
                 android:textAllCaps="true"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
-            <!-- Material 3 Expressive Segmented Grouped List -->
+            <!-- 2-column × 3-row Workspace Grid (Option 1 Calm Mint Minimal) -->
             <LinearLayout
-                android:id="@+id/controls_group"
+                android:id="@+id/workspace_grid"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
                 android:orientation="vertical">
 
                 <LinearLayout
-                    android:id="@+id/controls_hooks_group"
+                    android:id="@+id/workspace_hooks_row_1"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
 
                     <include
-                        android:id="@+id/manage_apps"
-                        layout="@layout/view_m3e_row" />
-
-                    <include
-                        android:id="@+id/manage_templates"
-                        layout="@layout/view_m3e_row"
-                        android:layout_width="match_parent"
+                        android:id="@+id/tile_manage_apps"
+                        layout="@layout/view_workspace_tile"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp" />
+                        android:layout_weight="1" />
+
+                    <Space
+                        android:layout_width="10dp"
+                        android:layout_height="0dp" />
 
                     <include
-                        android:id="@+id/manage_presets"
-                        layout="@layout/view_m3e_row"
-                        android:layout_width="match_parent"
+                        android:id="@+id/tile_templates"
+                        layout="@layout/view_workspace_tile"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp" />
-
-                    <include
-                        android:id="@+id/nav_bulk_config_wizard"
-                        layout="@layout/view_m3e_row"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp" />
+                        android:layout_weight="1" />
                 </LinearLayout>
 
-                <include
-                    android:id="@+id/nav_logs"
-                    layout="@layout/view_m3e_row"
+                <LinearLayout
+                    android:id="@+id/workspace_hooks_row_2"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp" />
+                    android:layout_marginTop="12dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <include
+                        android:id="@+id/tile_presets"
+                        layout="@layout/view_workspace_tile"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1" />
+
+                    <Space
+                        android:layout_width="10dp"
+                        android:layout_height="0dp" />
+
+                    <include
+                        android:id="@+id/tile_bulk_wizard"
+                        layout="@layout/view_workspace_tile"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/workspace_row_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <include
+                        android:id="@+id/tile_filter_stats"
+                        layout="@layout/view_workspace_tile"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1" />
+
+                    <Space
+                        android:id="@+id/row_3_spacer"
+                        android:layout_width="10dp"
+                        android:layout_height="0dp" />
+
+                    <include
+                        android:id="@+id/tile_settings"
+                        layout="@layout/view_workspace_tile"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1" />
+                </LinearLayout>
             </LinearLayout>
 
         </LinearLayout>

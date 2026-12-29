@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fallback Calm Mint Material 3 Expressive Dark palette (overridden by Dynamic Colors on Android 12+) -->
+    <color name="theme_canvas">#0F1413</color>
+    <color name="theme_card">#171D1B</color>
+    <color name="theme_surface_container_low">#151B19</color>
+    <color name="theme_surface_container">#19201E</color>
+    <color name="theme_surface_container_high">#222B28</color>
+    <color name="theme_surface_container_highest">#2C3632</color>
+    <color name="theme_on_surface">#E9EFEC</color>
+    <color name="theme_on_surface_variant">#9AA8A2</color>
+    <color name="theme_outline">#66756F</color>
+    <color name="theme_outline_variant">#27312D</color>
+    <color name="theme_ripple">#224CD9A4</color>
+
+    <color name="theme_primary">#4CD9A4</color>
+    <color name="theme_on_primary">#003825</color>
+    <color name="theme_primary_container">#123A2B</color>
+    <color name="theme_on_primary_container">#A7F3D0</color>
+    <color name="theme_secondary">#A6CEC0</color>
+    <color name="theme_on_secondary">#14352A</color>
+    <color name="theme_secondary_container">#243F36</color>
+    <color name="theme_on_secondary_container">#CBE9DD</color>
+    <color name="theme_tertiary">#9CCEE0</color>
+    <color name="theme_on_tertiary">#0B3442</color>
+    <color name="theme_tertiary_container">#1E4654</color>
+    <color name="theme_on_tertiary_container">#CCEAF5</color>
+
+    <!-- Semantic status colors (dark-tuned) -->
+    <color name="status_loading_bg">#0C3D5C</color>
+    <color name="status_loading_fg">#7DD3FC</color>
+    <color name="status_warning_bg">#422506</color>
+    <color name="status_warning_fg">#FCD34D</color>
+    <color name="status_error_bg">#4C1A1A</color>
+    <color name="status_error_fg">#FCA5A5</color>
+    <color name="status_offline_bg">#242B29</color>
+    <color name="status_offline_fg">#9AA8A2</color>
+</resources>

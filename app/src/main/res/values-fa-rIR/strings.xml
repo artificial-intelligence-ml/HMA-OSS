@@ -172,7 +172,6 @@
     <string name="settings_translate_summary">به ما در ترجمه %s به زبان خودتان کمک کنید</string>
     <string name="settings_theme">تم</string>
     <string name="settings_system_theme_color">رنگ تم سیستم</string>
-    <string name="settings_theme_color">رنگ تم</string>
     <string name="settings_pure_black_dark_theme">تم مشکی مطلق</string>
     <string name="settings_pure_black_dark_theme_summary">اگر تم تیره فعال است، از تم مشکی مطلق استفاده کنید</string>
     <string name="settings_service">سرویس</string>
@@ -209,25 +208,6 @@
     <string name="about_support">پشتیبانی و بازخورد</string>
     <string name="about_open_source">مجوز های منبع باز</string>
     <!-- Colors -->
-    <string name="color_sakura">ساکورا</string>
-    <string name="color_red">قرمز</string>
-    <string name="color_pink">صورتی</string>
-    <string name="color_purple">بنفش</string>
-    <string name="color_deep_purple">بنفش پررنگ</string>
-    <string name="color_indigo">نیلی</string>
-    <string name="color_blue">آبی</string>
-    <string name="color_light_blue">آبی روشن</string>
-    <string name="color_cyan">فیروزه‌ای</string>
-    <string name="color_teal">آبی ارغوانی</string>
-    <string name="color_green">سبز</string>
-    <string name="color_light_green">سبز روشن</string>
-    <string name="color_lime">لیمویی</string>
-    <string name="color_yellow">زرد</string>
-    <string name="color_amber">کهربایی</string>
-    <string name="color_orange">نارنجی</string>
-    <string name="color_deep_orange">نارنجی پررنگ</string>
-    <string name="color_brown">قهوه ای</string>
-    <string name="color_blue_grey">آبی خاکستری</string>
     <!-- Dark theme modes -->
     <string name="dark_theme">تم تاریک</string>
     <string name="dark_theme_off">همیشه خاموش</string>

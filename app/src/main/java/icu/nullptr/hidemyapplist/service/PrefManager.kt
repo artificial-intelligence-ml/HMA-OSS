@@ -21,7 +21,6 @@ object PrefManager {
     private const val PREF_DARK_THEME = "dark_theme"
     private const val PREF_BLACK_DARK_THEME = "black_dark_theme"
     private const val PREF_FOLLOW_SYSTEM_ACCENT = "follow_system_accent"
-    private const val PREF_THEME_COLOR = "theme_color"
 
     private const val PREF_BYPASS_RISKY_PACKAGE_WARNING = "bypass_risky_package_warning"
 
@@ -62,10 +61,6 @@ object PrefManager {
     var followSystemAccent: Boolean
         get() = pref.getBoolean(PREF_FOLLOW_SYSTEM_ACCENT, true)
         set(value) = pref.edit { putBoolean(PREF_FOLLOW_SYSTEM_ACCENT, value) }
-
-    var themeColor: String
-        get() = pref.getString(PREF_THEME_COLOR, "MATERIAL_BLUE") ?: "MATERIAL_BLUE"
-        set(value) = pref.edit { putString(PREF_THEME_COLOR, value) }
 
     var hideIcon: Boolean
         get() = isLauncherIconInvisible.replayCache.firstOrNull()

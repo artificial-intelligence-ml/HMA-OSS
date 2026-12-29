@@ -172,7 +172,6 @@
     <string name="settings_translate_summary">Допоможіть нам перекласти %s вашою мовою</string>
     <string name="settings_theme">Тема</string>
     <string name="settings_system_theme_color">Колір теми системи</string>
-    <string name="settings_theme_color">Колір теми</string>
     <string name="settings_pure_black_dark_theme">Чорна тема</string>
     <string name="settings_pure_black_dark_theme_summary">Використовуйте чорну тему, якщо темну тему ввімкнено</string>
     <string name="settings_service">Служба</string>
@@ -210,25 +209,6 @@
     <string name="about_support">Підтримка та зворотний звʼязок</string>
     <string name="about_open_source">Ліцензії з відкритим вихідним кодом</string>
     <!-- Colors -->
-    <string name="color_sakura">Сакура</string>
-    <string name="color_red">Червоний</string>
-    <string name="color_pink">Рожевий</string>
-    <string name="color_purple">Фіолетовий</string>
-    <string name="color_deep_purple">Глибокий фіолетовий</string>
-    <string name="color_indigo">Індиго</string>
-    <string name="color_blue">Синій</string>
-    <string name="color_light_blue">Світло-синій</string>
-    <string name="color_cyan">Блакитний</string>
-    <string name="color_teal">Бірюзовий</string>
-    <string name="color_green">Зелений</string>
-    <string name="color_light_green">Світло-зелений</string>
-    <string name="color_lime">Лаймовий</string>
-    <string name="color_yellow">Жовтий</string>
-    <string name="color_amber">Бурштиновий</string>
-    <string name="color_orange">Помаранчевий</string>
-    <string name="color_deep_orange">Глибокий помаранчевий</string>
-    <string name="color_brown">Коричневий</string>
-    <string name="color_blue_grey">Синьо-сірий</string>
     <!-- Dark theme modes -->
     <string name="dark_theme">Темна тема</string>
     <string name="dark_theme_off">Завжди вимкнено</string>

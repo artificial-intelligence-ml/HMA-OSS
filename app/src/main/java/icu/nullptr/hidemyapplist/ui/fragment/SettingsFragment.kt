@@ -116,7 +116,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
         override fun getString(key: String, defValue: String?): String {
             return when (key) {
                 "language" -> PrefManager.locale
-                "themeColor" -> PrefManager.themeColor
                 "darkTheme" -> PrefManager.darkTheme.toString()
                 else -> throw IllegalArgumentException("Invalid key: $key")
             }
@@ -158,7 +157,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
             val nonNullValue = value ?: return
             when (key) {
                 "language" -> PrefManager.locale = nonNullValue
-                "themeColor" -> PrefManager.themeColor = nonNullValue
                 "darkTheme" -> nonNullValue.toIntOrNull()?.let { PrefManager.darkTheme = it }
                 else -> throw IllegalArgumentException("Invalid key: $key")
             }
@@ -313,15 +311,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
 
             findPreference<SwitchPreferenceCompat>("followSystemAccent")?.also {
                 it.isVisible = DynamicColors.isDynamicColorAvailable()
-
-                it.setOnPreferenceChangeListener { _, _ ->
-                    recreateMainActivity()
-                    true
-                }
-            }
-
-            findPreference<ListPreference>("themeColor")?.also {
-                if (!DynamicColors.isDynamicColorAvailable()) it.dependency = null
 
                 it.setOnPreferenceChangeListener { _, _ ->
                     recreateMainActivity()

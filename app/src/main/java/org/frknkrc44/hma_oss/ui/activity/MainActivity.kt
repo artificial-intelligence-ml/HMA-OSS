@@ -10,7 +10,6 @@ import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.navigation.findNavController
 import com.google.android.material.color.DynamicColors
-import com.google.android.material.color.DynamicColorsOptions
 import icu.nullptr.hidemyapplist.MyApp.Companion.hmaApp
 import icu.nullptr.hidemyapplist.service.PrefManager
 import icu.nullptr.hidemyapplist.service.ServiceClient
@@ -35,20 +34,11 @@ class MainActivity : AppCompatActivity() {
         // Source: https://github.com/androidx/androidx/blob/c0f9aabcf6f32029249ac7647711744b68e2a003/activity/activity/src/main/java/androidx/activity/EdgeToEdge.kt#L299
         window.isNavigationBarContrastEnforced = !PrefManager.systemWallpaper
 
-        if (DynamicColors.isDynamicColorAvailable()) {
-            DynamicColors.applyToActivityIfAvailable(
-                this,
-                DynamicColorsOptions.Builder().also {
-                    if (!ThemeUtils.isSystemAccent) {
-                        it.setThemeOverlay(ThemeUtils.getColorThemeStyleRes(this))
-                    }
-                }.build(),
-            )
-        } else {
-            theme.applyStyle(ThemeUtils.getColorThemeStyleRes(this), true)
+        if (ThemeUtils.isSystemAccent) {
+            DynamicColors.applyToActivityIfAvailable(this)
         }
 
-        // Re-apply Pure Black AMOLED surface overrides after DynamicColors / palette overlays
+        // Re-apply Pure Black AMOLED surface overrides after DynamicColors
         if (ThemeUtils.isUsingBlackTheme(this)) {
             theme.applyStyle(R.style.ThemeOverlay_Black, true)
         }
