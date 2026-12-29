@@ -89,7 +89,7 @@ class SettingsTemplateConfFragment : Fragment(R.layout.fragment_template_setting
         }
         binding.appliedApps.setOnClickListener {
             setFragmentResultListener("app_select") { _, bundle ->
-                viewModel.appliedAppList.value = bundle.getStringArrayList("checked")!!
+                bundle.getStringArrayList("checked")?.let { viewModel.appliedAppList.value = it }
                 clearFragmentResultListener("app_select")
             }
             val args = ScopeFragmentArgs(
@@ -100,12 +100,12 @@ class SettingsTemplateConfFragment : Fragment(R.layout.fragment_template_setting
             navigate(R.id.nav_scope, args.toBundle())
         }
 
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             viewModel.targetSettingList.collect {
                 binding.targetApps.text = getString(R.string.template_setting_count, it.size)
             }
         }
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             viewModel.appliedAppList.collect {
                 binding.appliedApps.text = getString(R.string.template_applied_count, it.size)
             }

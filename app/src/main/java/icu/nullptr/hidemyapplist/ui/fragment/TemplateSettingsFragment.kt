@@ -75,7 +75,7 @@ class TemplateSettingsFragment : Fragment(R.layout.fragment_template_settings) {
         binding.templateName.addTextChangedListener { viewModel.name = it.toString() }
         binding.targetApps.setOnClickListener {
             setFragmentResultListener("app_select") { _, bundle ->
-                viewModel.targetAppList.value = bundle.getStringArrayList("checked")!!
+                bundle.getStringArrayList("checked")?.let { viewModel.targetAppList.value = it }
                 clearFragmentResultListener("app_select")
             }
             val args = ScopeFragmentArgs(
@@ -87,7 +87,7 @@ class TemplateSettingsFragment : Fragment(R.layout.fragment_template_settings) {
         }
         binding.appliedApps.setOnClickListener {
             setFragmentResultListener("app_select") { _, bundle ->
-                viewModel.appliedAppList.value = bundle.getStringArrayList("checked")!!
+                bundle.getStringArrayList("checked")?.let { viewModel.appliedAppList.value = it }
                 clearFragmentResultListener("app_select")
             }
             val args = ScopeFragmentArgs(
@@ -98,17 +98,17 @@ class TemplateSettingsFragment : Fragment(R.layout.fragment_template_settings) {
             navigate(R.id.nav_scope, args.toBundle())
         }
 
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             viewModel.targetAppList.collect {
                 val fmt =
                     if (viewModel.isWhiteList) R.string.template_apps_visible_count
                     else R.string.template_apps_invisible_count
-                binding.targetApps.text = String.format(getString(fmt), it.size)
+                binding.targetApps.text = getString(fmt, it.size)
             }
         }
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             viewModel.appliedAppList.collect {
-                binding.appliedApps.text = String.format(getString(R.string.template_applied_count), it.size)
+                binding.appliedApps.text = getString(R.string.template_applied_count, it.size)
             }
         }
 

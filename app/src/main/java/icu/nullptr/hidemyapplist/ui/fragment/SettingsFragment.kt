@@ -70,7 +70,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
             // isTitleCentered = true
         }
 
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             PrefManager.isLauncherIconInvisible.emit(findEnabledAppComponent(hmaApp) == null)
         }
 
@@ -84,7 +84,8 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
     }
 
     override fun onPreferenceStartFragment(caller: PreferenceFragmentCompat, pref: Preference): Boolean {
-        val fragment = childFragmentManager.fragmentFactory.instantiate(requireContext().classLoader, pref.fragment!!)
+        val fragName = pref.fragment ?: return false
+        val fragment = childFragmentManager.fragmentFactory.instantiate(requireContext().classLoader, fragName)
         fragment.arguments = pref.extras
         childFragmentManager.beginTransaction()
             .replace(R.id.settings_container, fragment)
@@ -128,7 +129,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
             }
         }
 
-        override fun getStringSet(key: String?, defValues: Set<String>?): Set<String> {
+        override fun getStringSet(key: String, defValues: Set<String>?): Set<String> {
             return when (key) {
                 "disableHooks" -> ConfigManager.disabledHooks.map { it.toString() }.toSet()
                 else -> throw IllegalArgumentException("Invalid key: $key")
@@ -154,10 +155,11 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
         }
 
         override fun putString(key: String, value: String?) {
+            val nonNullValue = value ?: return
             when (key) {
-                "language" -> PrefManager.locale = value!!
-                "themeColor" -> PrefManager.themeColor = value!!
-                "darkTheme" -> PrefManager.darkTheme = value!!.toInt()
+                "language" -> PrefManager.locale = nonNullValue
+                "themeColor" -> PrefManager.themeColor = nonNullValue
+                "darkTheme" -> nonNullValue.toIntOrNull()?.let { PrefManager.darkTheme = it }
                 else -> throw IllegalArgumentException("Invalid key: $key")
             }
         }
@@ -257,13 +259,12 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
                     else -> getString(R.string.settings_data_isolation_unsupported)
                 }
                 it.setOnPreferenceClickListener { _ ->
+                    val dataStore = preferenceManager.preferenceDataStore ?: return@setOnPreferenceClickListener false
                     parentFragmentManager.beginTransaction()
                         .withAnimations()
                         .replace(
                             R.id.settings_container,
-                            DataIsolationPreferenceFragment(
-                                preferenceManager.preferenceDataStore!!
-                            )
+                            DataIsolationPreferenceFragment(dataStore)
                         )
                         .addToBackStack(null)
                         .commit()
@@ -354,14 +355,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
                     true
                 }
             }
-            lifecycleScope.launch {
-                PrefManager.isLauncherIconInvisible
-                    .flowWithLifecycle(lifecycle)
-                    .collect { value ->
-                        findPreference<AppIconPreference>("launcherIcon")?.isEnabled = !value
-                    }
-            }
-
             findPreference<Preference>("clearUninstalledPackageConfigs")?.apply {
                 setOnPreferenceClickListener {
                     MaterialAlertDialogBuilder(requireContext())
@@ -377,8 +370,8 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
                             progressDialog.show()
 
                             ConfigManager.clearUninstalledAppConfigs { isSuccess ->
-                                if (!isAdded) return@clearUninstalledAppConfigs
-                                lifecycleScope.launch {
+                                if (!isAdded || view == null) return@clearUninstalledAppConfigs
+                                viewLifecycleOwner.lifecycleScope.launch {
                                     if (progressDialog.isShowing) progressDialog.dismiss()
 
                                     if (isSuccess) {
@@ -469,6 +462,17 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
                     .setNegativeButton(android.R.string.cancel, null)
                     .show()
                 true
+            }
+        }
+
+        override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+            super.onViewCreated(view, savedInstanceState)
+            viewLifecycleOwner.lifecycleScope.launch {
+                PrefManager.isLauncherIconInvisible
+                    .flowWithLifecycle(viewLifecycleOwner.lifecycle)
+                    .collect { value ->
+                        findPreference<AppIconPreference>("launcherIcon")?.isEnabled = !value
+                    }
             }
         }
 

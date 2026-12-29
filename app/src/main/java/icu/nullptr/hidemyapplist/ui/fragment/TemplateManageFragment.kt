@@ -72,8 +72,8 @@ class TemplateManageFragment : Fragment(R.layout.fragment_template_manage) {
         setFragmentResultListener("template_settings") { _, bundle ->
             fun deal() {
                 var name = bundle.getString("name")
-                val appliedList = bundle.getStringArrayList("appliedList")!!
-                val targetList = bundle.getStringArrayList("targetList")!!
+                val appliedList = bundle.getStringArrayList("appliedList") ?: return
+                val targetList = bundle.getStringArrayList("targetList") ?: return
                 if (info.name == null) { // New template
                     if (name.isNullOrEmpty()) return
                     ConfigManager.updateTemplate(name, JsonConfig.Template(info.isWhiteList, targetList.toSet()))
@@ -102,8 +102,8 @@ class TemplateManageFragment : Fragment(R.layout.fragment_template_manage) {
         setFragmentResultListener("settings_template_conf") { _, bundle ->
             fun deal() {
                 var name = bundle.getString("name")
-                val appliedList = bundle.getStringArrayList("appliedList")!!
-                val targetList = bundle.getBundle("settingList")!!.toTargetSettingList()
+                val appliedList = bundle.getStringArrayList("appliedList") ?: return
+                val targetList = bundle.getBundle("settingList")?.toTargetSettingList() ?: return
                 if (info.name == null) { // New template
                     if (name.isNullOrEmpty()) return
                     ConfigManager.updateSettingTemplate(

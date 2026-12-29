@@ -30,7 +30,7 @@ android {
 }
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(25)
 }
 
 abstract class CopyManagerAppTask : DefaultTask() {

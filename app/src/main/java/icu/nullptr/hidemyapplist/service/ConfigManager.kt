@@ -150,13 +150,14 @@ object ConfigManager {
 
     fun renameTemplate(oldName: String, newName: String) {
         if (oldName == newName) return
+        val existing = config.templates[oldName] ?: return
         config.scope.forEach { (_, appInfo) ->
             if (appInfo.applyTemplates.contains(oldName)) {
                 appInfo.applyTemplates.remove(oldName)
                 appInfo.applyTemplates.add(newName)
             }
         }
-        config.templates[newName] = config.templates[oldName]!!
+        config.templates[newName] = existing
         config.templates.remove(oldName)
         saveConfig()
     }
@@ -198,13 +199,14 @@ object ConfigManager {
 
     fun renameSettingTemplate(oldName: String, newName: String) {
         if (oldName == newName) return
+        val existing = config.settingsTemplates[oldName] ?: return
         config.scope.forEach { (_, appInfo) ->
             if (appInfo.applySettingTemplates.contains(oldName)) {
                 appInfo.applySettingTemplates.remove(oldName)
                 appInfo.applySettingTemplates.add(newName)
             }
         }
-        config.settingsTemplates[newName] = config.settingsTemplates[oldName]!!
+        config.settingsTemplates[newName] = existing
         config.settingsTemplates.remove(oldName)
         saveConfig()
     }

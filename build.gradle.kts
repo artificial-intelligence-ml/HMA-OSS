@@ -76,7 +76,11 @@ val gitVersionName: String get() {
     }
 }
 
-val gitCommitCount = "git rev-list refs/remotes/origin/master --count".execute().toInt()
+val gitCommitCount = runCatching {
+    "git rev-list refs/remotes/origin/master --count".execute().toInt()
+}.getOrElse {
+    "git rev-list HEAD --count".execute().toInt()
+}
 
 // 432 is the count of commits before license changed
 val gitCommitCountAfterOss = gitCommitCount - 432
@@ -112,8 +116,8 @@ extra["appPackageName"] = appPackageName
 val localBuild = localProperties.getProperty("localBuild", "false") == "true"
 extra["localBuild"] = localBuild
 
-val androidSourceCompatibility = JavaVersion.VERSION_21
-val androidTargetCompatibility = JavaVersion.VERSION_21
+val androidSourceCompatibility = JavaVersion.VERSION_25
+val androidTargetCompatibility = JavaVersion.VERSION_25
 
 tasks.register("clean", Delete::class) {
     description = "Clean the build directory"

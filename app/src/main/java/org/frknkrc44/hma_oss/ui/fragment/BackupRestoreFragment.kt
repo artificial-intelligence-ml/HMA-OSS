@@ -375,8 +375,9 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
             progressDialog.show()
 
             ConfigManager.clearUninstalledAppConfigs(importedConfig) {
-                lifecycleScope.launch {
-                    progressDialog.dismiss()
+                if (!isAdded || view == null) return@clearUninstalledAppConfigs
+                viewLifecycleOwner.lifecycleScope.launch {
+                    if (progressDialog.isShowing) progressDialog.dismiss()
 
                     onFinish()
                 }
