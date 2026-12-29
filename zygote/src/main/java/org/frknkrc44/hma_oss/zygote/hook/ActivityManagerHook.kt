@@ -175,7 +175,7 @@ class ActivityManagerHook : IFrameworkHook {
                     val filtered = list.filterNot { info ->
                         val pkg = runCatching {
                             org.frknkrc44.hma_oss.zygote.util.ZLUtils.getObjectField(info, "mPackageName") as? String
-                        }.getOrNull() ?: info.processName?.substringBefore(':')
+                        }.getOrNull() ?: info.processName.substringBefore(':')
                         service.shouldHide(caller, pkg)
                     }
                     val count = list.size - filtered.size
@@ -184,6 +184,98 @@ class ActivityManagerHook : IFrameworkHook {
                         service.increasePMFilterCount(caller, count)
                         hookData.result = ParceledListSlice(filtered)
                     }
+                }
+            }
+
+            // startForegroundService non-exported component probe
+            hookAllBefore(
+                classes,
+                arrayOf("startForegroundService"),
+            ) { methodName, frame, hookData ->
+                val callingUid = Binder.getCallingUid()
+                if (callingUid == Constants.UID_SYSTEM || callingUid == service.appUid) return@hookAllBefore
+                val intent = frame.dumpArgs(skipFirst = true).firstOrNull { it is Intent } as? Intent ?: return@hookAllBefore
+                val targetPkg = intent.component?.packageName ?: intent.`package` ?: return@hookAllBefore
+                val caller = findHidingCaller(targetPkg, callingUid) ?: return@hookAllBefore
+                if (service.shouldHideActivityLaunch(caller, targetPkg)) {
+                    logD(TAG) { "@$methodName: hiding foreground service start for $targetPkg from $caller" }
+                    service.increaseALFilterCount(caller)
+                    hookData.result = null
+                }
+            }
+
+            // Running tasks / app tasks filtering (AMS + ActivityTaskManagerService)
+            val taskClasses = listOfNotNull(
+                ACTIVITY_MANAGER_SERVICE_CLASS,
+                runCatching { android.os.ServiceManager.getService("activity_task")?.javaClass?.name }.getOrNull(),
+                "com.android.server.wm.ActivityTaskManagerService",
+            ).distinct().toTypedArray()
+
+            hookAllAfter(
+                taskClasses,
+                arrayOf("getTasks", "getRunningTasks"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val list = hookData.result as? List<ActivityManager.RunningTaskInfo> ?: return@hookAllAfter
+                if (list.isEmpty()) return@hookAllAfter
+                val filtered = list.filterNot { info ->
+                    service.shouldHideMultiple(
+                        caller,
+                        info.topActivity?.packageName,
+                        info.baseActivity?.packageName,
+                        info.baseIntent.component?.packageName ?: info.baseIntent.`package`,
+                    )
+                }
+                val count = list.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count tasks for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = filtered
+                }
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("getUidProcessState"),
+            ) { methodName, frame, hookData ->
+                val callingUid = Binder.getCallingUid()
+                if (callingUid == Constants.UID_SYSTEM || callingUid == service.appUid) return@hookAllAfter
+                val targetUid = frame.getArgument(1) as? Int ?: return@hookAllAfter
+                val caller = findHidingCallerForUid(targetUid, callingUid) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding process state of uid $targetUid from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = 20 // ActivityManager.PROCESS_STATE_NONEXISTENT
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("getProcessMemoryInfo"),
+            ) { methodName, frame, hookData ->
+                val callingUid = Binder.getCallingUid()
+                if (callingUid == Constants.UID_SYSTEM || callingUid == service.appUid) return@hookAllAfter
+                val pids = frame.getArgument(1) as? IntArray ?: return@hookAllAfter
+                val infos = hookData.result as? Array<android.os.Debug.MemoryInfo?> ?: return@hookAllAfter
+                if (pids.isEmpty() || infos.size != pids.size) return@hookAllAfter
+                val caller = getPackagesForUidLocal(callingUid).firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                var hidden = 0
+                for (i in pids.indices) {
+                    if (infos[i] == null) continue
+                    val pidUid = runCatching {
+                        android.system.Os.stat("/proc/${pids[i]}").st_uid
+                    }.getOrDefault(-1)
+                    if (pidUid >= 10000 && findHidingCallerForUid(pidUid, callingUid) != null) {
+                        infos[i] = android.os.Debug.MemoryInfo()
+                        hidden++
+                    }
+                }
+                if (hidden > 0) {
+                    logD(TAG) { "@$methodName: cleared $hidden memory info entries for $caller" }
+                    service.increasePMFilterCount(caller, hidden)
                 }
             }
         }

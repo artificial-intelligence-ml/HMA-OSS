@@ -210,7 +210,7 @@ abstract class PmsHookTargetBase : IFrameworkHook {
                 val list = slice.list
                 if (list.isEmpty()) return@hookAllAfter
                 val filtered = list.filterNot { info ->
-                    val pkg = runCatching { info.declaringPackage?.packageName }.getOrNull()
+                    val pkg = runCatching { info.declaringPackage.packageName }.getOrNull()
                     service.shouldHide(caller, pkg)
                 }
                 val count = list.size - filtered.size
@@ -240,6 +240,74 @@ abstract class PmsHookTargetBase : IFrameworkHook {
                     logD(TAG) { "@$methodName: filtered $count instrumentation entries for $caller" }
                     service.increasePMFilterCount(caller, count)
                     hookData.result = ParceledListSlice(filtered)
+                }
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("getMimeGroup"),
+            ) { methodName, frame, hookData ->
+                val pkg = frame.getArgument(1) as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding mime group of $pkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = emptyList<String>()
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("getPreferredPackages"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val list = hookData.result as? MutableList<android.content.pm.PackageInfo> ?: return@hookAllAfter
+                val filtered = list.filterNot { service.shouldHide(caller, it.packageName) }
+                val count = list.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count preferred packages for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = filtered
+                }
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("getPreferredActivities"),
+            ) { methodName, frame, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                val targetPkg = frame.getArgument(3) as? String
+                if (targetPkg != null) {
+                    if (service.shouldHide(caller, targetPkg)) {
+                        @Suppress("UNCHECKED_CAST")
+                        (frame.getArgument(1) as? MutableList<*>)?.clear()
+                        @Suppress("UNCHECKED_CAST")
+                        (frame.getArgument(2) as? MutableList<*>)?.clear()
+                        service.increasePMFilterCount(caller)
+                        hookData.result = 0
+                    }
+                    return@hookAllAfter
+                }
+                @Suppress("UNCHECKED_CAST")
+                val outFilters = frame.getArgument(1) as? MutableList<android.content.IntentFilter> ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val outActivities = frame.getArgument(2) as? MutableList<android.content.ComponentName> ?: return@hookAllAfter
+                val limit = minOf(outFilters.size, outActivities.size)
+                var removed = 0
+                for (i in limit - 1 downTo 0) {
+                    if (service.shouldHide(caller, outActivities[i].packageName)) {
+                        outFilters.removeAt(i)
+                        outActivities.removeAt(i)
+                        removed++
+                    }
+                }
+                if (removed > 0) {
+                    logD(TAG) { "@$methodName: filtered $removed preferred activities for $caller" }
+                    service.increasePMFilterCount(caller, removed)
+                    hookData.result = outActivities.size
                 }
             }
         }

@@ -1,7 +1,6 @@
 package icu.nullptr.hidemyapplist
 
 import android.app.Application
-import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import icu.nullptr.hidemyapplist.receiver.AppChangeReceiver
 import icu.nullptr.hidemyapplist.service.ConfigManager
@@ -20,9 +19,7 @@ class MyApp : Application() {
     }
 
     val globalScope = CoroutineScope(SupervisorJob() + Dispatchers.Default +
-            CoroutineExceptionHandler { _, e ->
-                ServiceClient.log(Log.ERROR, "MyApp", e.stackTraceToString())
-            }
+            CoroutineExceptionHandler { _, _ -> }
     )
     var updateDialogSkipped: Boolean = false
 
@@ -50,11 +47,5 @@ class MyApp : Application() {
         hmaApp = this
         loadPreferences()
         AppChangeReceiver.register(this)
-
-        val handler = Thread.getDefaultUncaughtExceptionHandler()
-        Thread.setDefaultUncaughtExceptionHandler { t, e ->
-            ServiceClient.log(Log.ERROR, t.name, e.stackTraceToString())
-            handler?.uncaughtException(t, e)
-        }
     }
 }

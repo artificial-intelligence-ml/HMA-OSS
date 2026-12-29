@@ -21,6 +21,7 @@ object UserService {
 
     private val managerAppUid get() = service?.appUid ?: -1
 
+    @Volatile
     var service: HMAService? = null
 
     private val uidObserver = object : UidObserverAdapter() {
@@ -34,20 +35,11 @@ object UserService {
 
                 logD(TAG) { "Calculated user id: $userId" }
 
-                val provider = getContentProviderExternal(PROVIDER_AUTHORITY, userId)
-                assert (provider != null) {
-                    "Failed to get provider"
-                }
+                val provider = getContentProviderExternal(PROVIDER_AUTHORITY, userId) ?: return
                 val extras = Bundle()
                 extras.putBinder("binder", service)
-                val reply = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    val attr = AttributionSource.Builder(1000).setPackageName("android").build()
-                    provider?.call(attr, PROVIDER_AUTHORITY, "", null, extras)
-                } else if (Build.VERSION.SDK_INT == Build.VERSION_CODES.R) {
-                    provider?.call("android", null, PROVIDER_AUTHORITY, "", null, extras)
-                } else {
-                    provider?.call("android", PROVIDER_AUTHORITY, "", null, extras)
-                }
+                val attr = AttributionSource.Builder(1000).setPackageName("android").build()
+                val reply = provider.call(attr, PROVIDER_AUTHORITY, "", null, extras)
                 if (reply == null) {
                     logE(TAG) { "Failed to send binder to app" }
                     return

@@ -150,9 +150,9 @@ abstract class InstallerHookTargetBase : IFrameworkHook {
                     hookData.throwable = createMissingBasePackageException()
                 } else {
                     // For MODE_FULL_INSTALL, clear appPackageName so validation behaves like an uninstalled target.
-                    runCatching {
+                    try {
                         org.frknkrc44.hma_oss.zygote.util.ZLUtils.setObjectField(params, "appPackageName", null)
-                    }
+                    } catch (_: Throwable) {}
                 }
             }
 
@@ -194,7 +194,7 @@ abstract class InstallerHookTargetBase : IFrameworkHook {
 
             hookAllAfter(
                 arrayOf(org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PACKAGE_INSTALLER_SERVICE_CLASS),
-                arrayOf("getStagedSessions"),
+                arrayOf("getAllSessions", "getStagedSessions"),
             ) { methodName, _, hookData ->
                 val caller = getPackagesForUidLocal().firstOrNull {
                     service.isHookEnabled(it)
@@ -208,7 +208,7 @@ abstract class InstallerHookTargetBase : IFrameworkHook {
                 }
                 val count = list.size - filtered.size
                 if (count > 0) {
-                    logD(TAG) { "@$methodName: filtered $count staged sessions for $caller" }
+                    logD(TAG) { "@$methodName: filtered $count sessions for $caller" }
                     service.increasePMFilterCount(caller, count)
                     hookData.result = android.content.pm.ParceledListSlice(filtered)
                 }

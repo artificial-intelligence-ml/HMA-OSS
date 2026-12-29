@@ -35,7 +35,6 @@ object Constants {
     const val MANAGER_WORK_MODE_LOADING = 3
     const val MANAGER_WORK_MODE_CRASHED = 4
 
-    const val PARCEL_TYPE_LOG = 0
     const val PARCEL_TYPE_CONFIG = 1
 
     const val CONFIG_VERSION_NO_SETTINGS = -100

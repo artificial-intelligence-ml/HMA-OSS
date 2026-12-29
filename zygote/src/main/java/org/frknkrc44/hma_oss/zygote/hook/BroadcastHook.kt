@@ -23,40 +23,20 @@ class BroadcastHook : IFrameworkHook {
 
     override fun load() {
         hooker.apply {
-            if (modernHooks) {
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN ||
-                    Build.VERSION.SDK_INT_FULL < Build.VERSION_CODES_FULL.CINNAMON_BUN_2) {
-                    hookBefore(
-                        BROADCAST_PROCESS_QUEUE_CLASS,
-                        "enqueueOutgoingBroadcast",
-                        hook = ::enqueueBroadcastLocked,
-                    )
-                }
-
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN ||
+                Build.VERSION.SDK_INT_FULL < Build.VERSION_CODES_FULL.CINNAMON_BUN_2) {
                 hookBefore(
                     BROADCAST_PROCESS_QUEUE_CLASS,
-                    "enqueueOrReplaceBroadcast",
-                    hook = ::enqueueBroadcastLocked,
-                )
-            } else {
-                val targetClass = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                    BROADCAST_QUEUE_CLASS
-                } else {
-                    BROADCAST_QUEUE_IMPL_CLASS
-                }
-
-                hookBefore(
-                    targetClass,
-                    "enqueueParallelBroadcastLocked",
-                    hook = ::enqueueBroadcastLocked,
-                )
-
-                hookBefore(
-                    targetClass,
-                    "enqueueOrderedBroadcastLocked",
+                    "enqueueOutgoingBroadcast",
                     hook = ::enqueueBroadcastLocked,
                 )
             }
+
+            hookBefore(
+                BROADCAST_PROCESS_QUEUE_CLASS,
+                "enqueueOrReplaceBroadcast",
+                hook = ::enqueueBroadcastLocked,
+            )
         }
     }
 

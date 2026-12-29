@@ -116,155 +116,89 @@ class AppDataIsolationHook : IFrameworkHook {
                 }
             }
 
-            if (OSUtils.isSamsung()) {
-                hookAfter(
-                    STORAGE_MANAGER_SERVICE_LIFECYCLE_CLASS,
-                    "onStart"
-                ) { _, frame, _ ->
-                    if (config.altVoldAppDataIsolation && !voldHookSkipped) {
-                        val fuseEnabled = SystemProperties.getBoolean(FUSE_PROP, false)
+            hookBefore(
+                STORAGE_MANAGER_SERVICE_CLASS,
+                "onVolumeStateChangedLocked",
+            ) { _, frame, _ ->
+                if (config.altVoldAppDataIsolation && !voldHookSkipped) {
+                    val fuseEnabled = SystemProperties.getBoolean(FUSE_PROP, false)
 
-                        if (!fuseEnabled) {
-                            logE(TAG) { "StorageManagerService - FUSE storage is not enabled, skip vold hook" }
-                            voldHookSkipped = true
-                            return@hookAfter
-                        }
+                    if (!fuseEnabled) {
+                        logE(TAG) { "StorageManagerService - FUSE storage is not enabled, skip vold hook" }
+                        voldHookSkipped = true
+                        return@hookBefore
+                    }
 
-                        val storageManagerService = getObjectField(
-                            frame.thisObject,
-                            "mStorageManagerService",
-                        )!!
+                    val storageManagerService = frame.thisObject
 
-                        val isolationEnabled = getBooleanField(
+                    val isolationEnabled = getBooleanField(
+                        storageManagerService,
+                        VOLD_APPDATA_ISOLATION_ENABLED,
+                    )
+
+                    if (!isolationEnabled) {
+                        setBooleanField(
                             storageManagerService,
                             VOLD_APPDATA_ISOLATION_ENABLED,
+                            true,
                         )
 
-                        if (!isolationEnabled) {
-                            setBooleanField(
-                                storageManagerService,
-                                VOLD_APPDATA_ISOLATION_ENABLED,
-                                true,
-                            )
-
-                            logI(TAG) { "StorageManagerService - Vold app data isolation is forced" }
-                        }
+                        logI(TAG) { "StorageManagerService - Vold app data isolation is forced" }
                     }
                 }
-            } else {
-                hookBefore(
-                    STORAGE_MANAGER_SERVICE_CLASS,
-                    "onVolumeStateChangedLocked",
-                ) { _, frame, _ ->
-                    if (config.altVoldAppDataIsolation && !voldHookSkipped) {
-                        val fuseEnabled = SystemProperties.getBoolean(FUSE_PROP, false)
+            }
 
-                        if (!fuseEnabled) {
-                            logE(TAG) { "StorageManagerService - FUSE storage is not enabled, skip vold hook" }
-                            voldHookSkipped = true
-                            return@hookBefore
-                        }
+            hookAfter(
+                PROCESS_LIST_CLASS,
+                "needsStorageDataIsolation",
+            ) { _, frame, hookData ->
+                if (config.altVoldAppDataIsolation) {
+                    val app = frame.firstArgWithSimpleName("ProcessRecord") ?: return@hookAfter
+                    val uid = runCatching {
+                        getIntField(app, "uid")
+                    }.getOrElse {
+                        getIntField(app, "uid", processRecordIntClass)
+                    }
 
-                        val storageManagerService = frame.thisObject
+                    val apps = getPackagesForUidLocal(uid)
 
-                        val isolationEnabled = getBooleanField(
-                            storageManagerService,
-                            VOLD_APPDATA_ISOLATION_ENABLED,
-                        )
+                    // Do not isolate this module for safety
+                    if (apps.contains(BuildConfig.APP_PACKAGE_NAME)) {
+                        hookData.result = false
+                        return@hookAfter
+                    }
 
-                        if (!isolationEnabled) {
-                            setBooleanField(
-                                storageManagerService,
-                                VOLD_APPDATA_ISOLATION_ENABLED,
-                                true,
-                            )
+                    if (apps.any { service.isAppDataIsolationExcluded(it) }) {
+                        hookData.result = false
+                        return@hookAfter
+                    }
 
-                            logI(TAG) { "StorageManagerService - Vold app data isolation is forced" }
-                        }
+                    if (config.skipSystemAppDataIsolation && apps.any { it in systemApps }) {
+                        hookData.result = false
+                        return@hookAfter
                     }
                 }
+            }
 
-                hookAfter(
-                    PROCESS_LIST_CLASS,
-                    "needsStorageDataIsolation",
-                ) { _, frame, hookData ->
-                    if (config.altVoldAppDataIsolation) {
-                        val app = frame.firstArgWithSimpleName("ProcessRecord")!!
-                        val uid = runCatching {
-                            getIntField(app, "uid")
-                        }.getOrElse {
-                            getIntField(app, "uid", processRecordIntClass)
-                        }
+            hookBefore(
+                STORAGE_MANAGER_SERVICE_CLASS,
+                "remountAppStorageDirs",
+            ) { _, frame, _ ->
+                if (!voldHookSkipped && config.altVoldAppDataIsolation && config.skipSystemAppDataIsolation) {
+                    @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
+                    val pidPkgMap = frame.getArgument(1) as? Map<*, *> ?: return@hookBefore
+                    val keysToRemove = mutableListOf<Any>()
 
-                        val apps = getPackagesForUidLocal(uid)
+                    for ((pid, value) in pidPkgMap.entrySet()) {
+                        val packageName = value as? String ?: continue
 
-                        if (config.detailLog) {
-                            val processName = runCatching {
-                                getObjectField(app, "processName")
-                            }.getOrElse {
-                                getObjectField(app, "processName", processRecordIntClass)
-                            }
-                            val mountNode = runCatching {
-                                getIntField(app, "mMountMode")
-                            }.getOrDefault(0)
-                            val isolated = runCatching {
-                                getBooleanField(app, "isolated")
-                            }.getOrElse {
-                                getBooleanField(app, "isolated", processRecordIntClass)
-                            }
-                            val appZygote = runCatching {
-                                getBooleanField(app, "appZygote")
-                            }.getOrElse {
-                                getBooleanField(app, "appZygote", processRecordIntClass)
-                            }
-
-                            logD(TAG) { "@needsStorageDataIsolation $uid and ${apps.contentToString()} - $processName value without override: ${hookData.result}, mount node: $mountNode, isolated: $isolated, appZygote: $appZygote" }
-                        }
-
-                        // Do not isolate this module for safety
-                        if (apps.contains(BuildConfig.APP_PACKAGE_NAME)) {
-                            hookData.result = false
-                            return@hookAfter
-                        }
-
-                        if (apps.any { service.isAppDataIsolationExcluded(it) }) {
-                            hookData.result = false
-                            return@hookAfter
-                        }
-
-                        if (config.skipSystemAppDataIsolation) {
-                            val isSystemApp = systemApps.any { apps.contains(it) }
-                            logD(TAG) { "@needsStorageDataIsolation $uid and ${apps.contentToString()} - isSystemApp: $isSystemApp" }
-
-                            if (isSystemApp) {
-                                hookData.result = false
-                                return@hookAfter
-                            }
+                        if (packageName in systemApps || packageName == BuildConfig.APP_PACKAGE_NAME) {
+                            logD(TAG) { "@remountAppStorageDirs SYSTEM $pid - $packageName is marked to remove" }
+                            keysToRemove += pid
                         }
                     }
-                }
 
-                hookBefore(
-                    STORAGE_MANAGER_SERVICE_CLASS,
-                    "remountAppStorageDirs",
-                ) { _, frame, _ ->
-                    if (!voldHookSkipped && config.altVoldAppDataIsolation && config.skipSystemAppDataIsolation) {
-                        @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
-                        val pidPkgMap = frame.getArgument(1) as Map<*, *>
-                        val keysToRemove = mutableSetOf<Any>()
-
-                        for ((pid, value) in pidPkgMap.entrySet()) {
-                            val packageName = value as String
-
-                            if (packageName in systemApps || packageName == BuildConfig.APP_PACKAGE_NAME) {
-                                logD(TAG) { "@remountAppStorageDirs SYSTEM $pid - $packageName is marked to remove" }
-                                keysToRemove += pid
-                                break
-                            }
-                        }
-
-                        keysToRemove.forEach { pidPkgMap.remove(it) }
-                    }
+                    keysToRemove.forEach { pidPkgMap.remove(it) }
                 }
             }
 

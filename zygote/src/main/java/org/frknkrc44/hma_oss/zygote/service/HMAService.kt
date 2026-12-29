@@ -13,7 +13,6 @@ import android.provider.Settings
 import icu.nullptr.hidemyapplist.common.AppPresets
 import icu.nullptr.hidemyapplist.common.Constants
 import icu.nullptr.hidemyapplist.common.Constants.PARCEL_TYPE_CONFIG
-import icu.nullptr.hidemyapplist.common.Constants.PARCEL_TYPE_LOG
 import icu.nullptr.hidemyapplist.common.FilterHolder
 import icu.nullptr.hidemyapplist.common.IHMAService
 import icu.nullptr.hidemyapplist.common.JsonConfig
@@ -46,9 +45,6 @@ import org.frknkrc44.hma_oss.zygote.hook.DomainVerificationHook
 import org.frknkrc44.hma_oss.zygote.hook.DpmHook
 import org.frknkrc44.hma_oss.zygote.hook.IFrameworkHook
 import org.frknkrc44.hma_oss.zygote.hook.ImmHook
-import org.frknkrc44.hma_oss.zygote.hook.InstallerHookTarget29
-import org.frknkrc44.hma_oss.zygote.hook.InstallerHookTarget30
-import org.frknkrc44.hma_oss.zygote.hook.InstallerHookTarget33
 import org.frknkrc44.hma_oss.zygote.hook.InstallerHookTarget34
 import org.frknkrc44.hma_oss.zygote.hook.LauncherAppsHook
 import org.frknkrc44.hma_oss.zygote.hook.MiscServicesHook
@@ -56,10 +52,6 @@ import org.frknkrc44.hma_oss.zygote.hook.NotificationManagerHook
 import org.frknkrc44.hma_oss.zygote.hook.OverlayManagerHook
 import org.frknkrc44.hma_oss.zygote.hook.PermissionManagerHook
 import org.frknkrc44.hma_oss.zygote.hook.PmsHookPMN
-import org.frknkrc44.hma_oss.zygote.hook.PmsHookTarget29
-import org.frknkrc44.hma_oss.zygote.hook.PmsHookTarget30
-import org.frknkrc44.hma_oss.zygote.hook.PmsHookTarget31
-import org.frknkrc44.hma_oss.zygote.hook.PmsHookTarget33
 import org.frknkrc44.hma_oss.zygote.hook.PmsHookTarget34
 import org.frknkrc44.hma_oss.zygote.hook.PmsPackageEventsHook
 import org.frknkrc44.hma_oss.zygote.hook.SyncManagerHook
@@ -70,7 +62,6 @@ import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logE
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logI
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logW
-import org.frknkrc44.hma_oss.zygote.util.Logcat.logWithLevel
 import org.frknkrc44.hma_oss.zygote.util.PackageManagerUtils.findApp
 import org.frknkrc44.hma_oss.zygote.util.PackageManagerUtils.getLaunchIntentForPackageAsUser
 import org.frknkrc44.hma_oss.zygote.util.PackageManagerUtils.isConflictingModuleInstalled
@@ -82,10 +73,9 @@ import org.frknkrc44.hma_oss.zygote.util.UserManagerUtils
 import java.io.File
 import java.io.IOException
 import java.lang.reflect.Modifier
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
-import kotlin.io.path.Path
 import kotlin.random.Random
 import kotlin.reflect.KClass
 
@@ -95,12 +85,10 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         private const val TAG = "HMA-Service"
     }
 
-    @Volatile
-    private var logcatAvailable = false
-
     val hooker = BulkHooker()
     val dataHolder = HMAServiceDataHolder()
 
+    @Volatile
     private var managerWorkMode: Int = Constants.MANAGER_WORK_MODE_UNKNOWN
 
     private lateinit var dataDir: String
@@ -108,20 +96,18 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
     private lateinit var presetCacheFileOld: File
     private lateinit var presetCacheFileNew: File
     private lateinit var filterCountFile: File
-    private lateinit var logFile: File
-    private lateinit var oldLogFile: File
     private lateinit var moduleStatusFile: File
 
-    private lateinit var configFileListener: FileObserver
+    private var configFileListener: FileObserver? = null
 
-    @Volatile
-    private var writtenByManager = false
+    private val writtenByManager = AtomicBoolean(false)
+    private val lastWrittenFilterCount = AtomicInteger(0)
 
     private val presetCacheLock = Any()
     private val configLock = Any()
-    private val loggerLock = Any()
     val systemApps = mutableSetOf<String>()
     private val frameworkHooks = mutableSetOf<IFrameworkHook>()
+    @Volatile
     internal var appUid = 0
         private set
 
@@ -150,22 +136,17 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
                 if (hooker.hooksWasCrashed) {
                     managerWorkMode = Constants.MANAGER_WORK_MODE_CRASHED
                 } else {
-                    AppPresets.instance.loggerFunction = { level, msg ->
-                        logWithLevel(level, "AppPresets", msg = msg)
-                    }
                     loadPresetCache()
 
                     configFileListener = object : FileObserver(configFile, CLOSE_WRITE or ATTRIB) {
                         override fun onEvent(event: Int, path: String?) {
-                            if (writtenByManager) {
-                                writtenByManager = false
+                            if (writtenByManager.compareAndSet(true, false)) {
                                 return
                             }
 
                             reloadConfigFromFile()
                         }
-                    }
-                    configFileListener.startWatching()
+                    }.also { it.startWatching() }
 
                     managerWorkMode = Constants.MANAGER_WORK_MODE_OK
                 }
@@ -217,13 +198,10 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             )
         }
 
-        val logDir = File(dataDir, "log").apply { mkdirs() }
         configFile = File(dataDir, "config.json")
         presetCacheFileOld = File(dataDir, "preset_cache.json")
         presetCacheFileNew = File(dataDir, "preset_cache_v2.json")
         filterCountFile = File(dataDir, "filter_count.json")
-        logFile = File(logDir, "runtime.log")
-        oldLogFile = File(logDir, "old.log")
         moduleStatusFile = File(dataDir, "status.json")
 
         // remove the old filter count
@@ -235,21 +213,9 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             }
         }
 
-        clearLogs()
-
-        logcatAvailable = true
-        logI(TAG) { "Data dir: $dataDir" }
-
-        try {
-            // make the map issues easier to debug
-            Files.copy(
-                Path("/proc/self/maps"),
-                Path(dataDir, "maps_module_thread.txt"),
-                StandardCopyOption.REPLACE_EXISTING,
-            )
-        } catch (cause: Throwable) {
-            logE(TAG, cause) { "An error occurred while copying the map file" }
-        }
+        // remove stale runtime logs / debug dumps left by older builds
+        runCatching { File(dataDir, "log").deleteRecursively() }
+        runCatching { File(dataDir, "maps_module_thread.txt").delete() }
 
         true
     } catch (cause: Throwable) {
@@ -285,6 +251,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             return
         }
         dataHolder.filterHolder = loading
+        lastWrittenFilterCount.set(dataHolder.totalFilterCount)
         logI(TAG) { "Filter counts loaded" }
     }
 
@@ -324,27 +291,9 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
                 it, 0L, 0)?.applicationInfo?.isSystemApp() ?: false
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            frameworkHooks.add(PmsHookTarget34())
-            frameworkHooks.add(InstallerHookTarget34())
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            frameworkHooks.add(PmsHookTarget33())
-            frameworkHooks.add(InstallerHookTarget33())
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            frameworkHooks.add(PmsHookTarget31())
-            frameworkHooks.add(InstallerHookTarget30())
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            frameworkHooks.add(PmsHookTarget30())
-            frameworkHooks.add(InstallerHookTarget30())
-        } else {
-            frameworkHooks.add(PmsHookTarget29())
-            frameworkHooks.add(InstallerHookTarget29())
-        }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            frameworkHooks.add(AppDataIsolationHook())
-        }
-
+        frameworkHooks.add(PmsHookTarget34())
+        frameworkHooks.add(InstallerHookTarget34())
+        frameworkHooks.add(AppDataIsolationHook())
         frameworkHooks.add(ActivityHook())
         frameworkHooks.add(ActivityManagerHook())
         frameworkHooks.add(BroadcastHook())
@@ -366,10 +315,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         frameworkHooks.add(PermissionManagerHook())
         frameworkHooks.add(SyncManagerHook())
         frameworkHooks.add(AWSImplHook())
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            frameworkHooks.add(DomainVerificationHook())
-        }
+        frameworkHooks.add(DomainVerificationHook())
 
         for (hook in frameworkHooks) {
             if (!hooker.hooksWasCrashed) {
@@ -429,7 +375,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         replacement: ReplacementItem,
     ): ReplacementItem? {
         fun byInstance(clazz: KClass<*>) =
-            frameworkHooks.first { clazz.isInstance(it) }
+            frameworkHooks.firstOrNull { clazz.isInstance(it) }
 
         return when (preset.name) {
             InputMethodPreset.NAME -> byInstance(ImmHook::class)
@@ -607,24 +553,6 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         return true
     }
 
-    fun addLog(parsedMsg: String) = runCatching {
-        if (!ensureManagerWorkModeOK(true)) return@runCatching
-
-        synchronized(loggerLock) {
-            if (!logcatAvailable) return@runCatching
-            if (logFile.length() / 1024 > maxLogSize) clearLogs()
-            logFile.appendText(parsedMsg)
-        }
-    }
-
-    private val maxLogSize get() = getConfig().let {
-        if (it.detailLog) {
-            8192 // use another log size on debug logging
-        } else {
-            it.maxLogSize
-        }
-    }
-
     private fun writeConfig(json: String, lock: Boolean = true) {
         if (!ensureManagerWorkModeOK()) return
 
@@ -637,8 +565,6 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         }
 
         writeFilterCount(true)
-
-        writtenByManager = false
     }
 
     private fun writeConfigInt(json: String) {
@@ -651,11 +577,13 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             }
 
             ensureFileIsRW(configFile, true)
-            writtenByManager = true
+            writtenByManager.set(true)
 
             val tempConfig = File("$configFile.tmp")
-            tempConfig.writeText(json)
+            tempConfig.writeText(newConfig.toString())
             if (!tempConfig.renameTo(configFile)) {
+                writtenByManager.set(false)
+                tempConfig.delete()
                 logE(TAG) { "Sync config failed due to I/O issues, the old config remained active" }
                 return
             }
@@ -670,6 +598,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
 
             logD(TAG) { "Config synced" }
         } catch (cause: Throwable) {
+            writtenByManager.set(false)
             logE(TAG, cause) { "An error occurred while writing config" }
         }
     }
@@ -677,7 +606,9 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
     private fun writeFilterCount(force: Boolean = false) {
         if (!ensureManagerWorkModeOK()) return
 
-        if (!force && dataHolder.totalFilterCount % 100 != 0) {
+        val total = dataHolder.totalFilterCount
+        val last = lastWrittenFilterCount.get()
+        if (!force && total - last < 100) {
             return
         }
 
@@ -685,6 +616,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             try {
                 ensureFileIsRW(filterCountFile, true)
                 filterCountFile.writeText(detailedFilterStats)
+                lastWrittenFilterCount.set(total)
                 logD(TAG) { "Filter count synced" }
             } catch (cause: Throwable) {
                 logE(TAG, cause) { "An error occurred while writing filter count" }
@@ -695,16 +627,6 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
     override fun getServiceVersion() = BuildConfig.APP_VERSION_CODE
 
     override fun getFilterCount() = dataHolder.totalFilterCount
-
-    override fun clearLogs() {
-        if (!ensureManagerWorkModeOK()) return
-
-        synchronized(loggerLock) {
-            oldLogFile.delete()
-            logFile.renameTo(oldLogFile)
-            logFile.createNewFile()
-        }
-    }
 
     override fun handlePackageEvent(eventType: String?, packageName: String?, extras: Bundle?) {
         if (eventType == null || packageName == null) return
@@ -799,10 +721,6 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         }
     }
 
-    override fun log(level: Int, tag: String, message: String) {
-        logWithLevel(level, tag) { message }
-    }
-
     override fun getPackageNames(userId: Int) = binderLocalScope {
         pms.getAllPackages().filter { packageName ->
             pms.isPackageAvailable(packageName, userId)
@@ -830,8 +748,6 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
 
         return readableVariables.sorted().toTypedArray()
     }
-
-    override fun getLogFileLocation(): String = logFile.absolutePath
 
     private fun reloadPresets(fromScratch: Boolean) {
         logI(TAG) { "Reloading presets " + if (fromScratch) "from scratch" else "over cache" }
@@ -890,10 +806,6 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
 
     override fun readFD(type: Int): ParcelFileDescriptor {
         return when (type) {
-            PARCEL_TYPE_LOG -> {
-                ensureFileIsRW(logFile, false)
-                ParcelFileDescriptor.open(logFile, ParcelFileDescriptor.MODE_READ_ONLY)
-            }
             PARCEL_TYPE_CONFIG -> {
                 ParcelFileDescriptor.open(configFile, ParcelFileDescriptor.MODE_READ_ONLY)
             }

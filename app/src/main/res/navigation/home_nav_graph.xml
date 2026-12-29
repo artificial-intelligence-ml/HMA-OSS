@@ -16,8 +16,8 @@
 
     <fragment
         android:id="@+id/nav_logs"
-        android:name="org.frknkrc44.hma_oss.ui.fragment.TabbedLogsFragment"
-        android:label="@string/title_logs" />
+        android:name="org.frknkrc44.hma_oss.ui.fragment.StatsFragment"
+        android:label="@string/title_filter_logs" />
 
     <fragment
         android:id="@+id/nav_settings"

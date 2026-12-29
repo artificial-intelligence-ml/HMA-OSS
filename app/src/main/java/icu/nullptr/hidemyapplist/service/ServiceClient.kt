@@ -18,10 +18,7 @@ object ServiceClient : IHMAService, IBinder.DeathRecipient {
 
     private class ServiceProxy(private val obj: IHMAService) : InvocationHandler {
         override fun invoke(proxy: Any?, method: Method, args: Array<out Any?>?): Any? {
-            val result = runCatching { method.invoke(obj, *args.orEmpty()) }.getOrNull()
-            if (result == null) Log.d(TAG, "Call service method ${method.name}")
-            else Log.d(TAG, "Call service method ${method.name} with result " + result.toString().take(20))
-            return result
+            return runCatching { method.invoke(obj, *args.orEmpty()) }.getOrNull()
         }
     }
 
@@ -50,15 +47,6 @@ object ServiceClient : IHMAService, IBinder.DeathRecipient {
 
     override fun getFilterCount() = service?.filterCount ?: 0
 
-    val logs get(): String {
-        val descriptor = readFD(Constants.PARCEL_TYPE_LOG) ?: return ""
-        return readFromPipe(descriptor)
-    }
-
-    override fun clearLogs() {
-        service?.clearLogs()
-    }
-
     override fun handlePackageEvent(eventType: String?, packageName: String?, extras: Bundle?) {
         service?.handlePackageEvent(eventType, packageName, extras)
     }
@@ -84,10 +72,6 @@ object ServiceClient : IHMAService, IBinder.DeathRecipient {
         service?.forceStop(packageName, userId)
     }
 
-    override fun log(level: Int, tag: String, message: String) {
-        service?.log(level, tag, message)
-    }
-
     override fun getPackageNames(userId: Int) = service?.getPackageNames(userId)
 
     override fun getPackageInfo(
@@ -96,8 +80,6 @@ object ServiceClient : IHMAService, IBinder.DeathRecipient {
     ) = service?.getPackageInfo(packageName, userId)
 
     override fun listAllSettings(databaseName: String) = service?.listAllSettings(databaseName) ?: arrayOf()
-
-    override fun getLogFileLocation() = service?.logFileLocation ?: "the log file"
 
     override fun reloadPresetsFromScratch() {
         service?.reloadPresetsFromScratch()

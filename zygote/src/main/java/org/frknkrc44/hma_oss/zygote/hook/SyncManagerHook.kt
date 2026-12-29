@@ -1,7 +1,10 @@
 package org.frknkrc44.hma_oss.zygote.hook
 
 import android.content.SyncAdapterType
+import icu.nullptr.hidemyapplist.common.Utils.getCallingUser
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
+import org.frknkrc44.hma_oss.zygote.util.PackageManagerUtils.resolveContentProviderCompat
+import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.binderLocalScope
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.callMethod
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.SYNC_MANAGER_CLASS
 
@@ -31,6 +34,36 @@ class SyncManagerHook : IFrameworkHook {
                     hookData.result = filtered.toTypedArray()
                     logD(TAG) { "@$methodName: $filterCount entries hidden from $caller" }
                     service.increasePMFilterCount(caller, filterCount)
+                }
+            }
+
+            hookAllAfter(
+                arrayOf(SYNC_MANAGER_CLASS),
+                arrayOf("getCurrentSyncs", "getCurrentSyncsAsUser"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+
+                @Suppress("UNCHECKED_CAST")
+                val list = hookData.result as? List<Any?> ?: return@hookAllAfter
+                if (list.isEmpty()) return@hookAllAfter
+                val userId = getCallingUser()
+                val filtered = list.filterNot { info ->
+                    if (info == null) return@filterNot false
+                    val pkg = binderLocalScope {
+                        runCatching {
+                            val authority = callMethod(info, "getAuthority") as? String ?: return@runCatching null
+                            pms.resolveContentProviderCompat(authority, 0L, userId)?.packageName
+                        }.getOrNull()
+                    }
+                    service.shouldHide(caller, pkg)
+                }
+                val count = list.size - filtered.size
+                if (count > 0) {
+                    hookData.result = filtered
+                    logD(TAG) { "@$methodName: $count current syncs hidden from $caller" }
+                    service.increasePMFilterCount(caller, count)
                 }
             }
         }

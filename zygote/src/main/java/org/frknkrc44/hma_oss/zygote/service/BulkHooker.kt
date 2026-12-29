@@ -113,7 +113,6 @@ class BulkHooker {
             try {
                 Transformers.invokeExactPlain(original, frame)
             } catch (it: Throwable) {
-                logD(ZygoteEntry.TAG, it) { it.message ?: "Unknown error on original function" }
                 value.throwable = it
             }
         }
@@ -233,7 +232,6 @@ class BulkHooker {
         try {
             Transformers.invokeExactPlain(original, frame)
         } catch (it: Throwable) {
-            logD(ZygoteEntry.TAG, it) { it.message ?: "Unknown error on original function" }
             throwable = it
         }
 
@@ -289,7 +287,6 @@ class BulkHooker {
             try {
                 Transformers.invokeExactPlain(original, frame)
             } catch (it: Throwable) {
-                logD(ZygoteEntry.TAG, it) { it.message ?: "Unknown error on original function" }
                 value.throwable = it
             }
         }
