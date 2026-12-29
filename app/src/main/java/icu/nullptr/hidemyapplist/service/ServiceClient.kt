@@ -88,9 +88,8 @@ object ServiceClient : IHMAService, IBinder.DeathRecipient {
             val fd = writeIntoPipe(currentProvider, text)
             try {
                 currentService.writeFD(Constants.PARCEL_TYPE_CONFIG, fd)
-            } catch (t: Throwable) {
+            } finally {
                 runCatching { fd.close() }
-                throw t
             }
         }
 

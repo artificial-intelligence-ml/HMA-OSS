@@ -19,9 +19,9 @@ object FDUtils {
             try {
                 ParcelFileDescriptor.AutoCloseOutputStream(output)
                     .bufferedWriter(Charsets.UTF_8)
-                    .apply {
-                        write(args)
-                        flush()
+                    .use {
+                        it.write(args)
+                        it.flush()
                     }
             } catch (_: Throwable) {
             }

@@ -61,9 +61,9 @@ abstract class EdgeToEdgePreferenceFragment : PreferenceFragmentCompat() {
                 val pref = getItem(position)
                 val itemView = holder.itemView
                 val ctx = itemView.context
-                val titleView = itemView.findViewById<TextView>(android.R.id.title)
-                val summaryView = itemView.findViewById<TextView>(android.R.id.summary)
-                val iconView = itemView.findViewById<ImageView>(android.R.id.icon)
+                val titleView = itemView.findViewById<View>(android.R.id.title) as? TextView
+                val summaryView = itemView.findViewById<View>(android.R.id.summary) as? TextView
+                val iconView = itemView.findViewById<View>(android.R.id.icon) as? ImageView
 
                 if (pref is PreferenceCategory) {
                     itemView.background = null

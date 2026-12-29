@@ -6,7 +6,6 @@
             android:defaultValue="SYSTEM"
             android:icon="@drawable/outline_language_24"
             android:key="language"
-            android:summary="%s"
             android:title="@string/settings_language" />
         <Preference
             android:icon="@drawable/outline_translate_24"
@@ -30,7 +29,7 @@
             android:entryValues="@array/color_values"
             android:icon="@drawable/outline_format_color_fill_24"
             android:key="themeColor"
-            android:summary="%s"
+            app:useSimpleSummaryProvider="true"
             app:singleLineTitle="false"
             android:title="@string/settings_theme_color" />
         <ListPreference
@@ -39,7 +38,7 @@
             android:entryValues="@array/theme_values"
             android:icon="@drawable/outline_dark_mode_24"
             android:key="darkTheme"
-            android:summary="%s"
+            app:useSimpleSummaryProvider="true"
             app:singleLineTitle="false"
             android:title="@string/dark_theme" />
         <SwitchPreferenceCompat

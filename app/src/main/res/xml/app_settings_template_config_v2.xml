@@ -7,7 +7,7 @@
         <ListPreference
             android:icon="@drawable/assignment_globe_24"
             android:key="useWhiteList"
-            app:summary="%s"
+            app:useSimpleSummaryProvider="true"
             android:title="@string/work_mode" />
         <SwitchPreferenceCompat
             android:icon="@drawable/baseline_call_split_24"
