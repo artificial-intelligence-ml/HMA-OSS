@@ -40,7 +40,7 @@
             android:gravity="center"
             android:text="@string/home_xposed_service_off"
             android:textAppearance="?textAppearanceTitleLarge"
-            android:textColor="@color/glass_text_secondary" />
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/list"

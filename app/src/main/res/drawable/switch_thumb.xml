@@ -4,31 +4,31 @@
         <shape android:shape="oval">
             <solid android:color="?attr/colorOnPrimary" />
             <size android:width="28dp" android:height="28dp" />
-            <stroke android:width="6dp" android:color="@android:color/transparent" />
+            <stroke android:width="4dp" android:color="@android:color/transparent" />
         </shape>
     </item>
 
     <item android:state_checked="false" android:state_enabled="true">
         <shape android:shape="oval">
-            <solid android:color="@color/glass_text_secondary" />
-            <size android:width="28dp" android:height="28dp" />
-            <stroke android:width="8dp" android:color="@android:color/transparent" />
-        </shape>
-    </item>
-
-    <item android:state_checked="true" android:state_enabled="false">
-        <shape android:shape="oval">
-            <solid android:color="@color/glass_surface_solid" />
+            <solid android:color="?attr/colorOutline" />
             <size android:width="28dp" android:height="28dp" />
             <stroke android:width="6dp" android:color="@android:color/transparent" />
         </shape>
     </item>
 
+    <item android:state_checked="true" android:state_enabled="false">
+        <shape android:shape="oval">
+            <solid android:color="?attr/colorSurface" />
+            <size android:width="28dp" android:height="28dp" />
+            <stroke android:width="4dp" android:color="@android:color/transparent" />
+        </shape>
+    </item>
+
     <item android:state_checked="false" android:state_enabled="false">
         <shape android:shape="oval">
-            <solid android:color="@color/glass_divider" />
+            <solid android:color="?attr/colorOutlineVariant" />
             <size android:width="28dp" android:height="28dp" />
-            <stroke android:width="8dp" android:color="@android:color/transparent" />
+            <stroke android:width="6dp" android:color="@android:color/transparent" />
         </shape>
     </item>
 </selector>

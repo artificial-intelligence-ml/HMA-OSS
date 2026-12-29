@@ -31,11 +31,11 @@
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="14dp"
+            android:layout_marginHorizontal="16dp"
             android:layout_marginVertical="6dp"
             android:hint="@string/template_name"
             android:transitionName="transition_manage"
-            app:boxBackgroundColor="@color/glass_row_top"
+            app:boxBackgroundColor="?attr/colorSurfaceContainerHigh"
             app:boxCornerRadiusBottomEnd="18dp"
             app:boxCornerRadiusBottomStart="18dp"
             app:boxCornerRadiusTopEnd="18dp"
@@ -48,27 +48,27 @@
                 android:id="@+id/template_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/glass_text_primary" />
+                android:textColor="?attr/colorOnSurface" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="14dp"
+            android:layout_marginHorizontal="16dp"
             android:layout_marginVertical="5dp"
-            android:background="@drawable/bg_glass_row"
+            android:background="@drawable/bg_m3e_group_single"
             android:gravity="center_vertical"
             android:minHeight="?listPreferredItemHeight"
             android:orientation="vertical"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="12dp">
+            android:paddingHorizontal="18dp"
+            android:paddingVertical="14dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/work_mode"
                 android:textAppearance="?textAppearanceBodyLarge"
-                android:textColor="@color/glass_text_primary"
+                android:textColor="?attr/colorOnSurface"
                 android:textStyle="bold" />
 
             <TextView
@@ -77,14 +77,14 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:textAppearance="?textAppearanceBodyMedium"
-                android:textColor="@color/glass_text_secondary" />
+                android:textColor="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
 
         <icu.nullptr.hidemyapplist.ui.view.ListItemView
             android:id="@+id/target_apps"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="14dp"
+            android:layout_marginHorizontal="16dp"
             android:layout_marginVertical="5dp"
             app:buttonText="@string/edit_list"
             app:icon="@drawable/baseline_apps_24" />
@@ -93,7 +93,7 @@
             android:id="@+id/applied_apps"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="14dp"
+            android:layout_marginHorizontal="16dp"
             android:layout_marginVertical="5dp"
             app:buttonText="@string/edit_list"
             app:icon="@drawable/outline_android_24" />

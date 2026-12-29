@@ -1,7 +1,6 @@
 package icu.nullptr.hidemyapplist.ui.view
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.util.AttributeSet
 import android.widget.LinearLayout
@@ -9,12 +8,10 @@ import androidx.annotation.DrawableRes
 import androidx.core.view.isVisible
 import dev.androidbroadcast.vbpd.CreateMethod
 import dev.androidbroadcast.vbpd.viewBinding
+import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.themeColor
 import icu.nullptr.hidemyapplist.ui.util.dpToPx
 import org.frknkrc44.hma_oss.R
 import org.frknkrc44.hma_oss.databinding.ListItemViewBinding
-import org.frknkrc44.hma_oss.ui.glass.GlassDrawables
-import org.frknkrc44.hma_oss.ui.glass.GlassPalette
-import org.frknkrc44.hma_oss.ui.glass.GlassStyle
 
 class ListItemView @JvmOverloads constructor(
     context: Context,
@@ -24,13 +21,9 @@ class ListItemView @JvmOverloads constructor(
 ) : LinearLayout(context, attrs, defStyleAttr, defStyleRes) {
 
     val binding by viewBinding<ListItemViewBinding>(createMethod = CreateMethod.INFLATE)
-    private val palette = GlassPalette.from(context)
 
     init {
-        background = GlassDrawables.panel(context, palette, GlassStyle.ROW, 18f, ripple = true)
-        binding.icon.imageTintList = ColorStateList.valueOf(palette.accent)
-        binding.text.setTextColor(palette.textPrimary)
-        binding.subText.setTextColor(palette.textSecondary)
+        setBackgroundResource(R.drawable.bg_m3e_group_single)
 
         val typedArray = context.theme.obtainStyledAttributes(attrs, R.styleable.ListItemView, defStyleAttr, defStyleRes)
         val icon = typedArray.getResourceId(R.styleable.ListItemView_icon, 0)
@@ -85,7 +78,7 @@ class ListItemView @JvmOverloads constructor(
 
         with(binding.text) {
             typeface = Typeface.DEFAULT_BOLD
-            setTextColor(palette.accent)
+            setTextColor(context.themeColor(androidx.appcompat.R.attr.colorPrimary))
 
             val padding = 6.dpToPx.toInt()
             setPaddingRelative(0, padding, 0, padding)

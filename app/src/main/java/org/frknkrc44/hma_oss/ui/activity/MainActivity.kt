@@ -15,21 +15,15 @@ import icu.nullptr.hidemyapplist.MyApp.Companion.hmaApp
 import icu.nullptr.hidemyapplist.service.PrefManager
 import icu.nullptr.hidemyapplist.service.ServiceClient
 import icu.nullptr.hidemyapplist.ui.util.ThemeUtils
+import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.themeColor
 import icu.nullptr.hidemyapplist.util.ConfigUtils
 import org.frknkrc44.hma_oss.BuildConfig
 import org.frknkrc44.hma_oss.R
 import org.frknkrc44.hma_oss.databinding.ActivityMainBinding
-import org.frknkrc44.hma_oss.ui.glass.GlassCanvasDrawable
-import org.frknkrc44.hma_oss.ui.glass.GlassPalette
 
 class MainActivity : AppCompatActivity() {
     var readyToKill: Boolean = true
     var currentConfiguration: Configuration? = null
-
-    private var cachedPalette: GlassPalette? = null
-
-    val glassPalette: GlassPalette
-        get() = cachedPalette ?: GlassPalette.from(this).also { cachedPalette = it }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,8 +48,11 @@ class MainActivity : AppCompatActivity() {
             theme.applyStyle(ThemeUtils.getColorThemeStyleRes(this), true)
         }
 
-        // Re-resolve GlassPalette after DynamicColors / Settings color theme overlay is applied
-        cachedPalette = GlassPalette.from(this)
+        // Re-apply Pure Black AMOLED surface overrides after DynamicColors / palette overlays
+        if (ThemeUtils.isUsingBlackTheme(this)) {
+            theme.applyStyle(R.style.ThemeOverlay_Black, true)
+        }
+
         applyWallpaperBackgroundColor()
 
         currentConfiguration = resources.configuration
@@ -63,7 +60,7 @@ class MainActivity : AppCompatActivity() {
         val binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        val useLightSystemBars = !glassPalette.isNight && !PrefManager.systemWallpaper
+        val useLightSystemBars = !ThemeUtils.isNightMode(this) && !PrefManager.systemWallpaper
         WindowInsetsControllerCompat(window, binding.root).apply {
             isAppearanceLightStatusBars = useLightSystemBars
             isAppearanceLightNavigationBars = useLightSystemBars
@@ -109,11 +106,16 @@ class MainActivity : AppCompatActivity() {
     fun applyWallpaperBackgroundColor(value: Int = PrefManager.systemWallpaperAlpha) {
         if (PrefManager.systemWallpaper) {
             val alpha = value.coerceIn(0x40, 0xE8)
-            val baseRgb = if (glassPalette.isBlack) 0x000000 else 0x060A14
+            val baseRgb = if (ThemeUtils.isUsingBlackTheme(this)) 0x000000 else 0x060A14
             val color = (alpha shl 24) or baseRgb
             window.setBackgroundDrawable(color.toDrawable())
         } else {
-            window.setBackgroundDrawable(GlassCanvasDrawable(glassPalette))
+            val canvasAttr = if (ThemeUtils.isNightMode(this)) {
+                com.google.android.material.R.attr.colorSurface
+            } else {
+                com.google.android.material.R.attr.colorSurfaceContainer
+            }
+            window.setBackgroundDrawable(themeColor(canvasAttr).toDrawable())
         }
     }
 

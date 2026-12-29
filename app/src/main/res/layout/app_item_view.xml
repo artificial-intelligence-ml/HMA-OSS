@@ -3,7 +3,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?selectableItemBackground"
     android:gravity="center_vertical"
     android:minHeight="72dp"
     android:orientation="horizontal"
@@ -38,7 +37,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-                android:textColor="@color/glass_text_primary"
+                android:textColor="?attr/colorOnSurface"
                 android:textStyle="bold"
                 tools:text="@tools:sample/full_names" />
 
@@ -47,13 +46,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:background="@drawable/bg_glass_pill"
+                android:background="@drawable/bg_m3e_pill"
                 android:maxLines="1"
                 android:paddingHorizontal="9dp"
                 android:paddingVertical="2dp"
                 android:text="@string/enabled"
                 android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                android:textColor="?attr/colorPrimary"
+                android:textColor="?attr/colorOnPrimaryContainer"
                 android:textStyle="bold"
                 android:visibility="gone"
                 tools:visibility="visible" />
@@ -67,7 +66,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-            android:textColor="@color/glass_text_secondary"
+            android:textColor="?attr/colorOnSurfaceVariant"
             tools:text="com.example.app" />
     </LinearLayout>
 

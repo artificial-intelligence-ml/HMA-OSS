@@ -25,5 +25,5 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-        android:textColor="@color/glass_text_secondary" />
+        android:textColor="?attr/colorOnSurfaceVariant" />
 </LinearLayout>

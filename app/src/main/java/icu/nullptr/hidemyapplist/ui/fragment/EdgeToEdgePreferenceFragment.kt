@@ -13,20 +13,20 @@ import androidx.preference.PreferenceGroupAdapter
 import androidx.preference.PreferenceScreen
 import androidx.preference.PreferenceViewHolder
 import androidx.recyclerview.widget.RecyclerView
+import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.themeColor
 import icu.nullptr.hidemyapplist.ui.util.applyBottomWindowInsets
 import icu.nullptr.hidemyapplist.ui.util.dpToPx
-import org.frknkrc44.hma_oss.ui.activity.MainActivity
-import org.frknkrc44.hma_oss.ui.glass.GlassDrawables
-import org.frknkrc44.hma_oss.ui.glass.GlassPalette
-import org.frknkrc44.hma_oss.ui.glass.GlassStyle
+import org.frknkrc44.hma_oss.R
 
 abstract class EdgeToEdgePreferenceFragment : PreferenceFragmentCompat() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val densityPadTop = 8.dpToPx.toInt()
-        val horizontalGap = 14.dpToPx.toInt()
-        val verticalGap = 5.dpToPx.toInt()
-        val categoryTopGap = 12.dpToPx.toInt()
+        val horizontalGap = 16.dpToPx.toInt()
+        val intraGroupGap = 3.dpToPx.toInt()
+        val sectionEndGap = 6.dpToPx.toInt()
+        val categoryTopGap = 18.dpToPx.toInt()
+        val categoryBottomGap = 8.dpToPx.toInt()
 
         view.background = null
         listView.background = null
@@ -46,11 +46,16 @@ abstract class EdgeToEdgePreferenceFragment : PreferenceFragmentCompat() {
             ) {
                 val pos = parent.getChildAdapterPosition(itemView)
                 val adapter = parent.adapter as? PreferenceGroupAdapter
-                val pref = if (pos != RecyclerView.NO_POSITION) adapter?.getItem(pos) else null
+                if (pos == RecyclerView.NO_POSITION || adapter == null) return
+                val pref = adapter.getItem(pos)
                 if (pref is PreferenceCategory) {
-                    outRect.set(horizontalGap, categoryTopGap, horizontalGap, verticalGap)
+                    val top = if (pos == 0) 6.dpToPx.toInt() else categoryTopGap
+                    outRect.set(horizontalGap, top, horizontalGap, categoryBottomGap)
                 } else {
-                    outRect.set(horizontalGap, verticalGap, horizontalGap, verticalGap)
+                    val isNextSameGroup = pos < adapter.itemCount - 1 && adapter.getItem(pos + 1) !is PreferenceCategory
+                    val top = if (pos == 0) 6.dpToPx.toInt() else 0
+                    val bottom = if (isNextSameGroup) intraGroupGap else sectionEndGap
+                    outRect.set(horizontalGap, top, horizontalGap, bottom)
                 }
             }
         })
@@ -61,7 +66,10 @@ abstract class EdgeToEdgePreferenceFragment : PreferenceFragmentCompat() {
     @SuppressLint("RestrictedApi")
     override fun onCreateAdapter(preferenceScreen: PreferenceScreen): RecyclerView.Adapter<*> {
         val ctx = requireContext()
-        val palette = (activity as? MainActivity)?.glassPalette ?: GlassPalette.from(ctx)
+        val colorPrimary = ctx.themeColor(androidx.appcompat.R.attr.colorPrimary)
+        val colorOnSurface = ctx.themeColor(com.google.android.material.R.attr.colorOnSurface)
+        val colorOnSurfaceVariant = ctx.themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant)
+
         return object : PreferenceGroupAdapter(preferenceScreen) {
             override fun onBindViewHolder(holder: PreferenceViewHolder, position: Int) {
                 super.onBindViewHolder(holder, position)
@@ -76,32 +84,34 @@ abstract class EdgeToEdgePreferenceFragment : PreferenceFragmentCompat() {
                     itemView.clipToOutline = false
                     itemView.alpha = 1f
                     titleView?.apply {
-                        setTextColor(palette.accent)
+                        setTextColor(colorPrimary)
                         alpha = 1f
                     }
-                    summaryView?.setTextColor(palette.textSecondary)
+                    summaryView?.setTextColor(colorOnSurfaceVariant)
                 } else {
+                    val isPrevSameGroup = position > 0 && getItem(position - 1) !is PreferenceCategory
+                    val isNextSameGroup = position < itemCount - 1 && getItem(position + 1) !is PreferenceCategory
+                    val bgRes = when {
+                        isPrevSameGroup && isNextSameGroup -> R.drawable.bg_m3e_group_middle
+                        !isPrevSameGroup && isNextSameGroup -> R.drawable.bg_m3e_group_top
+                        isPrevSameGroup && !isNextSameGroup -> R.drawable.bg_m3e_group_bottom
+                        else -> R.drawable.bg_m3e_group_single
+                    }
                     val enabled = pref?.isEnabled != false
                     val contentAlpha = if (enabled) 1f else 0.45f
-                    itemView.background = GlassDrawables.panel(
-                        context = itemView.context,
-                        palette = palette,
-                        style = GlassStyle.ROW,
-                        cornerRadiusDp = 18f,
-                        ripple = true,
-                    )
+                    itemView.setBackgroundResource(bgRes)
                     itemView.clipToOutline = false
                     itemView.alpha = 1f
                     titleView?.apply {
-                        setTextColor(palette.textPrimary)
+                        setTextColor(colorOnSurface)
                         alpha = contentAlpha
                     }
                     summaryView?.apply {
-                        setTextColor(palette.textSecondary)
+                        setTextColor(colorOnSurfaceVariant)
                         alpha = contentAlpha
                     }
                     iconView?.apply {
-                        imageTintList = ColorStateList.valueOf(palette.accent)
+                        imageTintList = ColorStateList.valueOf(colorPrimary)
                         alpha = contentAlpha
                     }
                 }

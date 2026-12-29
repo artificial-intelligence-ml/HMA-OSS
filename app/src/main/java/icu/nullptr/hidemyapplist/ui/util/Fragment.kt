@@ -140,8 +140,8 @@ private fun WindowInsetsCompat.contentBottomInset() =
 fun Fragment.registerOnBackCallback(back: () -> Unit) =
     requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) { back() }
 
-fun androidx.recyclerview.widget.RecyclerView.applyGlassRowSpacing(
-    horizontalDp: Int = 14,
+fun androidx.recyclerview.widget.RecyclerView.applyCardListSpacing(
+    horizontalDp: Int = 16,
     verticalDp: Int = 4,
 ) {
     val h = horizontalDp.dpToPx.toInt()

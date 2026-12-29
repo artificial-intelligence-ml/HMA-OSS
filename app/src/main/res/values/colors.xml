@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools"
     tools:keep="@color/*">
 
-    <color name="gray">#5B6B7C</color>
+    <color name="gray">#64748B</color>
     <color name="invalid">#D97706</color>
     <color name="debug">#000000</color>
     <color name="info">#1976D2</color>
@@ -14,8 +14,4 @@
     <color name="ic_launcher_alt_2_background">#000000</color>
     <color name="ic_launcher_alt_3_background">#000000</color>
     <color name="ic_launcher_alt_4_background">#005F78</color>
-
-    <color name="switch_accent_enabled">@color/glass_accent</color>
-    <color name="switch_accent_disabled">#4D94A3B8</color>
-    <color name="switch_neutral">#66475569</color>
 </resources>

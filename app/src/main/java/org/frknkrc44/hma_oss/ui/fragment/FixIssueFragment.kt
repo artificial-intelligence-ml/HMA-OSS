@@ -7,7 +7,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import dev.androidbroadcast.vbpd.viewBinding
 import icu.nullptr.hidemyapplist.common.Utils.conflictedModules
 import icu.nullptr.hidemyapplist.service.ServiceClient
-import icu.nullptr.hidemyapplist.ui.util.applyGlassRowSpacing
+import icu.nullptr.hidemyapplist.ui.util.applyCardListSpacing
 import icu.nullptr.hidemyapplist.ui.util.applyPageWindowInsets
 import icu.nullptr.hidemyapplist.ui.util.navController
 import icu.nullptr.hidemyapplist.ui.util.setupToolbar
@@ -34,7 +34,7 @@ class FixIssueFragment : Fragment(R.layout.fragment_fix_issue) {
             adapter = FixIssueAdapter(requireContext(), conflictedModules.filter {
                 ServiceClient.getPackageInfo(it, 0) != null
             })
-            applyGlassRowSpacing()
+            applyCardListSpacing()
         }
 
         binding.root.applyPageWindowInsets()

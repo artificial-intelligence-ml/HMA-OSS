@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -24,6 +25,7 @@
             android:layout_weight="1"
             android:letterSpacing="-0.025"
             android:text="@string/app_name"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="26sp"
             android:textStyle="bold" />
 
@@ -32,22 +34,25 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
+            android:background="@drawable/bg_m3e_pill"
             android:ellipsize="end"
             android:fontFeatureSettings="tnum"
-            android:letterSpacing="0.02"
+            android:letterSpacing="0.01"
             android:maxLines="1"
-            android:maxWidth="148dp"
-            android:paddingHorizontal="13dp"
-            android:paddingVertical="6dp"
+            android:maxWidth="156dp"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="7dp"
+            android:textColor="?attr/colorOnPrimaryContainer"
             android:textSize="12sp"
             android:textStyle="bold"
-            tools:text="HEAD-594df0c8" />
+            tools:text="HEAD-6b2a0852" />
 
         <FrameLayout
             android:id="@+id/nav_settings"
             android:layout_width="42dp"
             android:layout_height="42dp"
             android:layout_marginStart="10dp"
+            android:background="@drawable/bg_m3e_circle_tonal"
             android:clickable="true"
             android:contentDescription="@string/title_settings"
             android:focusable="true">
@@ -58,11 +63,11 @@
                 android:layout_height="20dp"
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
-                android:src="@drawable/outline_settings_24" />
+                android:src="@drawable/outline_settings_24"
+                app:tint="?attr/colorOnSurface" />
         </FrameLayout>
     </LinearLayout>
 
-    <!-- Scrollable center content (inherits dynamic GlassCanvasDrawable from MainActivity window) -->
     <ScrollView
         android:id="@+id/home_scroll"
         android:layout_width="match_parent"
@@ -77,144 +82,72 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="20dp">
+            android:paddingBottom="24dp">
 
             <include
                 android:id="@+id/status_card"
                 layout="@layout/view_status_card" />
 
-            <!-- 2x2 Frosted Glass Action Grid -->
+            <TextView
+                android:id="@+id/controls_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="28dp"
+                android:layout_marginTop="22dp"
+                android:layout_marginBottom="8dp"
+                android:letterSpacing="0.08"
+                android:text="@string/home_section_controls"
+                android:textAllCaps="true"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <!-- Material 3 Expressive Segmented Grouped List -->
             <LinearLayout
-                android:id="@+id/grid_actions"
+                android:id="@+id/controls_group"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="16dp"
                 android:orientation="vertical">
 
                 <LinearLayout
+                    android:id="@+id/controls_hooks_group"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
+                    android:orientation="vertical">
 
                     <include
                         android:id="@+id/manage_apps"
-                        layout="@layout/view_glass_tile"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1" />
+                        layout="@layout/view_m3e_row" />
 
                     <include
                         android:id="@+id/manage_templates"
-                        layout="@layout/view_glass_tile"
-                        android:layout_width="0dp"
+                        layout="@layout/view_m3e_row"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:layout_weight="1" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
+                        android:layout_marginTop="3dp" />
 
                     <include
                         android:id="@+id/manage_presets"
-                        layout="@layout/view_glass_tile"
-                        android:layout_width="0dp"
+                        layout="@layout/view_m3e_row"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1" />
+                        android:layout_marginTop="3dp" />
 
                     <include
                         android:id="@+id/nav_bulk_config_wizard"
-                        layout="@layout/view_glass_tile"
-                        android:layout_width="0dp"
+                        layout="@layout/view_m3e_row"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:layout_weight="1" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Wide Filter Logs Glass Pill (mini vertical bar chart on left, chevron on right) -->
-            <LinearLayout
-                android:id="@+id/nav_logs"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="14dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:minHeight="62dp"
-                android:orientation="horizontal"
-                android:paddingHorizontal="18dp"
-                android:paddingVertical="14dp">
-
-                <!-- Static mini 5-bar preview (zero animation) -->
-                <LinearLayout
-                    android:id="@+id/stats_mini_bars"
-                    android:layout_width="wrap_content"
-                    android:layout_height="24dp"
-                    android:gravity="bottom"
-                    android:importantForAccessibility="no"
-                    android:orientation="horizontal">
-
-                    <View
-                        android:id="@+id/bar_pm"
-                        android:layout_width="4dp"
-                        android:layout_height="10dp"
-                        android:layout_marginEnd="3dp" />
-
-                    <View
-                        android:id="@+id/bar_al"
-                        android:layout_width="4dp"
-                        android:layout_height="16dp"
-                        android:layout_marginEnd="3dp" />
-
-                    <View
-                        android:id="@+id/bar_set"
-                        android:layout_width="4dp"
-                        android:layout_height="22dp"
-                        android:layout_marginEnd="3dp" />
-
-                    <View
-                        android:id="@+id/bar_inst"
-                        android:layout_width="4dp"
-                        android:layout_height="13dp"
-                        android:layout_marginEnd="3dp" />
-
-                    <View
-                        android:id="@+id/bar_other"
-                        android:layout_width="4dp"
-                        android:layout_height="18dp" />
+                        android:layout_marginTop="3dp" />
                 </LinearLayout>
 
-                <TextView
-                    android:id="@+id/nav_logs_title"
-                    android:layout_width="0dp"
+                <include
+                    android:id="@+id/nav_logs"
+                    layout="@layout/view_m3e_row"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginEnd="12dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:letterSpacing="-0.01"
-                    android:maxLines="1"
-                    android:text="@string/title_filter_logs"
-                    android:textSize="15.5sp"
-                    android:textStyle="bold" />
-
-                <ImageView
-                    android:id="@+id/nav_logs_chevron"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:alpha="0.72"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/arrow_forward_ios_24px" />
+                    android:layout_marginTop="3dp" />
             </LinearLayout>
 
         </LinearLayout>

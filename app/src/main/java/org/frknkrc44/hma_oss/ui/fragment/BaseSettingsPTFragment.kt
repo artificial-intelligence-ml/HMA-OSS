@@ -6,7 +6,7 @@ import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import dev.androidbroadcast.vbpd.viewBinding
-import icu.nullptr.hidemyapplist.ui.util.applyGlassRowSpacing
+import icu.nullptr.hidemyapplist.ui.util.applyCardListSpacing
 import icu.nullptr.hidemyapplist.ui.util.applyPageWindowInsets
 import icu.nullptr.hidemyapplist.ui.util.navController
 import icu.nullptr.hidemyapplist.ui.util.registerOnBackCallback
@@ -47,7 +47,7 @@ abstract class BaseSettingsPTFragment : Fragment(R.layout.fragment_settings_pt_b
 
         binding.list.layoutManager = LinearLayoutManager(context)
         binding.list.adapter = adapter
-        binding.list.applyGlassRowSpacing()
+        binding.list.applyCardListSpacing()
 
         binding.root.applyPageWindowInsets()
     }

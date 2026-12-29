@@ -301,4 +301,8 @@
     <string name="home_subtitle_templates_saved">%d saved</string>
     <string name="home_subtitle_presets_short">Built-in rules</string>
     <string name="home_subtitle_wizard_short">Batch apply</string>
+    <string name="home_section_controls">Controls</string>
+    <string name="home_subtitle_logs_short">Activity history</string>
+    <string name="home_service_running_short">Service running · %d</string>
+    <string name="home_service_mismatch_short">Running %1$s · App %2$s</string>
 </resources>

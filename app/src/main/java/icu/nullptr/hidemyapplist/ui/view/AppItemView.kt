@@ -7,10 +7,8 @@ import androidx.core.view.isVisible
 import dev.androidbroadcast.vbpd.CreateMethod
 import dev.androidbroadcast.vbpd.viewBinding
 import icu.nullptr.hidemyapplist.util.PackageHelper
+import org.frknkrc44.hma_oss.R
 import org.frknkrc44.hma_oss.databinding.AppItemViewBinding
-import org.frknkrc44.hma_oss.ui.glass.GlassDrawables
-import org.frknkrc44.hma_oss.ui.glass.GlassPalette
-import org.frknkrc44.hma_oss.ui.glass.GlassStyle
 
 class AppItemView @JvmOverloads constructor(
     context: Context,
@@ -22,11 +20,7 @@ class AppItemView @JvmOverloads constructor(
     val binding by viewBinding<AppItemViewBinding>(createMethod = CreateMethod.INFLATE)
 
     init {
-        val palette = GlassPalette.from(context)
-        background = GlassDrawables.panel(context, palette, GlassStyle.ROW, 18f, ripple = true)
-        binding.label.setTextColor(palette.textPrimary)
-        binding.packageName.setTextColor(palette.textSecondary)
-        binding.enabled.setTextColor(palette.accent)
+        setBackgroundResource(R.drawable.bg_m3e_group_single)
     }
 
     var showEnabled: Boolean

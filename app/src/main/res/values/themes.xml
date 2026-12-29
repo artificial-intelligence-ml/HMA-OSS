@@ -1,11 +1,12 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Base.AppTheme.Light" parent="Theme.Material3.Light.NoActionBar" />
+    <style name="Base.AppTheme.Light" parent="Base.AppTheme" />
 
     <style name="Theme.Light" parent="Base.AppTheme" />
 
-    <!-- DayNight base theme: DynamicColors, all 19 Settings color palettes, Light/Dark, Pure Black, and Wallpaper all work natively -->
+    <!-- Clean Material 3 Expressive DayNight theme (supports Material You, 19 Settings palettes, Light/Dark, Pure Black, Wallpaper) -->
     <style name="Base.AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="android:windowBackground">@color/glass_bg_base</item>
+        <item name="android:windowBackground">@color/m3e_canvas</item>
+        <item name="android:colorBackground">@color/m3e_canvas</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowActionBar">false</item>
@@ -13,16 +14,34 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
 
-        <!-- Dynamic preference & list defaults -->
+        <!-- Material 3 Expressive tonal defaults (overridden dynamically by DynamicColors / ThemeOverlay.*) -->
+        <item name="colorPrimary">@color/m3e_primary</item>
+        <item name="colorOnPrimary">@color/m3e_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3e_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3e_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3e_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3e_on_secondary_container</item>
+        <item name="colorTertiaryContainer">@color/m3e_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3e_on_tertiary_container</item>
+        <item name="colorSurface">@color/m3e_canvas</item>
+        <item name="colorSurfaceContainerLowest">@color/m3e_card</item>
+        <item name="colorSurfaceContainerLow">@color/m3e_card</item>
+        <item name="colorSurfaceContainer">@color/m3e_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3e_card_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3e_card_highest</item>
+        <item name="colorControlHighlight">@color/m3e_ripple</item>
+
+        <!-- Lists & preferences -->
         <item name="android:listDivider">@null</item>
         <item name="android:textAppearanceListItem">?textAppearanceTitleMedium</item>
         <item name="preferenceCategoryTitleTextColor">?attr/colorPrimary</item>
 
+        <!-- Dialogs & toolbars -->
         <item name="alertDialogTheme">@style/AppTheme.AlertDialog</item>
         <item name="dialogCornerRadius">28dp</item>
-        <item name="popupMenuBackground">@drawable/bg_glass_dialog</item>
+        <item name="popupMenuBackground">@drawable/bg_m3e_dialog</item>
         <item name="actionBarTheme">@style/AppTheme.Toolbar</item>
-        <item name="toolbarStyle">@style/AppTheme.GlassToolbar</item>
+        <item name="toolbarStyle">@style/AppTheme.M3Toolbar</item>
     </style>
 
     <style name="Theme" parent="Base.AppTheme" />
@@ -33,11 +52,11 @@
         <item name="android:textColorSecondary">?attr/colorOnSurfaceVariant</item>
     </style>
 
-    <style name="AppTheme.GlassToolbar" parent="Widget.Material3.Toolbar">
+    <style name="AppTheme.M3Toolbar" parent="Widget.Material3.Toolbar">
         <item name="titleTextColor">?attr/colorOnSurface</item>
         <item name="subtitleTextColor">?attr/colorOnSurfaceVariant</item>
         <item name="navigationIconTint">?attr/colorOnSurface</item>
-        <item name="android:background">@drawable/bg_glass_toolbar</item>
+        <item name="android:background">@android:color/transparent</item>
     </style>
 
     <style name="AppTheme.SideImage">
@@ -60,11 +79,9 @@
     </style>
 
     <style name="AppTheme.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="android:background">@drawable/bg_glass_dialog</item>
-        <item name="android:windowBackground">@android:color/transparent</item>
-        <item name="colorOnSurface">?attr/colorOnSurface</item>
-        <item name="colorOnSurfaceVariant">?attr/colorOnSurfaceVariant</item>
-        <item name="colorPrimary">?attr/colorPrimary</item>
+        <item name="dialogCornerRadius">28dp</item>
+        <item name="colorSurface">?attr/colorSurfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHigh">?attr/colorSurfaceContainerHigh</item>
     </style>
 
     <style name="AppTheme.AlertDialog.Light" parent="AppTheme.AlertDialog" />

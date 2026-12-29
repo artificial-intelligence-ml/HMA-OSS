@@ -78,29 +78,6 @@ class StatAdapter(private val onBeginWaitForRefresh: (StatAdapter) -> Unit) : Re
         private val binding: StatItemViewBinding,
         private val numberFormat: NumberFormat,
     ) : RecyclerView.ViewHolder(binding.root) {
-        init {
-            val ctx = binding.root.context
-            val palette = org.frknkrc44.hma_oss.ui.glass.GlassPalette.from(ctx)
-            binding.root.background = org.frknkrc44.hma_oss.ui.glass.GlassDrawables.panel(
-                ctx, palette, org.frknkrc44.hma_oss.ui.glass.GlassStyle.CARD, 22f
-            )
-            binding.tag.setTextColor(palette.textPrimary)
-            binding.packageName.setTextColor(palette.textSecondary)
-            binding.totalCount.setTextColor(palette.accent)
-            binding.totalCount.background = org.frknkrc44.hma_oss.ui.glass.GlassDrawables.panel(
-                ctx, palette, org.frknkrc44.hma_oss.ui.glass.GlassStyle.PILL, 100f
-            )
-            val chipViews = arrayOf(
-                binding.countPkgMgr,
-                binding.countActLaunch,
-                binding.countSettings,
-                binding.countInstallers,
-                binding.countOthers,
-            )
-            for (chip in chipViews) {
-                chip.setTextColor(palette.textSecondary)
-            }
-        }
 
         fun bind(logItem: StatItem) {
             val context = binding.root.context
