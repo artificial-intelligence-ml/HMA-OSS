@@ -53,6 +53,15 @@ jobs:
           echo crowdinApiKey='${{ secrets.CROWDIN_LIST_MEMBERS_API_TOKEN }}' >> local.properties
           echo "${{ secrets.KEY_STORE }}" | base64 --decode > key.jks
 
+      - name: Prepare fallback env (non-master)
+        if: ${{ ! (github.event_name != 'pull_request' && github.ref == 'refs/heads/master') }}
+        run: |
+          touch local.properties
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkey -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
       - name: Cache gradle
         uses: actions/cache@v6
         with:
