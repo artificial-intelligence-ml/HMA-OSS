@@ -36,9 +36,13 @@ import org.frknkrc44.hma_oss.zygote.hook.AWSImplHook
 import org.frknkrc44.hma_oss.zygote.hook.AccessibilityHook
 import org.frknkrc44.hma_oss.zygote.hook.AccountManagerHook
 import org.frknkrc44.hma_oss.zygote.hook.ActivityHook
+import org.frknkrc44.hma_oss.zygote.hook.ActivityManagerHook
 import org.frknkrc44.hma_oss.zygote.hook.AppDataIsolationHook
+import org.frknkrc44.hma_oss.zygote.hook.AppOpsHook
 import org.frknkrc44.hma_oss.zygote.hook.BroadcastHook
+import org.frknkrc44.hma_oss.zygote.hook.ContentProviderAuthorityHook
 import org.frknkrc44.hma_oss.zygote.hook.ContentProviderHook
+import org.frknkrc44.hma_oss.zygote.hook.DomainVerificationHook
 import org.frknkrc44.hma_oss.zygote.hook.DpmHook
 import org.frknkrc44.hma_oss.zygote.hook.IFrameworkHook
 import org.frknkrc44.hma_oss.zygote.hook.ImmHook
@@ -46,6 +50,10 @@ import org.frknkrc44.hma_oss.zygote.hook.InstallerHookTarget29
 import org.frknkrc44.hma_oss.zygote.hook.InstallerHookTarget30
 import org.frknkrc44.hma_oss.zygote.hook.InstallerHookTarget33
 import org.frknkrc44.hma_oss.zygote.hook.InstallerHookTarget34
+import org.frknkrc44.hma_oss.zygote.hook.LauncherAppsHook
+import org.frknkrc44.hma_oss.zygote.hook.MiscServicesHook
+import org.frknkrc44.hma_oss.zygote.hook.NotificationManagerHook
+import org.frknkrc44.hma_oss.zygote.hook.OverlayManagerHook
 import org.frknkrc44.hma_oss.zygote.hook.PermissionManagerHook
 import org.frknkrc44.hma_oss.zygote.hook.PmsHookPMN
 import org.frknkrc44.hma_oss.zygote.hook.PmsHookTarget29
@@ -338,26 +346,29 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         }
 
         frameworkHooks.add(ActivityHook())
+        frameworkHooks.add(ActivityManagerHook())
         frameworkHooks.add(BroadcastHook())
         frameworkHooks.add(PmsPackageEventsHook())
         frameworkHooks.add(AccessibilityHook())
         frameworkHooks.add(ContentProviderHook())
+        frameworkHooks.add(ContentProviderAuthorityHook())
+        frameworkHooks.add(AppOpsHook())
+        frameworkHooks.add(OverlayManagerHook())
+        frameworkHooks.add(LauncherAppsHook())
+        frameworkHooks.add(NotificationManagerHook())
+        frameworkHooks.add(MiscServicesHook())
         frameworkHooks.add(ImmHook())
         frameworkHooks.add(ZygoteHook())
         frameworkHooks.add(UsageStatsHook())
         frameworkHooks.add(DpmHook())
         frameworkHooks.add(PmsHookPMN())
         frameworkHooks.add(AccountManagerHook())
+        frameworkHooks.add(PermissionManagerHook())
+        frameworkHooks.add(SyncManagerHook())
+        frameworkHooks.add(AWSImplHook())
 
-        // this detection is fixed at QPR2 Beta6, thanks avira for finding this
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN ||
-            Build.VERSION.SDK_INT_FULL < Build.VERSION_CODES_FULL.CINNAMON_BUN_2) {
-            frameworkHooks.add(PermissionManagerHook())
-        }
-
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            frameworkHooks.add(SyncManagerHook())
-            frameworkHooks.add(AWSImplHook())
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            frameworkHooks.add(DomainVerificationHook())
         }
 
         for (hook in frameworkHooks) {

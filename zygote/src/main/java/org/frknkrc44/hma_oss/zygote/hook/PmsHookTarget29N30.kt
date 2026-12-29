@@ -91,6 +91,8 @@ abstract class PmsHookTarget29N30 : PmsHookTargetBase() {
                 }
             }
         }
+
+        hookCommonPackageQueries(PACKAGE_MANAGER_SERVICE_CLASS)
     }
 
     @Volatile

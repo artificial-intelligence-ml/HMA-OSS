@@ -1,0 +1,187 @@
+package org.frknkrc44.hma_oss.zygote.hook
+
+import android.app.AlarmManager
+import android.app.WallpaperInfo
+import android.content.ComponentName
+import android.os.Build
+import android.os.LocaleList
+import android.os.Process
+import android.os.ServiceManager
+import android.view.textservice.SpellCheckerInfo
+import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
+import org.frknkrc44.hma_oss.zygote.util.ZLUtils.callMethod
+import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
+import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.APP_HIBERNATION_SERVICE_CLASS
+import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.LOCALE_MANAGER_SERVICE_CLASS
+import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PRINT_MANAGER_IMPL_CLASS
+import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.ROLE_MANAGER_SERVICE_CLASS
+import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.TEXT_SERVICES_MANAGER_CLASS
+
+class MiscServicesHook : IFrameworkHook {
+    override val TAG = "MiscServicesHook"
+
+    private fun serviceClasses(serviceName: String, vararg fallbackClasses: String): Array<String> {
+        val stub = runCatching { ServiceManager.getService(serviceName)?.javaClass?.name }.getOrNull()
+        return (listOfNotNull(stub) + fallbackClasses).distinct().toTypedArray()
+    }
+
+    override fun load() {
+        hooker.apply {
+            // RoleManager
+            hookAllAfter(
+                serviceClasses("role", ROLE_MANAGER_SERVICE_CLASS),
+                arrayOf("getRoleHoldersAsUser"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val list = hookData.result as? List<String> ?: return@hookAllAfter
+                val filtered = list.filterNot { service.shouldHide(caller, it) }
+                val count = list.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count role holders for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = filtered
+                }
+            }
+
+            // TextServicesManager (Spell checkers)
+            val tsClasses = serviceClasses("textservices", TEXT_SERVICES_MANAGER_CLASS)
+            hookAllAfter(
+                tsClasses,
+                arrayOf("getEnabledSpellCheckers"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val arr = hookData.result as? Array<SpellCheckerInfo> ?: return@hookAllAfter
+                val filtered = arr.filterNot { service.shouldHide(caller, it.packageName) }
+                val count = arr.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count spell checkers for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = filtered.toTypedArray()
+                }
+            }
+
+            hookAllAfter(
+                tsClasses,
+                arrayOf("getCurrentSpellChecker"),
+            ) { methodName, _, hookData ->
+                val info = hookData.result as? SpellCheckerInfo ?: return@hookAllAfter
+                val caller = findHidingCaller(info.packageName) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding spell checker ${info.packageName} from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = null
+            }
+
+            // PrintManager
+            hookAllAfter(
+                serviceClasses("print", PRINT_MANAGER_IMPL_CLASS),
+                arrayOf("getPrintServices"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val list = hookData.result as? List<Any?> ?: return@hookAllAfter
+                val filtered = list.filterNot { info ->
+                    if (info == null) return@filterNot false
+                    val pkg = runCatching {
+                        (callMethod(info, "getComponentName") as? ComponentName)?.packageName
+                    }.getOrNull() ?: runCatching {
+                        (callMethod(info, "getResolveInfo") as? android.content.pm.ResolveInfo)?.serviceInfo?.packageName
+                    }.getOrNull()
+                    service.shouldHide(caller, pkg)
+                }
+                val count = list.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count print services for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = filtered
+                }
+            }
+
+            // WallpaperManager
+            hookAllAfter(
+                serviceClasses("wallpaper"),
+                arrayOf("getWallpaperInfo"),
+            ) { methodName, _, hookData ->
+                val info = hookData.result as? WallpaperInfo ?: return@hookAllAfter
+                val caller = findHidingCaller(info.packageName) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding wallpaper ${info.packageName} from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = null
+            }
+
+            // AutofillManager
+            hookAllAfter(
+                serviceClasses("autofill"),
+                arrayOf("getAutofillServiceComponentName"),
+            ) { methodName, _, hookData ->
+                val cn = hookData.result as? ComponentName ?: return@hookAllAfter
+                val caller = findHidingCaller(cn.packageName) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding autofill ${cn.packageName} from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = null
+            }
+
+            // AlarmManager (getNextAlarmClock leaks creatorPackage of showIntent)
+            hookAllAfter(
+                serviceClasses("alarm"),
+                arrayOf("getNextAlarmClock"),
+            ) { methodName, _, hookData ->
+                val info = hookData.result as? AlarmManager.AlarmClockInfo ?: return@hookAllAfter
+                val creator = runCatching { info.showIntent?.creatorPackage }.getOrNull() ?: return@hookAllAfter
+                val caller = findHidingCaller(creator) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding alarm clock from $creator for $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = null
+            }
+
+            // ConnectivityManager (getConnectionOwnerUid leaks active socket owner UID)
+            hookAllAfter(
+                serviceClasses("connectivity"),
+                arrayOf("getConnectionOwnerUid"),
+            ) { methodName, _, hookData ->
+                val uid = hookData.result as? Int ?: return@hookAllAfter
+                if (uid == Process.INVALID_UID) return@hookAllAfter
+                val caller = findHidingCallerForUid(uid) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding socket owner uid $uid from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = Process.INVALID_UID
+            }
+
+            // AppHibernationManager (Android 12+)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                hookAllAfter(
+                    serviceClasses("app_hibernation", APP_HIBERNATION_SERVICE_CLASS),
+                    arrayOf("isHibernatingForUser", "isHibernatingGlobally"),
+                ) { methodName, frame, hookData ->
+                    if (hookData.result != true) return@hookAllAfter
+                    val pkg = frame.getArgument(1) as? String ?: return@hookAllAfter
+                    val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                    logD(TAG) { "@$methodName: hiding hibernation state of $pkg from $caller" }
+                    service.increasePMFilterCount(caller)
+                    hookData.result = false
+                }
+            }
+
+            // LocaleManager (Android 13+)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                hookAllAfter(
+                    serviceClasses("locale", LOCALE_MANAGER_SERVICE_CLASS),
+                    arrayOf("getApplicationLocales"),
+                ) { methodName, frame, hookData ->
+                    val pkg = frame.getArgument(1) as? String ?: return@hookAllAfter
+                    val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                    logD(TAG) { "@$methodName: hiding locales of $pkg from $caller" }
+                    service.increasePMFilterCount(caller)
+                    hookData.result = LocaleList.getEmptyLocaleList()
+                }
+            }
+        }
+    }
+}

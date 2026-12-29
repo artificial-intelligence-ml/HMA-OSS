@@ -124,6 +124,118 @@ abstract class InstallerHookTargetBase : IFrameworkHook {
                     hookData.throwable = createMissingBasePackageException()
                 }
             }
+
+            hookAllBefore(
+                arrayOf(org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PACKAGE_INSTALLER_SERVICE_CLASS),
+                arrayOf("createSessionInternal"),
+            ) { methodName, frame, hookData ->
+                val callingUid = Binder.getCallingUid()
+                if (getAppIdFromCallingUid(callingUid) == Constants.UID_SYSTEM) return@hookAllBefore
+
+                val params = frame.getArgument(1) ?: return@hookAllBefore
+                val target = runCatching {
+                    getObjectField(params, "appPackageName") as? String
+                }.getOrNull()
+                if (target.isNullOrEmpty()) return@hookAllBefore
+
+                val caller = findHidingCaller(target, callingUid) ?: return@hookAllBefore
+                val mode = runCatching {
+                    getIntField(params, "mode")
+                }.getOrDefault(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+
+                logD(TAG) { "@$methodName: hiding $target (mode=$mode) from $caller" }
+                service.increasePMFilterCount(caller)
+
+                if (mode == PackageInstaller.SessionParams.MODE_INHERIT_EXISTING) {
+                    hookData.throwable = createMissingBasePackageException()
+                } else {
+                    // For MODE_FULL_INSTALL, clear appPackageName so validation behaves like an uninstalled target.
+                    runCatching {
+                        org.frknkrc44.hma_oss.zygote.util.ZLUtils.setObjectField(params, "appPackageName", null)
+                    }
+                }
+            }
+
+            hookAllAfter(
+                arrayOf(org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PACKAGE_INSTALLER_SERVICE_CLASS),
+                arrayOf("getSessionInfo", "getActiveStagedSession"),
+            ) { methodName, _, hookData ->
+                val info = hookData.result as? PackageInstaller.SessionInfo ?: return@hookAllAfter
+                val caller = findHidingCallerForMultiple(
+                    arrayOf(info.appPackageName, info.installerPackageName)
+                ) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding session ${info.sessionId} from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = null
+            }
+
+            hookAllBefore(
+                arrayOf(org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PACKAGE_INSTALLER_SERVICE_CLASS),
+                arrayOf("openSession"),
+            ) { methodName, frame, hookData ->
+                val callingUid = Binder.getCallingUid()
+                if (getAppIdFromCallingUid(callingUid) == Constants.UID_SYSTEM) return@hookAllBefore
+                val sessionId = frame.getArgument(1) as? Int ?: return@hookAllBefore
+
+                val session = runCatching {
+                    val mSessions = getObjectField(frame.thisObject, "mSessions") as? android.util.SparseArray<*>
+                    mSessions?.get(sessionId)
+                }.getOrNull() ?: return@hookAllBefore
+
+                val params = runCatching { getObjectField(session, "params") }.getOrNull()
+                val appPkg = runCatching { params?.let { getObjectField(it, "appPackageName") as? String } }.getOrNull()
+                val installerPkg = runCatching { getObjectField(session, "mInstallerPackageName") as? String }.getOrNull()
+
+                val caller = findHidingCallerForMultiple(arrayOf(appPkg, installerPkg), callingUid) ?: return@hookAllBefore
+                logD(TAG) { "@$methodName: denying access to session $sessionId from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.throwable = SecurityException("Caller has no access to session $sessionId")
+            }
+
+            hookAllAfter(
+                arrayOf(org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PACKAGE_INSTALLER_SERVICE_CLASS),
+                arrayOf("getStagedSessions"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val slice = hookData.result as? android.content.pm.ParceledListSlice<PackageInstaller.SessionInfo> ?: return@hookAllAfter
+                val list = slice.list
+                if (list.isEmpty()) return@hookAllAfter
+                val filtered = list.filterNot { info ->
+                    service.shouldHideMultiple(caller, info.appPackageName, info.installerPackageName)
+                }
+                val count = list.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count staged sessions for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = android.content.pm.ParceledListSlice(filtered)
+                }
+            }
+
+            hookAllBefore(
+                arrayOf(org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PACKAGE_INSTALLER_SERVICE_CLASS),
+                arrayOf("checkInstallConstraints", "waitForInstallConstraints"),
+            ) { methodName, frame, _ ->
+                val callingUid = Binder.getCallingUid()
+                if (getAppIdFromCallingUid(callingUid) == Constants.UID_SYSTEM) return@hookAllBefore
+                val paramCount = frame.type().parameterCount()
+                val listIdx = (1 ..< paramCount).firstOrNull { frame.getArgument(it) is List<*> } ?: return@hookAllBefore
+                val rawList = frame.getArgument(listIdx) as? List<*> ?: return@hookAllBefore
+                val caller = getPackagesForUidLocal(callingUid).firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllBefore
+                val filtered = rawList.filterNot { it is String && service.shouldHide(caller, it) }
+                val count = rawList.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: stripped $count hidden packages for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    with(org.frknkrc44.hma_oss.zygote.util.ZLUtils) {
+                        frame.setArgument(listIdx, ArrayList(filtered))
+                    }
+                }
+            }
         }
     }
 

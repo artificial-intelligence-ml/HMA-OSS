@@ -24,28 +24,26 @@ class AccessibilityHook : IFrameworkHook {
 
     override fun load() {
         hooker.apply {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-                hookAfter(
-                    ACCESSIBILITY_SERVICE_CLASS,
-                    "getInstalledAccessibilityServiceList",
-                ) { methodName, _, hookData ->
-                    val callingApps = getPackagesForUidLocal()
-                    if (callingApps.isEmpty()) return@hookAfter
+            hookAfter(
+                ACCESSIBILITY_SERVICE_CLASS,
+                "getInstalledAccessibilityServiceList",
+            ) { methodName, _, hookData ->
+                val callingApps = getPackagesForUidLocal()
+                if (callingApps.isEmpty()) return@hookAfter
 
-                    @Suppress("UNCHECKED_CAST")
-                    val returnedList = hookData.result as? List<AccessibilityServiceInfo> ?: return@hookAfter
+                @Suppress("UNCHECKED_CAST")
+                val returnedList = hookData.result as? List<AccessibilityServiceInfo> ?: return@hookAfter
 
-                    val caller = callingApps.firstOrNull { callerIsSpoofed(it) } ?: return@hookAfter
+                val caller = callingApps.firstOrNull { callerIsSpoofed(it) } ?: return@hookAfter
 
-                    val newList = returnedList.filterNot { accInfo ->
-                        service.shouldHide(caller, accInfo.resolveInfo.getPackageName())
-                    }
+                val newList = returnedList.filterNot { accInfo ->
+                    service.shouldHide(caller, accInfo.resolveInfo.getPackageName())
+                }
 
-                    val count = returnedList.size - newList.size
-                    if (count > 0) {
-                        logD(TAG) { "@$methodName returning filtered list for ${callingApps.contentToString()}" }
-                        hookData.result = newList
-                    }
+                val count = returnedList.size - newList.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName returning filtered list for ${callingApps.contentToString()}" }
+                    hookData.result = newList
                 }
             }
 

@@ -1,16 +1,249 @@
 package org.frknkrc44.hma_oss.zygote.hook
 
+import android.content.pm.ChangedPackages
+import android.content.pm.InstrumentationInfo
+import android.content.pm.ModuleInfo
+import android.content.pm.PackageManager
+import android.content.pm.ParceledListSlice
+import android.content.pm.SharedLibraryInfo
+import android.os.Binder
 import icu.nullptr.hidemyapplist.common.Constants
 import org.frknkrc44.hma_oss.zygote.service.HookData
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logI
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logV
+import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
+import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
 import java.util.concurrent.atomic.AtomicReference
 
 abstract class PmsHookTargetBase : IFrameworkHook {
 
     @PublishedApi
     internal val lastFilteredApp: AtomicReference<String?> = AtomicReference(null)
+
+    protected fun hookCommonPackageQueries(
+        vararg targetClasses: String,
+    ) {
+        val classes = targetClasses.distinct().toTypedArray()
+
+        hooker.apply {
+            hookAllAfter(
+                classes,
+                arrayOf("checkSignatures", "checkUidSignatures"),
+            ) { methodName, frame, hookData ->
+                val callingUid = Binder.getCallingUid()
+                if (callingUid == Constants.UID_SYSTEM) return@hookAllAfter
+                val args = frame.dumpArgs(skipFirst = true)
+                val caller = when {
+                    args.size >= 2 && args[0] is String && args[1] is String ->
+                        findHidingCallerForMultiple(arrayOf(args[0] as String, args[1] as String), callingUid)
+                    args.size >= 2 && args[0] is Int && args[1] is Int ->
+                        findHidingCallerForUid(args[0] as Int, callingUid)
+                            ?: findHidingCallerForUid(args[1] as Int, callingUid)
+                    else -> null
+                } ?: return@hookAllAfter
+
+                logD(TAG) { "@$methodName: returning SIGNATURE_UNKNOWN_PACKAGE for $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = PackageManager.SIGNATURE_UNKNOWN_PACKAGE
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("hasSigningCertificate", "hasUidSigningCertificate"),
+            ) { methodName, frame, hookData ->
+                if (hookData.result != true) return@hookAllAfter
+                val callingUid = Binder.getCallingUid()
+                if (callingUid == Constants.UID_SYSTEM) return@hookAllAfter
+                val firstArg = frame.getArgument(1)
+                val caller = when (firstArg) {
+                    is String -> findHidingCaller(firstArg, callingUid)
+                    is Int -> findHidingCallerForUid(firstArg, callingUid)
+                    else -> null
+                } ?: return@hookAllAfter
+
+                logD(TAG) { "@$methodName: hiding cert match from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = false
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("getPackageGids"),
+            ) { methodName, frame, hookData ->
+                val pkg = frame.getArgument(1) as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding gids of $pkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = null
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("getPackageUid", "getPackageUidInternal"),
+            ) { methodName, frame, hookData ->
+                val pkg = frame.getArgument(1) as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding uid of $pkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = -1
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("getApplicationEnabledSetting"),
+                handleAfterThrows = true,
+            ) { methodName, frame, hookData ->
+                val pkg = frame.getArgument(1) as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding enabled state of $pkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.throwable = IllegalArgumentException("Unknown package: $pkg")
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("isPackageSuspendedForUser"),
+                handleAfterThrows = true,
+            ) { methodName, frame, hookData ->
+                val pkg = frame.getArgument(1) as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                if (hookData.throwable != null) return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding suspended state of $pkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = false
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("getProperty", "getPropertyAsUser"),
+            ) { methodName, frame, hookData ->
+                val pkg = frame.getArgument(2) as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding property of $pkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = null
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("isInstantApp"),
+            ) { methodName, frame, hookData ->
+                if (hookData.result != true) return@hookAllAfter
+                val pkg = frame.getArgument(1) as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding instant state of $pkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = false
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("getInstalledModules"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                when (val res = hookData.result) {
+                    is ParceledListSlice<*> -> {
+                        val list = res.list as? List<ModuleInfo> ?: return@hookAllAfter
+                        val filtered = list.filterNot { service.shouldHide(caller, it.packageName) }
+                        val count = list.size - filtered.size
+                        if (count > 0) {
+                            logD(TAG) { "@$methodName: filtered $count modules for $caller" }
+                            service.increasePMFilterCount(caller, count)
+                            hookData.result = ParceledListSlice(filtered)
+                        }
+                    }
+                    is List<*> -> {
+                        val list = res as? List<ModuleInfo> ?: return@hookAllAfter
+                        val filtered = list.filterNot { service.shouldHide(caller, it.packageName) }
+                        val count = list.size - filtered.size
+                        if (count > 0) {
+                            logD(TAG) { "@$methodName: filtered $count modules for $caller" }
+                            service.increasePMFilterCount(caller, count)
+                            hookData.result = filtered
+                        }
+                    }
+                }
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("getComponentEnabledSetting"),
+            ) { methodName, frame, hookData ->
+                val cn = frame.getArgument(1) as? android.content.ComponentName ?: return@hookAllAfter
+                val caller = findHidingCaller(cn.packageName) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding component state of ${cn.packageName} from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("getChangedPackages"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                val changed = hookData.result as? ChangedPackages ?: return@hookAllAfter
+                val orig = changed.packageNames
+                val filtered = orig.filterNot { service.shouldHide(caller, it) }
+                val count = orig.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count changed packages for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = if (filtered.isEmpty()) null else ChangedPackages(changed.sequenceNumber, filtered)
+                }
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("getSharedLibraries", "getDeclaredSharedLibraries"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val slice = hookData.result as? ParceledListSlice<SharedLibraryInfo> ?: return@hookAllAfter
+                val list = slice.list
+                if (list.isEmpty()) return@hookAllAfter
+                val filtered = list.filterNot { info ->
+                    val pkg = runCatching { info.declaringPackage?.packageName }.getOrNull()
+                    service.shouldHide(caller, pkg)
+                }
+                val count = list.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count shared libs for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = ParceledListSlice(filtered)
+                }
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("queryInstrumentation"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val slice = hookData.result as? ParceledListSlice<InstrumentationInfo> ?: return@hookAllAfter
+                val list = slice.list
+                if (list.isEmpty()) return@hookAllAfter
+                val filtered = list.filterNot { info ->
+                    service.shouldHideMultiple(caller, info.packageName, info.targetPackage)
+                }
+                val count = list.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count instrumentation entries for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = ParceledListSlice(filtered)
+                }
+            }
+        }
+    }
 
     inline fun applyPackageHiding(
         methodName: String,

@@ -42,6 +42,16 @@ object ZygoteConstants {
     const val APP_WIDGET_SERVICE_IMPL_CLASS = "com.android.server.appwidget.AppWidgetServiceImpl"
     const val PACKAGE_INSTALLER_SESSION_CLASS = "com.android.server.pm.PackageInstallerSession"
     const val PACKAGE_MANAGER_EXCEPTION_CLASS = "com.android.server.pm.PackageManagerException"
+    const val CONTENT_PROVIDER_HELPER_CLASS = "com.android.server.am.ContentProviderHelper"
+    const val APP_OPS_SERVICE_CLASS = "com.android.server.appop.AppOpsService"
+    const val DOMAIN_VERIFICATION_SERVICE_CLASS = "com.android.server.pm.verify.domain.DomainVerificationService"
+    const val OVERLAY_MANAGER_SERVICE_CLASS = "com.android.server.om.OverlayManagerService"
+    const val LAUNCHER_APPS_IMPL_CLASS = $$"com.android.server.pm.LauncherAppsService$LauncherAppsImpl"
+    const val ROLE_MANAGER_SERVICE_CLASS = "com.android.server.role.RoleManagerService"
+    const val TEXT_SERVICES_MANAGER_CLASS = "com.android.server.textservices.TextServicesManagerService"
+    const val PRINT_MANAGER_IMPL_CLASS = $$"com.android.server.print.PrintManagerService$PrintManagerImpl"
+    const val LOCALE_MANAGER_SERVICE_CLASS = "com.android.server.locales.LocaleManagerService"
+    const val APP_HIBERNATION_SERVICE_CLASS = "com.android.server.apphibernation.AppHibernationService"
 
     const val CONSTRUCTOR_METHOD_NAME = "<init>"
 

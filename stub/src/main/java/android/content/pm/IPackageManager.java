@@ -42,4 +42,11 @@ public interface IPackageManager extends IInterface {
 
     int checkPermission(String permName, String pkgName, int userId)
             throws RemoteException;
+
+    ProviderInfo resolveContentProvider(String name, int flags, int userId)
+            throws RemoteException;
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    ProviderInfo resolveContentProvider(String name, long flags, int userId)
+            throws RemoteException;
 }

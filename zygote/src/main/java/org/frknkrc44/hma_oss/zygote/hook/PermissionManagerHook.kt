@@ -2,17 +2,23 @@ package org.frknkrc44.hma_oss.zygote.hook
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.content.pm.ParceledListSlice
+import android.content.pm.PermissionGroupInfo
+import android.content.pm.PermissionInfo
 import android.os.Binder
 import android.os.Build
 import android.util.ArrayMap
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstWithType
+import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.ManifestHidden
 import org.frknkrc44.hma_oss.zygote.util.SystemConfigUtils.systemPermissions
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.ACTIVITY_MANAGER_SERVICE_CLASS
+import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PACKAGE_MANAGER_SERVICE_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PERMISSION_MANAGER_SERVICE_CLASS
+import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PMS_IPACKAGE_MANAGER_IMPL_CLASS
 
 /**
  * History of the `checkUidPermission` hook, and why not required after Android 17 QPR2
@@ -39,58 +45,170 @@ class PermissionManagerHook : PmsHookTargetBase() {
         }
 
     override fun load() {
+        val permClasses = arrayOf(
+            PERMISSION_MANAGER_SERVICE_CLASS,
+            PMS_IPACKAGE_MANAGER_IMPL_CLASS,
+            PACKAGE_MANAGER_SERVICE_CLASS,
+        )
+
+        val needUidPermHook = Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN ||
+                Build.VERSION.SDK_INT_FULL < Build.VERSION_CODES_FULL.CINNAMON_BUN_2
+
         hooker.apply {
-            hookAfter(
-                arrayOf(ACTIVITY_MANAGER_SERVICE_CLASS),
-                arrayOf("checkPermissionForDevice", "checkPermission")
-            ) { methodName, frame, hookData ->
-                if ((hookData.result as? Int) != PackageManager.PERMISSION_GRANTED) return@hookAfter
-                val permissionName = frame.getArgument(1) as? String ?: return@hookAfter
-                val targetUid = frame.getArgument(3) as? Int ?: return@hookAfter
+            if (needUidPermHook) {
+                hookAfter(
+                    arrayOf(ACTIVITY_MANAGER_SERVICE_CLASS),
+                    arrayOf("checkPermissionForDevice", "checkPermission")
+                ) { methodName, frame, hookData ->
+                    if ((hookData.result as? Int) != PackageManager.PERMISSION_GRANTED) return@hookAfter
+                    val permissionName = frame.getArgument(1) as? String ?: return@hookAfter
+                    val targetUid = frame.getArgument(3) as? Int ?: return@hookAfter
 
-                val callingUid = Binder.getCallingUid()
-                val callingApps = getPackagesForUidLocal(callingUid)
+                    val callingUid = Binder.getCallingUid()
+                    val callingApps = getPackagesForUidLocal(callingUid)
 
-                applyPackageHidingLambda(
-                    methodName,
-                    hookData,
-                    { callingUid },
-                    { takeTargetApp(targetUid, callingApps) },
-                    { callingApps },
-                    {
-                        returnSystemUidGrantedPermission(targetUid, permissionName)
-                    },
-                )
+                    applyPackageHidingLambda(
+                        methodName,
+                        hookData,
+                        { callingUid },
+                        { takeTargetApp(targetUid, callingApps) },
+                        { callingApps },
+                        {
+                            returnSystemUidGrantedPermission(targetUid, permissionName)
+                        },
+                    )
+                }
+
+                hookAfter(
+                    PERMISSION_MANAGER_SERVICE_CLASS,
+                    "checkUidPermission",
+                ) { methodName, frame, hookData ->
+                    if (hookData.result == PackageManager.PERMISSION_DENIED) return@hookAfter
+
+                    val args = frame.dumpArgs()
+                    val callingUid = if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) {
+                        args[4] as? Int
+                    } else {
+                        Binder.getCallingUid()
+                    } ?: return@hookAfter
+
+                    val callingApps = getPackagesForUidLocal(callingUid)
+
+                    val permissionName = args.firstOrNullWithType<String>() ?: return@hookAfter
+                    val targetUid = args.firstWithType<Int>()
+
+                    applyPackageHidingLambda(
+                        methodName,
+                        hookData,
+                        { callingUid },
+                        { takeTargetApp(targetUid, callingApps) },
+                        { callingApps },
+                        {
+                            returnSystemUidGrantedPermission(targetUid, permissionName)
+                        },
+                    )
+                }
             }
 
-            hookAfter(
-                PERMISSION_MANAGER_SERVICE_CLASS,
-                "checkUidPermission",
+            // Custom permission definition oracle: getPermissionInfo / queryPermissionsByGroup / getAllPermissionGroups
+            hookAllAfter(
+                permClasses,
+                arrayOf("getPermissionInfo"),
+            ) { methodName, _, hookData ->
+                val info = hookData.result as? PermissionInfo ?: return@hookAllAfter
+                val caller = findHidingCaller(info.packageName) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding permission ${info.name} owned by ${info.packageName} from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = null
+            }
+
+            hookAllAfter(
+                permClasses,
+                arrayOf("queryPermissionsByGroup"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                when (val res = hookData.result) {
+                    is ParceledListSlice<*> -> {
+                        val list = res.list as? List<PermissionInfo> ?: return@hookAllAfter
+                        val filtered = list.filterNot { service.shouldHide(caller, it.packageName) }
+                        val count = list.size - filtered.size
+                        if (count > 0) {
+                            logD(TAG) { "@$methodName: filtered $count permissions for $caller" }
+                            service.increasePMFilterCount(caller, count)
+                            hookData.result = ParceledListSlice(filtered)
+                        }
+                    }
+                    is List<*> -> {
+                        val list = res as? List<PermissionInfo> ?: return@hookAllAfter
+                        val filtered = list.filterNot { service.shouldHide(caller, it.packageName) }
+                        val count = list.size - filtered.size
+                        if (count > 0) {
+                            logD(TAG) { "@$methodName: filtered $count permissions for $caller" }
+                            service.increasePMFilterCount(caller, count)
+                            hookData.result = filtered
+                        }
+                    }
+                }
+            }
+
+            hookAllAfter(
+                permClasses,
+                arrayOf("getAllPermissionGroups"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                when (val res = hookData.result) {
+                    is ParceledListSlice<*> -> {
+                        val list = res.list as? List<PermissionGroupInfo> ?: return@hookAllAfter
+                        val filtered = list.filterNot { service.shouldHide(caller, it.packageName) }
+                        val count = list.size - filtered.size
+                        if (count > 0) {
+                            logD(TAG) { "@$methodName: filtered $count permission groups for $caller" }
+                            service.increasePMFilterCount(caller, count)
+                            hookData.result = ParceledListSlice(filtered)
+                        }
+                    }
+                    is List<*> -> {
+                        val list = res as? List<PermissionGroupInfo> ?: return@hookAllAfter
+                        val filtered = list.filterNot { service.shouldHide(caller, it.packageName) }
+                        val count = list.size - filtered.size
+                        if (count > 0) {
+                            logD(TAG) { "@$methodName: filtered $count permission groups for $caller" }
+                            service.increasePMFilterCount(caller, count)
+                            hookData.result = filtered
+                        }
+                    }
+                }
+            }
+
+            // Package permission check: checkPermission(permName, pkgName, ...)
+            hookAllAfter(
+                permClasses,
+                arrayOf("checkPermission"),
             ) { methodName, frame, hookData ->
-                if (hookData.result == PackageManager.PERMISSION_DENIED) return@hookAfter
+                if ((hookData.result as? Int) != PackageManager.PERMISSION_GRANTED) return@hookAllAfter
+                val targetPkg = frame.getArgument(2) as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(targetPkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: denying permission query for $targetPkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = PackageManager.PERMISSION_DENIED
+            }
 
-                val args = frame.dumpArgs()
-                val callingUid = if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) {
-                    args[4] as? Int
-                } else {
-                    Binder.getCallingUid()
-                } ?: return@hookAfter
-
-                val callingApps = getPackagesForUidLocal(callingUid)
-
-                val permissionName = args.firstOrNullWithType<String>() ?: return@hookAfter
-                val targetUid = args.firstWithType<Int>()
-
-                applyPackageHidingLambda(
-                    methodName,
-                    hookData,
-                    { callingUid },
-                    { takeTargetApp(targetUid, callingApps) },
-                    { callingApps },
-                    {
-                        returnSystemUidGrantedPermission(targetUid, permissionName)
-                    },
-                )
+            hookAllAfter(
+                permClasses,
+                arrayOf("isPermissionRevokedByPolicy"),
+            ) { methodName, frame, hookData ->
+                if (hookData.result != true) return@hookAllAfter
+                val targetPkg = frame.getArgument(2) as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(targetPkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding policy revocation for $targetPkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = false
             }
         }
     }

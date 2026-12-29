@@ -153,6 +153,74 @@ class BulkHooker {
         hookAfterCommon(methodName, handleAfterThrows, original, frame, hook)
     }
 
+    fun hookAllBefore(
+        clazzNames: Array<String>,
+        methodNames: Array<String>,
+        hook: HookCallback,
+    ): Int {
+        var hooked = 0
+        for (executable in findAllMatchingMethods(clazzNames, methodNames)) {
+            val name = executable.name
+            val prevCount = hooks[executable.declaringClass.name]?.size ?: 0
+            addHookOnMethod(executable) { original, frame ->
+                hookBeforeCommon(name, original, frame, hook)
+            }
+            if ((hooks[executable.declaringClass.name]?.size ?: 0) > prevCount) hooked++
+        }
+        return hooked
+    }
+
+    fun hookAllAfter(
+        clazzNames: Array<String>,
+        methodNames: Array<String>,
+        handleAfterThrows: Boolean = false,
+        hook: HookCallback,
+    ): Int {
+        var hooked = 0
+        for (executable in findAllMatchingMethods(clazzNames, methodNames)) {
+            val name = executable.name
+            val prevCount = hooks[executable.declaringClass.name]?.size ?: 0
+            addHookOnMethod(executable) { original, frame ->
+                hookAfterCommon(name, handleAfterThrows, original, frame, hook)
+            }
+            if ((hooks[executable.declaringClass.name]?.size ?: 0) > prevCount) hooked++
+        }
+        return hooked
+    }
+
+    private fun findAllMatchingMethods(
+        clazzNames: Array<String>,
+        methodNames: Array<String>,
+    ): List<Executable> {
+        val result = mutableListOf<Executable>()
+        val targetNames = methodNames.toSet()
+        val seen = mutableSetOf<String>()
+        for (clazz in clazzNames) {
+            var curClazz = try {
+                SystemServerHook.classLoader.loadClass(clazz)
+            } catch (_: ClassNotFoundException) {
+                continue
+            }
+            while (curClazz != null && curClazz != Any::class.java) {
+                for (method in Reflection.getDeclaredMethods(curClazz)) {
+                    if (method.name !in targetNames) continue
+                    val mods = method.modifiers
+                    if (java.lang.reflect.Modifier.isAbstract(mods) ||
+                        java.lang.reflect.Modifier.isNative(mods) ||
+                        method.isSynthetic) {
+                        continue
+                    }
+                    val sig = "${method.declaringClass.name}#${method.name}(${method.parameterTypes.joinToString(",") { it.name }})"
+                    if (seen.add(sig)) {
+                        result.add(method)
+                    }
+                }
+                curClazz = curClazz.superclass
+            }
+        }
+        return result
+    }
+
     private fun hookAfterCommon(
         methodName: String,
         handleAfterThrows: Boolean = false,

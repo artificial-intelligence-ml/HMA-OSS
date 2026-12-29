@@ -80,61 +80,56 @@ class ActivityHook : IFrameworkHook {
                 }
             }
 
-            if (!isHookAvailable(aPRFClazz, "applyPostResolutionFilter")) {
-                // Try to keep compatibility when InxLocker detected
-                val isInxLockerAvailable = pms.isPackageAvailable(
-                    "io.github.chimio.inxlocker", 0,
-                )
+            // Always guard explicit component launches against non-exported SecurityException vs ActivityNotFoundException oracles.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                hookBefore(
+                    ACTIVITY_STARTER_CLASS,
+                    "executeRequest",
+                ) { _, frame, hookData ->
+                    val request = frame.getArgument(1) ?: return@hookBefore
+                    val caller = getObjectField(request, "callingPackage") as? String ?: return@hookBefore
+                    val intent = getObjectField(request, "intent") as? Intent ?: return@hookBefore
+                    val targetApp = intent.component?.packageName ?: return@hookBefore
 
-                if (isInxLockerAvailable) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                        hookBefore(
-                            ACTIVITY_STARTER_CLASS,
-                            "executeRequest",
-                        ) { _, frame, hookData ->
-                            val request = frame.getArgument(1) ?: return@hookBefore
-                            val caller = getObjectField(request, "callingPackage") as? String ?: return@hookBefore
-                            val intent = getObjectField(request, "intent") as? Intent ?: return@hookBefore
-                            val targetApp = intent.component?.packageName
-
-                            if (service.shouldHideActivityLaunch(caller, targetApp)) {
-                                logD(TAG) { "@executeRequest: insecure query from $caller, target: ${intent.component}" }
-                                hookData.result = fakeReturnCode
-                                service.increaseALFilterCount(caller)
-                            }
-                        }
-                    } else {
-                        hookBefore(
-                            ACTIVITY_STARTER_CLASS,
-                            "startActivity",
-                        ) { _, frame, hookData ->
-                            val args = frame.dumpArgs()
-                            val caller = args.firstOrNullWithType<String>() ?: return@hookBefore
-                            val intent = args.firstOrNullWithType<Intent>() ?: return@hookBefore
-                            val targetApp = intent.component?.packageName
-
-                            if (service.shouldHideActivityLaunch(caller, targetApp)) {
-                                logD(TAG) { "@startActivity: insecure query from $caller, target: ${intent.component}" }
-                                hookData.result = fakeReturnCode
-                                service.increaseALFilterCount(caller)
-                            }
-                        }
+                    if (service.shouldHideActivityLaunch(caller, targetApp)) {
+                        logD(TAG) { "@executeRequest: insecure query from $caller, target: ${intent.component}" }
+                        hookData.result = fakeReturnCode
+                        service.increaseALFilterCount(caller)
                     }
-                } else {
-                    hookBefore(
-                        ACTIVITY_STARTER_CLASS,
-                        "execute",
-                    ) { _, frame, hookData ->
-                        val request = getObjectField(frame.thisObject, "mRequest") ?: return@hookBefore
-                        val caller = getObjectField(request, "callingPackage") as? String ?: return@hookBefore
-                        val intent = getObjectField(request, "intent") as? Intent ?: return@hookBefore
-                        val targetApp = intent.component?.packageName
+                }
+            } else {
+                hookBefore(
+                    ACTIVITY_STARTER_CLASS,
+                    "startActivity",
+                ) { _, frame, hookData ->
+                    val args = frame.dumpArgs()
+                    val caller = args.firstOrNullWithType<String>() ?: return@hookBefore
+                    val intent = args.firstOrNullWithType<Intent>() ?: return@hookBefore
+                    val targetApp = intent.component?.packageName ?: return@hookBefore
 
-                        if (service.shouldHideActivityLaunch(caller, targetApp)) {
-                            logD(TAG) { "@executeRequest: insecure query from $caller, target: ${intent.component}" }
-                            hookData.result = fakeReturnCode
-                            service.increaseALFilterCount(caller)
-                        }
+                    if (service.shouldHideActivityLaunch(caller, targetApp)) {
+                        logD(TAG) { "@startActivity: insecure query from $caller, target: ${intent.component}" }
+                        hookData.result = fakeReturnCode
+                        service.increaseALFilterCount(caller)
+                    }
+                }
+            }
+
+            if (!isHookAvailable(ACTIVITY_STARTER_CLASS, "executeRequest") &&
+                !isHookAvailable(ACTIVITY_STARTER_CLASS, "startActivity")) {
+                hookBefore(
+                    ACTIVITY_STARTER_CLASS,
+                    "execute",
+                ) { _, frame, hookData ->
+                    val request = getObjectField(frame.thisObject, "mRequest") ?: return@hookBefore
+                    val caller = getObjectField(request, "callingPackage") as? String ?: return@hookBefore
+                    val intent = getObjectField(request, "intent") as? Intent ?: return@hookBefore
+                    val targetApp = intent.component?.packageName ?: return@hookBefore
+
+                    if (service.shouldHideActivityLaunch(caller, targetApp)) {
+                        logD(TAG) { "@execute: insecure query from $caller, target: ${intent.component}" }
+                        hookData.result = fakeReturnCode
+                        service.increaseALFilterCount(caller)
                     }
                 }
             }

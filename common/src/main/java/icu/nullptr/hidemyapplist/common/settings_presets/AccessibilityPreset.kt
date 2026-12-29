@@ -34,5 +34,10 @@ class AccessibilityPreset : BasePreset(NAME) {
             null,
             Constants.SETTINGS_SECURE,
         ),
+        ReplacementItem(
+            "touch_exploration_granted_accessibility_services",
+            null,
+            Constants.SETTINGS_SECURE,
+        ),
     )
 }
