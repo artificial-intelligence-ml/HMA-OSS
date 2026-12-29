@@ -9,6 +9,7 @@ import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.annotation.StyleRes
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.ColorUtils
 import androidx.fragment.app.Fragment
 import com.google.android.material.color.DynamicColors
 import icu.nullptr.hidemyapplist.MyApp.Companion.hmaApp
@@ -127,8 +128,7 @@ object ThemeUtils {
     } else {
         themeColor(com.google.android.material.R.attr.colorSurfaceContainer)
     }).let {
-        if (!forceNoTrans && PrefManager.systemWallpaper) return@let it - 0x55000000
-        return@let it
+        if (!forceNoTrans && PrefManager.systemWallpaper) ColorUtils.setAlphaComponent(it, 0xAA) else it
     }
 
     fun Fragment.homeItemBackgroundColor(forceNoTrans: Boolean = false) = requireContext().homeItemBackgroundColor(forceNoTrans)

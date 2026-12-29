@@ -71,8 +71,8 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
             appVersion.text = BuildConfig.APP_VERSION_NAME
 
             if (PrefManager.systemWallpaper) {
-                linkGithub.background.alpha = 0xAA
-                linkTelegram.background.alpha = 0xAA
+                linkGithub.background?.mutate()?.alpha = 0xCC
+                linkTelegram.background?.mutate()?.alpha = 0xCC
             }
 
             setOnClickUrl(linkGithub, "https://github.com/frknkrc44/HMA-OSS")
@@ -142,7 +142,7 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
             backgroundTintList = tint
             clipToOutline = true
 
-            val jsonObj = JSONObject(String(requireContext().assets.open("translators.json").readBytes()))
+            val jsonObj = JSONObject(String(requireContext().assets.open("translators.json").use { it.readBytes() }))
             val jsonKeys = jsonObj.keys().asSequence().sortedWith { a, b -> a.lowercase().compareTo(b.lowercase()) }
             for (name in jsonKeys) {
                 val avatarUrl = jsonObj.getString(name)

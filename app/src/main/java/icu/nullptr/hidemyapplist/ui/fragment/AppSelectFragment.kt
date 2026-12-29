@@ -143,9 +143,9 @@ abstract class AppSelectFragment : Fragment(R.layout.fragment_app_select) {
             )
         )
 
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             PackageHelper.isRefreshing
-                .flowWithLifecycle(lifecycle)
+                .flowWithLifecycle(viewLifecycleOwner.lifecycle)
                 .collect { isRefreshing ->
                     binding.swipeRefresh.isRefreshing = isRefreshing
 
@@ -174,7 +174,7 @@ abstract class AppSelectFragment : Fragment(R.layout.fragment_app_select) {
         }
 
         private fun checkIfEmpty() {
-            val emptyViewVisible = recyclerView.adapter!!.itemCount < 1
+            val emptyViewVisible = (recyclerView.adapter?.itemCount ?: 0) < 1
             emptyView.visibility = if (emptyViewVisible) View.VISIBLE else View.GONE
             if (emptyViewVisible) {
                 emptyView.findViewById<TextView>(R.id.list_empty_text).text = getString(

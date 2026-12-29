@@ -173,7 +173,7 @@
     <string name="settings_overwrite_summary">This category items will be forced as enabled if the switches are checked</string>
     <string name="settings_default_value">Default value: %s</string>
     <string name="settings_data_isolation">Data isolation</string>
-    <string name="settings_data_isolation_summary">App data: %s\nVold app data: %s\nForce mount: %s</string>
+    <string name="settings_data_isolation_summary">App data: %1$s\nVold app data: %2$s\nForce mount: %3$s</string>
     <string name="settings_data_isolation_unsupported">This option is only available on Android 11 and above</string>
     <string name="settings_app_data_isolation">App data isolation</string>
     <string name="settings_vold_app_data_isolation">Vold app data isolation</string>
@@ -285,4 +285,31 @@
     <string name="sick_mode_title">Sick mode is activated</string>
     <string name="sick_mode_description">HMA-OSS detected possibly conflictable modules and limited its functionality</string>
     <string name="sick_mode_notice">HMA/HMAL configs are compatible with HMA-OSS and you can begin to use with your existing config but you need to uninstall HMA/HMAL then reboot at first</string>
+
+    <!-- Modern dashboard -->
+    <string name="home_badge_active">ACTIVE</string>
+    <string name="home_badge_loading">LOADING</string>
+    <string name="home_badge_mismatch">MISMATCH</string>
+    <string name="home_badge_sick">SICK</string>
+    <string name="home_badge_offline">OFFLINE</string>
+    <string name="home_stat_blocked">Blocked</string>
+    <string name="home_stat_protected">Protected apps</string>
+    <string name="home_section_protection">Protection</string>
+    <string name="home_section_tools">Tools</string>
+    <string name="home_section_system">System</string>
+    <string name="home_subtitle_apps">Per-app hiding &amp; spoofing rules</string>
+    <string name="home_subtitle_apps_count">%d configured</string>
+    <string name="home_subtitle_templates">Reusable app &amp; settings lists</string>
+    <string name="home_subtitle_templates_count">%d templates</string>
+    <string name="home_subtitle_presets">Built-in target app groups</string>
+    <string name="home_subtitle_wizard">Apply rules to multiple apps at once</string>
+    <string name="home_subtitle_stats">Live blocked request breakdown</string>
+    <string name="home_subtitle_settings">Theme, isolation &amp; hooks</string>
+    <string name="home_subtitle_about">Version, contributors &amp; licenses</string>
+    <string name="home_hero_long_press_hint">Long-press card to reload config</string>
+    <string name="stat_chip_pm">PM %d</string>
+    <string name="stat_chip_al">AL %d</string>
+    <string name="stat_chip_set">Set %d</string>
+    <string name="stat_chip_inst">Inst %d</string>
+    <string name="stat_chip_other">Other %d</string>
 </resources>

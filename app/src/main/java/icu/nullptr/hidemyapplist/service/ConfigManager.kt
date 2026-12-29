@@ -110,6 +110,12 @@ object ConfigManager {
             saveConfig()
         }
 
+    val scopeCount: Int
+        get() = config.scope.size
+
+    val templateCount: Int
+        get() = config.templates.size
+
     fun importConfig(json: String) {
         config = JsonConfig.parse(json)
         config.configVersion = BuildConfig.CONFIG_VERSION

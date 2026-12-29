@@ -8,7 +8,6 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import dev.androidbroadcast.vbpd.viewBinding
 import icu.nullptr.hidemyapplist.common.FilterHolder
@@ -95,7 +94,6 @@ class StatsFragment : Fragment(R.layout.fragment_logs) {
 
         binding.list.layoutManager = LinearLayoutManager(context)
         binding.list.adapter = adapter
-        binding.list.addItemDecoration(DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL))
         binding.root.applyPageWindowInsets(binding.list)
 
         updateStats()
