@@ -244,20 +244,35 @@ class UsageStatsHook : IFrameworkHook {
             hookAfter(
                 STORAGE_STATS_SERVICE_CLASS,
                 "queryStatsForPackage",
+                handleAfterThrows = true,
             ) { methodName, frame, hookData ->
                 val stats = hookData.result as? StorageStats
-                if (stats == null) return@hookAfter
-                val args = frame.dumpArgs()
+                val thrown = hookData.throwable
+                if (stats == null && thrown == null) return@hookAfter
 
-                val secondArg = args[2] ?: return@hookAfter
+                val args = frame.dumpArgs()
+                val secondArg = args.getOrNull(2) ?: return@hookAfter
                 val caller = args.lastOrNullWithType<String>() ?: return@hookAfter
                 val targets = resolvePNFromArg(secondArg)
 
                 if (service.shouldHideMultiple(caller, *targets)) {
+                    if (thrown != null) {
+                        val isAlreadyNotFound = thrown is PackageManager.NameNotFoundException ||
+                                thrown.cause is PackageManager.NameNotFoundException
+                        val msg = (thrown.cause?.message ?: thrown.message).orEmpty()
+                        val isPermissionError = thrown is SecurityException && (
+                                msg.contains("PACKAGE_USAGE_STATS", ignoreCase = true) ||
+                                        msg.contains("usage stats", ignoreCase = true) ||
+                                        msg.contains("OP_GET_USAGE_STATS", ignoreCase = true)
+                                )
+                        if (isAlreadyNotFound || isPermissionError) return@hookAfter
+                    }
+
                     val last = lastFilteredApp.getAndSet(caller)
                     if (last != caller) logI(TAG) { "@$methodName: query from $caller" }
                     logD(TAG) { "@$methodName: caller: $caller target: ${targets.contentToString()}" }
 
+                    service.increasePMFilterCount(caller)
                     hookData.throwable = ParcelableException(
                         PackageManager.NameNotFoundException(targets.first()))
                 }
@@ -271,7 +286,7 @@ class UsageStatsHook : IFrameworkHook {
                 if (stats == null) return@hookAfter
                 val args = frame.dumpArgs()
 
-                val secondArg = args[2] ?: return@hookAfter
+                val secondArg = args.getOrNull(2) ?: return@hookAfter
                 val caller = args.lastOrNullWithType<String>() ?: return@hookAfter
                 val targets = resolvePNFromArg(secondArg)
 
@@ -280,8 +295,20 @@ class UsageStatsHook : IFrameworkHook {
                     if (last != caller) logI(TAG) { "@$methodName: query from $caller" }
                     logD(TAG) { "@$methodName: caller: $caller target: ${targets.contentToString()}" }
 
+                    service.increasePMFilterCount(caller)
                     hookData.result = newStorageStats(stats, secondArg)
                 }
+            }
+
+            hookAfter(
+                STORAGE_STATS_SERVICE_CLASS,
+                "getCacheQuotaBytes",
+            ) { methodName, frame, hookData ->
+                val targetUid = frame.getArgument(2) as? Int ?: return@hookAfter
+                val caller = findHidingCallerForUid(targetUid) ?: return@hookAfter
+                logD(TAG) { "@$methodName: hiding cache quota of uid $targetUid from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = 0L
             }
 
             val nsCollectionClazz = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

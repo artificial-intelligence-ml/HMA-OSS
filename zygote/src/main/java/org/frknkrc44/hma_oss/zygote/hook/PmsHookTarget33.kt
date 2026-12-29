@@ -97,5 +97,11 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
                 )
             }
         }
+
+        hookCommonPackageQueries(
+            COMPUTER_ENGINE_CLASS,
+            org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PMS_IPACKAGE_MANAGER_IMPL_CLASS,
+            org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PACKAGE_MANAGER_SERVICE_CLASS,
+        )
     }
 }

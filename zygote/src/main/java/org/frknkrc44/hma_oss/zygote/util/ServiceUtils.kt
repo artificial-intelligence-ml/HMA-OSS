@@ -100,6 +100,7 @@ object ServiceUtils {
                     "MethodHandle",
                     $$$$"$$$Invoker",
                     "icu.nullptr.hidemyapplist",
+                    "org.frknkrc44.hma_oss",
                     BuildConfig.APP_PACKAGE_NAME,
                 ) && !item.fileName.containsMultiple(
                     "r8-map-id-",

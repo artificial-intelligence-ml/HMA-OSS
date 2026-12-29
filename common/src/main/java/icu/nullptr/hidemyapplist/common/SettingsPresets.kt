@@ -4,6 +4,7 @@ import icu.nullptr.hidemyapplist.common.settings_presets.AccessibilityPreset
 import icu.nullptr.hidemyapplist.common.settings_presets.BasePreset
 import icu.nullptr.hidemyapplist.common.settings_presets.DeveloperOptionsPreset
 import icu.nullptr.hidemyapplist.common.settings_presets.InputMethodPreset
+import icu.nullptr.hidemyapplist.common.settings_presets.SystemRolesPreset
 
 class SettingsPresets private constructor() {
     private val presetList = mutableListOf<BasePreset>()
@@ -19,5 +20,6 @@ class SettingsPresets private constructor() {
         presetList.add(DeveloperOptionsPreset())
         presetList.add(AccessibilityPreset())
         presetList.add(InputMethodPreset())
+        presetList.add(SystemRolesPreset())
     }
 }

@@ -65,4 +65,14 @@ object PackageManagerUtils {
 
     fun IPackageManager.findApp(packageName: String) =
         UserManagerUtils.userIds.any { isPackageAvailable(packageName, it) }
+
+    fun IPackageManager.resolveContentProviderCompat(
+        authority: String,
+        flags: Long,
+        userId: Int,
+    ) = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+        resolveContentProvider(authority, flags, userId)
+    } else {
+        resolveContentProvider(authority, flags.toInt(), userId)
+    }
 }

@@ -10,6 +10,7 @@ import icu.nullptr.hidemyapplist.common.app_presets.XposedModulesPreset
 import icu.nullptr.hidemyapplist.common.settings_presets.AccessibilityPreset
 import icu.nullptr.hidemyapplist.common.settings_presets.DeveloperOptionsPreset
 import icu.nullptr.hidemyapplist.common.settings_presets.InputMethodPreset
+import icu.nullptr.hidemyapplist.common.settings_presets.SystemRolesPreset
 import org.frknkrc44.hma_oss.R
 
 object PresetUtils {
@@ -27,5 +28,6 @@ object PresetUtils {
         AccessibilityPreset.NAME to R.string.settings_preset_accessibility,
         DeveloperOptionsPreset.NAME to R.string.settings_preset_dev_options,
         InputMethodPreset.NAME to R.string.settings_preset_input_method,
+        SystemRolesPreset.NAME to R.string.settings_preset_system_roles,
     )
 }

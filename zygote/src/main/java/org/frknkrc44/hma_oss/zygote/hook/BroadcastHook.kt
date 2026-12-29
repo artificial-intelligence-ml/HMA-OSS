@@ -67,8 +67,26 @@ class BroadcastHook : IFrameworkHook {
     ) {
         val record = frame.getArgument(1) ?: return
         val caller = getObjectField(record, "callerPackage") as? String ?: return
-        val component = getObjectField(record, "targetComp") as? ComponentName ?: return
-        val targetApp = component.packageName
+        val intent = runCatching {
+            getObjectField(record, "intent") as? android.content.Intent
+        }.getOrNull()
+        val component = getObjectField(record, "targetComp") as? ComponentName
+        val targetApp = component?.packageName
+            ?: intent?.`package`
+            ?: intent?.data?.schemeSpecificPart?.takeIf { intent.data?.scheme == "package" }
+
+        if (intent != null && intent.action == "android.intent.action.QUERY_PACKAGE_RESTART") {
+            val extraPkgs = intent.getStringArrayExtra("android.intent.extra.PACKAGES")
+            if (!extraPkgs.isNullOrEmpty()) {
+                val filtered = extraPkgs.filterNot { service.shouldHideActivityLaunch(caller, it) }
+                if (filtered.size != extraPkgs.size) {
+                    intent.putExtra("android.intent.extra.PACKAGES", filtered.toTypedArray())
+                    service.increaseALFilterCount(caller, extraPkgs.size - filtered.size)
+                }
+            }
+        }
+
+        if (targetApp == null) return
         val receivers = runCatching {
             getObjectField(record, "receivers") as? List<*>
         }.getOrNull()
@@ -77,7 +95,7 @@ class BroadcastHook : IFrameworkHook {
         if (receivers.isNullOrEmpty()) return
 
         if (service.shouldHideActivityLaunch(caller, targetApp)) {
-            logD(TAG) { "@$methodName: insecure query from $caller, target: $component" }
+            logD(TAG) { "@$methodName: insecure query from $caller, target: ${component ?: targetApp}" }
 
             if (modernHooks) {
                 for (i in receivers.indices) skipDelivery(record, i)
