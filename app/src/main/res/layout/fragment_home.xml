@@ -8,12 +8,11 @@
     android:orientation="vertical"
     tools:context=".ui.fragment.HomeFragment">
 
-    <!-- Top header bar (static, lightweight) -->
+    <!-- Top header bar (top inset applied in HomeFragment so horizontal padding is preserved) -->
     <LinearLayout
         android:id="@+id/header_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fitsSystemWindows="true"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="20dp"
@@ -34,6 +33,7 @@
             android:id="@+id/version_pill"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
             android:background="@drawable/bg_glass_pill"
             android:ellipsize="end"
             android:fontFeatureSettings="tnum"
@@ -246,58 +246,5 @@
 
         </LinearLayout>
     </ScrollView>
-
-    <!-- Floating Static Capsule Bottom Dock -->
-    <FrameLayout
-        android:id="@+id/bottom_dock_container"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="12dp">
-
-        <LinearLayout
-            android:id="@+id/bottom_dock"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:background="@drawable/bg_glass_dock"
-            android:clipToOutline="true"
-            android:elevation="8dp"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:paddingHorizontal="26dp"
-            android:paddingVertical="10dp">
-
-            <LinearLayout
-                android:id="@+id/nav_about"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingVertical="2dp">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/outline_info_24"
-                    app:tint="@color/glass_text_primary" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:maxLines="1"
-                    android:text="@string/title_about"
-                    android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
-                    android:textColor="@color/glass_text_primary" />
-            </LinearLayout>
-
-        </LinearLayout>
-    </FrameLayout>
 
 </LinearLayout>

@@ -62,10 +62,22 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             binding.root.setBackgroundResource(R.drawable.bg_glass_canvas)
         }
 
-        binding.root.applyPageWindowInsets(binding.bottomDockContainer)
+        val headerTop = binding.headerBar.paddingTop
+        val headerLeft = binding.headerBar.paddingLeft
+        val headerRight = binding.headerBar.paddingRight
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.headerBar) { bar, insets ->
+            val topBars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars() or androidx.core.view.WindowInsetsCompat.Type.displayCutout())
+            bar.setPadding(
+                headerLeft + topBars.left,
+                headerTop + topBars.top,
+                headerRight + topBars.right,
+                bar.paddingBottom,
+            )
+            insets
+        }
+        binding.root.applyPageWindowInsets(binding.homeScroll)
 
         binding.versionPill.text = BuildConfig.VERSION_NAME
-        binding.versionPill.setOnClickListener { navigate(R.id.nav_about) }
     }
 
     override fun onStart() {
@@ -101,7 +113,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         binding.navLogs.setOnClickListener { navigate(R.id.nav_logs) }
         binding.navSettings.setOnClickListener { navigate(R.id.nav_settings) }
-        binding.navAbout.setOnClickListener { navigate(R.id.nav_about) }
 
         with(binding.statusCard) {
             statBlockedTile.setOnClickListener { navigate(R.id.nav_logs) }
@@ -343,7 +354,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         binding.gridActions.isVisible = isHooks
         binding.navLogs.isVisible = isWorking
         binding.navSettings.isVisible = isWorking
-        binding.navAbout.isVisible = true
 
         updateMiniStatsBars(isWorking)
     }

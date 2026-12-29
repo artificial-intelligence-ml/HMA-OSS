@@ -281,13 +281,12 @@
     <string name="home_section_system">System</string>
     <string name="home_subtitle_apps">Per-app hiding &amp; spoofing rules</string>
     <string name="home_subtitle_apps_count">%d configured</string>
-    <string name="home_subtitle_templates">Reusable app &amp; settings lists</string>
+    <string name="home_subtitle_templates">App &amp; setting rules</string>
     <string name="home_subtitle_templates_count">%d templates</string>
     <string name="home_subtitle_presets">Built-in target app groups</string>
     <string name="home_subtitle_wizard">Apply rules to multiple apps at once</string>
     <string name="home_subtitle_stats">Live blocked request breakdown</string>
     <string name="home_subtitle_settings">Theme, isolation &amp; hooks</string>
-    <string name="home_subtitle_about">Version, contributors &amp; licenses</string>
     <string name="home_hero_long_press_hint">Long-press card to reload config</string>
     <string name="stat_chip_pm">PM %d</string>
     <string name="stat_chip_al">AL %d</string>
