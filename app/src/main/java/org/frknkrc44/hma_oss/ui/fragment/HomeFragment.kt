@@ -98,12 +98,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         ) { navigate(R.id.nav_bulk_config_wizard) }
 
         binding.navLogs.setOnClickListener { navigate(R.id.nav_logs) }
-        binding.backupConfig.setOnClickListener {
-            navigate(R.id.nav_backup_restore, BackupRestoreFragmentArgs(true).toBundle())
-        }
-        binding.restoreConfig.setOnClickListener {
-            navigate(R.id.nav_backup_restore, BackupRestoreFragmentArgs(false).toBundle())
-        }
         binding.navSettings.setOnClickListener { navigate(R.id.nav_settings) }
         binding.navAbout.setOnClickListener { navigate(R.id.nav_about) }
 
@@ -322,8 +316,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         binding.gridActions.isVisible = isHooks
         binding.navLogs.isVisible = isWorking
-        binding.backupConfig.isVisible = isHooks
-        binding.restoreConfig.isVisible = isHooks
         binding.navSettings.isVisible = isWorking
         binding.navAbout.isVisible = true
 

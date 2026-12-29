@@ -11,7 +11,6 @@
     <string name="title_app_settings">App Einstellungen</string>
     <string name="title_about">Über</string>
     <string name="title_about_fork">Über diesen Fork</string>
-    <string name="show_crash_log">Absturzprotokoll anzeigen</string>
     <string name="edit_list">Liste bearbeiten</string>
     <string name="delete">Löschen</string>
     <string name="enabled">Aktiviert</string>
@@ -38,14 +37,6 @@
     <string name="home_xposed_service_off">System Service läuft nicht</string>
     <string name="home_xposed_filter_count">HMA-OSS hat insgesamt %d Anfragen gefiltert</string>
     <string name="home_manage">Verwalten</string>
-    <string name="home_backup_and_restore">Sichern &amp; Wiederherstellen</string>
-    <string name="home_backup_config">Sichern</string>
-    <string name="home_restore_config">Wiederherstellen</string>
-    <string name="home_import_successful">Import erfolgreich</string>
-    <string name="home_import_failed">Import fehlgeschlagen</string>
-    <string name="home_import_file_damaged">Sicherungsdatei wurde beschädigt</string>
-    <string name="home_export_failed">Export fehlgeschlagen</string>
-    <string name="home_exported">Konfiguration gesichert</string>
     <string name="home_new_update">Neue Aktualisierung verfügbar: %s</string>
     <string name="home_update">Aktualisierung: %s</string>
     <string name="home_migrate_data_fix_button">Problem beheben</string>
@@ -54,14 +45,6 @@
     <string name="home_migrate_data_failed">Fehler beim Kopieren der Daten oder mehr als ein HMA/HMAL gefunden.</string>
     <string name="home_migrate_data_completed">Fertig! Sie müssen Ihr Gerät neu starten.</string>
     <string name="home_migrate_uninstall_only">Nur Deinstallieren</string>
-    <!-- Backup & Restore -->
-    <string name="backup_restore_backup_settings">Einstellungen sichern</string>
-    <string name="backup_restore_restore_settings">Einstellungen wiederherstellen</string>
-    <string name="backup_restore_apps">App-Einstellungen</string>
-    <string name="backup_restore_templates">Vorlagen</string>
-    <string name="backup_restore_settings_templates">Einstellungen Vorlagen</string>
-    <string name="backup_restore_append">anfügen</string>
-    <string name="backup_restore_items_count">%d Elemente</string>
     <!-- App select -->
     <string name="list_show_system">System-Apps anzeigen</string>
     <string name="list_sorting">Einstellung</string>

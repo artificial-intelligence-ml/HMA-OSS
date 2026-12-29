@@ -11,7 +11,6 @@
     <string name="title_app_settings">Uygulama ayarları</string>
     <string name="title_about">Hakkında</string>
     <string name="title_about_fork">Bu çatal hakkında</string>
-    <string name="show_crash_log">Çökme kaydını göster</string>
     <string name="edit_list">Listeyi düzenle</string>
     <string name="delete">Sil</string>
     <string name="enabled">Etkin</string>
@@ -38,14 +37,6 @@
     <string name="home_xposed_service_off">Sistem servisi çalışmıyor</string>
     <string name="home_xposed_filter_count">HMA-OSS toplam %d isteği filtreledi</string>
     <string name="home_manage">Yönet</string>
-    <string name="home_backup_and_restore">Yedekle &amp; Geri Yükle</string>
-    <string name="home_backup_config">Yedekle</string>
-    <string name="home_restore_config">Geri yükle</string>
-    <string name="home_import_successful">İçe aktarma başarılı</string>
-    <string name="home_import_failed">İçe aktarma başarısız</string>
-    <string name="home_import_file_damaged">Yedek dosyası hasarlı</string>
-    <string name="home_export_failed">Dışa aktarma başarısız</string>
-    <string name="home_exported">Yapılandırma yedeklendi</string>
     <string name="home_new_update">Yeni güncelleme mevcut: %s</string>
     <string name="home_update">Güncelleme: %s</string>
     <string name="home_migrate_data_fix_button">Sorunu düzelt</string>
@@ -54,14 +45,6 @@
     <string name="home_migrate_data_failed">Veriyi kopyalama başarısız oldu ya da birden fazla HMA/HMAL bulundu.</string>
     <string name="home_migrate_data_completed">Başarılı! Cihazınızı yeniden başlatın.</string>
     <string name="home_migrate_uninstall_only">Sadece kaldır</string>
-    <!-- Backup & Restore -->
-    <string name="backup_restore_backup_settings">Ayarları yedekle</string>
-    <string name="backup_restore_restore_settings">Ayarları geri yükle</string>
-    <string name="backup_restore_apps">Uygulama yapılandırmaları</string>
-    <string name="backup_restore_templates">Şablonlar</string>
-    <string name="backup_restore_settings_templates">Ayarlar şablonları</string>
-    <string name="backup_restore_append">Birleştir</string>
-    <string name="backup_restore_items_count">%d öğe</string>
     <!-- App select -->
     <string name="list_show_system">Sistem uygulamalarını göster</string>
     <string name="list_sorting">Sıralama</string>

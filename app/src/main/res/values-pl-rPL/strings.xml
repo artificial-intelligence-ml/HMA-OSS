@@ -11,7 +11,6 @@
     <string name="title_app_settings">Ustawienia aplikacji</string>
     <string name="title_about">O</string>
     <string name="title_about_fork">O tym forku</string>
-    <string name="show_crash_log">Pokaż dziennik awarii</string>
     <string name="edit_list">Edytuj listę</string>
     <string name="delete">Usuń</string>
     <string name="enabled">Włączony</string>
@@ -38,14 +37,6 @@
     <string name="home_xposed_service_off">Usługa systemowa nie jest uruchomiona</string>
     <string name="home_xposed_filter_count">HMA-OSS przefiltrowało %d zapytań</string>
     <string name="home_manage">Zarządzaj</string>
-    <string name="home_backup_and_restore">Backup i przywracanie</string>
-    <string name="home_backup_config">Backup konfiguracji</string>
-    <string name="home_restore_config">Przywróć konfigurację</string>
-    <string name="home_import_successful">Import udany</string>
-    <string name="home_import_failed">Import nieudany</string>
-    <string name="home_import_file_damaged">Plik backupu jest uszkodzony</string>
-    <string name="home_export_failed">Export nieudany</string>
-    <string name="home_exported">Backupowanie configu</string>
     <string name="home_new_update">Nowa aktualizacja jest dostępna: %s</string>
     <string name="home_update">Aktualizacja: %s</string>
     <string name="home_migrate_data_fix_button">Napraw problem</string>
@@ -54,14 +45,6 @@
     <string name="home_migrate_data_failed">Nie udało się skopiować danych albo znaleźć więcej niż jednej instancji HMA/HMAL.</string>
     <string name="home_migrate_data_completed">Zrobione! Musisz uruchomić ponownie urządzenie.</string>
     <string name="home_migrate_uninstall_only">Tylko odinstaluj</string>
-    <!-- Backup & Restore -->
-    <string name="backup_restore_backup_settings">Ustawienia backapu</string>
-    <string name="backup_restore_restore_settings">Ustawienia przywracania</string>
-    <string name="backup_restore_apps">Konfiguracje aplikacji</string>
-    <string name="backup_restore_templates">Szablony</string>
-    <string name="backup_restore_settings_templates">Szablony ustawień</string>
-    <string name="backup_restore_append">Dopisz</string>
-    <string name="backup_restore_items_count">%d elementów</string>
     <!-- App select -->
     <string name="list_show_system">Pokaż aplikacje systemowe</string>
     <string name="list_sorting">Sortowanie</string>

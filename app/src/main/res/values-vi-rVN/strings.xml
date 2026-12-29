@@ -11,7 +11,6 @@
     <string name="title_app_settings">Cấu hình ứng dụng</string>
     <string name="title_about">Giới thiệu</string>
     <string name="title_about_fork">Thông tin về dự án này</string>
-    <string name="show_crash_log">Xem nhật ký lỗi</string>
     <string name="edit_list">Sửa danh sách</string>
     <string name="delete">Xóa</string>
     <string name="enabled">Đã bật</string>
@@ -38,14 +37,6 @@
     <string name="home_xposed_service_off">Dịch vụ hệ thống đang không chạy</string>
     <string name="home_xposed_filter_count">HMA-OSS đã lọc tổng cộng %d yêu cầu</string>
     <string name="home_manage">Quản lý</string>
-    <string name="home_backup_and_restore">Sao lưu &amp; Khôi phục</string>
-    <string name="home_backup_config">Sao lưu cấu hình</string>
-    <string name="home_restore_config">Khôi phục cấu hình</string>
-    <string name="home_import_successful">Nhập thành công</string>
-    <string name="home_import_failed">Nhập không thành công</string>
-    <string name="home_import_file_damaged">Tệp sao lưu đã bị hỏng</string>
-    <string name="home_export_failed">Xuất thất bại</string>
-    <string name="home_exported">Cấu hình đã được sao lưu</string>
     <string name="home_new_update">Bản cập nhật mới khả dụng: %s</string>
     <string name="home_update">Cập nhật: %s</string>
     <string name="home_migrate_data_fix_button">Sửa lỗi</string>
@@ -54,14 +45,6 @@
     <string name="home_migrate_data_failed">Không thể đồng bộ dữ liệu hoặc phát hiện nhiều ứng dụng HMA/HMAL.</string>
     <string name="home_migrate_data_completed">Đã xong! Bạn cần khởi động lại thiết bị.</string>
     <string name="home_migrate_uninstall_only">Chỉ gỡ cài đặt</string>
-    <!-- Backup & Restore -->
-    <string name="backup_restore_backup_settings">Sao lưu cấu hình</string>
-    <string name="backup_restore_restore_settings">Khôi phục cấu hình</string>
-    <string name="backup_restore_apps">Các tùy chỉnh ứng dụng</string>
-    <string name="backup_restore_templates">Các mẫu</string>
-    <string name="backup_restore_settings_templates">Các mẫu cài đặt</string>
-    <string name="backup_restore_append">Bổ sung</string>
-    <string name="backup_restore_items_count">%d mục</string>
     <!-- App select -->
     <string name="list_show_system">Hiện ứng dụng hệ thống</string>
     <string name="list_sorting">Sắp xếp</string>

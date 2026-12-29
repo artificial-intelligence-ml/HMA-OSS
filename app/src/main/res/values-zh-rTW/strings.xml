@@ -11,7 +11,6 @@
     <string name="title_app_settings">應用程式設定</string>
     <string name="title_about">關於</string>
     <string name="title_about_fork">關於HMA-OSS</string>
-    <string name="show_crash_log">顯示崩潰日誌</string>
     <string name="edit_list">編輯列表</string>
     <string name="delete">刪除</string>
     <string name="enabled">啟用</string>
@@ -38,14 +37,6 @@
     <string name="home_xposed_service_off">系統服務未執行</string>
     <string name="home_xposed_filter_count">隱藏應用列表已經執行了 %d 次的攔截</string>
     <string name="home_manage">管理</string>
-    <string name="home_backup_and_restore">備份 &amp; 還原</string>
-    <string name="home_backup_config">備份設定</string>
-    <string name="home_restore_config">還原設定</string>
-    <string name="home_import_successful">導入成功</string>
-    <string name="home_import_failed">導入失敗</string>
-    <string name="home_import_file_damaged">備份檔損壞</string>
-    <string name="home_export_failed">導出失敗</string>
-    <string name="home_exported">備份完成</string>
     <string name="home_new_update">有新的版本更新：%s</string>
     <string name="home_update">更新：%s</string>
     <string name="home_migrate_data_fix_button">修正問題</string>
@@ -54,14 +45,6 @@
     <string name="home_migrate_data_failed">複製資料失敗，或偵測到多個 HMA/HMAL。</string>
     <string name="home_migrate_data_completed">完成！您需要重啟裝置。</string>
     <string name="home_migrate_uninstall_only">僅解除安裝</string>
-    <!-- Backup & Restore -->
-    <string name="backup_restore_backup_settings">備份設定</string>
-    <string name="backup_restore_restore_settings">恢復設定</string>
-    <string name="backup_restore_apps">應用程式配置</string>
-    <string name="backup_restore_templates">模板</string>
-    <string name="backup_restore_settings_templates">設定模板</string>
-    <string name="backup_restore_append">增量還原</string>
-    <string name="backup_restore_items_count">%d 項目</string>
     <!-- App select -->
     <string name="list_show_system">顯示系統應用程式</string>
     <string name="list_sorting">排序</string>

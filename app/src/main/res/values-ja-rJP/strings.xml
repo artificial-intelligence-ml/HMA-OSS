@@ -11,7 +11,6 @@
     <string name="title_app_settings">アプリの設定</string>
     <string name="title_about">このアプリについて</string>
     <string name="title_about_fork">このフォークについて</string>
-    <string name="show_crash_log">クラッシュログを表示</string>
     <string name="edit_list">リストを編集</string>
     <string name="delete">削除</string>
     <string name="enabled">有効</string>
@@ -38,14 +37,6 @@
     <string name="home_xposed_service_off">システムサービスは実行されていません</string>
     <string name="home_xposed_filter_count">HMA-OSS は合計 %d 件のリクエストをフィルタリングしました</string>
     <string name="home_manage">管理</string>
-    <string name="home_backup_and_restore">バックアップ &amp; 復元</string>
-    <string name="home_backup_config">バックアップ</string>
-    <string name="home_restore_config">復元</string>
-    <string name="home_import_successful">インポートしました</string>
-    <string name="home_import_failed">インポートできませんでした</string>
-    <string name="home_import_file_damaged">バックアップファイルが破損しています</string>
-    <string name="home_export_failed">エクスポートできませんでした</string>
-    <string name="home_exported">設定をバックアップしました</string>
     <string name="home_new_update">利用可能なアップデート: %s</string>
     <string name="home_update">アップデート: %s</string>
     <string name="home_migrate_data_fix_button">問題を修正</string>
@@ -54,14 +45,6 @@
     <string name="home_migrate_data_failed">データのコピーに失敗したか、複数の HMA/HMAL が見つかりました。</string>
     <string name="home_migrate_data_completed">データの移行が完了しました！デバイスを再起動する必要があります。</string>
     <string name="home_migrate_uninstall_only">アンインストールのみ</string>
-    <!-- Backup & Restore -->
-    <string name="backup_restore_backup_settings">設定をバックアップ</string>
-    <string name="backup_restore_restore_settings">設定を復元</string>
-    <string name="backup_restore_apps">アプリ設定</string>
-    <string name="backup_restore_templates">テンプレート</string>
-    <string name="backup_restore_settings_templates">設定テンプレート</string>
-    <string name="backup_restore_append">増分復元</string>
-    <string name="backup_restore_items_count">%d 個の項目</string>
     <!-- App select -->
     <string name="list_show_system">システムアプリを表示</string>
     <string name="list_sorting">並べ替え</string>

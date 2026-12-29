@@ -11,7 +11,6 @@
     <string name="title_app_settings">Paramètres de l\'application</string>
     <string name="title_about">À propos</string>
     <string name="title_about_fork">À propos de ce fork</string>
-    <string name="show_crash_log">Afficher le journal d\'erreurs</string>
     <string name="edit_list">Éditer la liste</string>
     <string name="delete">Supprimer</string>
     <string name="enabled">Activé</string>
@@ -38,14 +37,6 @@
     <string name="home_xposed_service_off">Service système arrêté</string>
     <string name="home_xposed_filter_count">HMA-OSS a filtré un total de %d requêtes</string>
     <string name="home_manage">Gérer</string>
-    <string name="home_backup_and_restore">Sauvegarde &amp; restauration</string>
-    <string name="home_backup_config">Sauvegarde</string>
-    <string name="home_restore_config">Restauration</string>
-    <string name="home_import_successful">Importation réussie</string>
-    <string name="home_import_failed">Échec de l\'importation</string>
-    <string name="home_import_file_damaged">Fichier de sauvegarde endommagé</string>
-    <string name="home_export_failed">Échec de l\'exportation</string>
-    <string name="home_exported">Configuration sauvegardée</string>
     <string name="home_new_update">Nouvelle version disponible : %s</string>
     <string name="home_update">Mise à jour : %s</string>
     <string name="home_migrate_data_fix_button">Corriger le problème</string>
@@ -54,14 +45,6 @@
     <string name="home_migrate_data_failed">Échec de la copie des données ou détection de plusieurs versions de HMA/HMAL.</string>
     <string name="home_migrate_data_completed">Transfert des données effectué. Un redémarrage de l\'appareil est nécessaire.</string>
     <string name="home_migrate_uninstall_only">Désinstallation uniquement</string>
-    <!-- Backup & Restore -->
-    <string name="backup_restore_backup_settings">Sauvegarde des paramètres</string>
-    <string name="backup_restore_restore_settings">Restauration des paramètres</string>
-    <string name="backup_restore_apps">Configurations des applications</string>
-    <string name="backup_restore_templates">Modèles</string>
-    <string name="backup_restore_settings_templates">Modèles de paramètres</string>
-    <string name="backup_restore_append">Ajouter</string>
-    <string name="backup_restore_items_count">%d élément(s)</string>
     <!-- App select -->
     <string name="list_show_system">Applications système</string>
     <string name="list_sorting">Tri</string>

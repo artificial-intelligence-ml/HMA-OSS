@@ -11,7 +11,6 @@
     <string name="title_app_settings">إعدادات التطبيـق</string>
     <string name="title_about">حول</string>
     <string name="title_about_fork">حول هذه النسخة</string>
-    <string name="show_crash_log">إظهار سجل الأعطال</string>
     <string name="edit_list">تعديل القائمة</string>
     <string name="delete">حذف</string>
     <string name="enabled">مفعّل</string>
@@ -38,14 +37,6 @@
     <string name="home_xposed_service_off">خدمة النظام متوقفة</string>
     <string name="home_xposed_filter_count">HMA-OSS قام بتصفية إجمالي %d من الطلبات</string>
     <string name="home_manage">الإدارة</string>
-    <string name="home_backup_and_restore">حفظ نسخة &amp; استعادة نسخة</string>
-    <string name="home_backup_config">نسخ احتياطي للإعدادات</string>
-    <string name="home_restore_config">استعادة إعداداتي</string>
-    <string name="home_import_successful">تم الاستيراد بنجاح</string>
-    <string name="home_import_failed">فَشِل الاستيراد</string>
-    <string name="home_import_file_damaged">مِلف النسخة الاحتياطية متضرر</string>
-    <string name="home_export_failed">فشل التصدير</string>
-    <string name="home_exported">تم النسخ الاحتياطي للإعدادات</string>
     <string name="home_new_update">تحديث جديد متوفر: %s</string>
     <string name="home_update">تحديث: %s</string>
     <string name="home_migrate_data_fix_button">إصلاح المشكل</string>
@@ -54,14 +45,6 @@
     <string name="home_migrate_data_failed">تعذر نسخ البيانات، أو تم العثور على أكثر من نسخة من HMA/HMAL.</string>
     <string name="home_migrate_data_completed">تم! يلزم إعادة تشغيل جهازك.</string>
     <string name="home_migrate_uninstall_only">إلغاء التثبيت فقط</string>
-    <!-- Backup & Restore -->
-    <string name="backup_restore_backup_settings">نسخ احتياطي للإعدادات</string>
-    <string name="backup_restore_restore_settings">استعادة الإعدادات</string>
-    <string name="backup_restore_apps">تعديلات التطبيق</string>
-    <string name="backup_restore_templates">القوالب</string>
-    <string name="backup_restore_settings_templates">قوالب الإعدادات</string>
-    <string name="backup_restore_append">إرفاق</string>
-    <string name="backup_restore_items_count">%d عناصر</string>
     <!-- App select -->
     <string name="list_show_system">إظهار تطبيقات النظام</string>
     <string name="list_sorting">الترتيب حسب</string>

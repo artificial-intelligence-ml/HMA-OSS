@@ -11,7 +11,6 @@
     <string name="title_app_settings">Налаштування додатка</string>
     <string name="title_about">Про додаток</string>
     <string name="title_about_fork">Про цей клон</string>
-    <string name="show_crash_log">Показати журнал збоїв</string>
     <string name="edit_list">Редагувати список</string>
     <string name="delete">Видалити</string>
     <string name="enabled">Увімкнено</string>
@@ -38,14 +37,6 @@
     <string name="home_xposed_service_off">Системна служба не працює</string>
     <string name="home_xposed_filter_count">HMA-OSS відфільтрував %d запитів</string>
     <string name="home_manage">Керувати</string>
-    <string name="home_backup_and_restore">Резервне копіювання &amp; Відновлення</string>
-    <string name="home_backup_config">Налаштування резервного копіювання</string>
-    <string name="home_restore_config">Відновити налаштування</string>
-    <string name="home_import_successful">Успішно імпортовано</string>
-    <string name="home_import_failed">Не вдалося імпортувати</string>
-    <string name="home_import_file_damaged">Файл резервної копії пошкоджено</string>
-    <string name="home_export_failed">Не вдалося експортувати</string>
-    <string name="home_exported">Створено файл із налаштуваннями модуля</string>
     <string name="home_new_update">Доступне нове оновлення: %s</string>
     <string name="home_update">Оновити: %s</string>
     <string name="home_migrate_data_fix_button">Fix the issue</string>
@@ -54,14 +45,6 @@
     <string name="home_migrate_data_failed">Failed to copy the data or found more than one HMA/HMAL.</string>
     <string name="home_migrate_data_completed">Done! You need to reboot your device.</string>
     <string name="home_migrate_uninstall_only">Uninstall only</string>
-    <!-- Backup & Restore -->
-    <string name="backup_restore_backup_settings">Backup settings</string>
-    <string name="backup_restore_restore_settings">Restore settings</string>
-    <string name="backup_restore_apps">App configs</string>
-    <string name="backup_restore_templates">Templates</string>
-    <string name="backup_restore_settings_templates">Settings templates</string>
-    <string name="backup_restore_append">Append</string>
-    <string name="backup_restore_items_count">%d items</string>
     <!-- App select -->
     <string name="list_show_system">Показати системні додатки</string>
     <string name="list_sorting">Сортування</string>

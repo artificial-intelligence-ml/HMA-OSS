@@ -11,7 +11,6 @@
     <string name="title_app_settings">การตั้งค่าแอป</string>
     <string name="title_about">เกี่ยวกับ</string>
     <string name="title_about_fork">เกี่ยวกับเวอร์ชันแยกนี้</string>
-    <string name="show_crash_log">แสดงบันทึกข้อขัดข้อง</string>
     <string name="edit_list">แก้ไขรายการ</string>
     <string name="delete">ลบ</string>
     <string name="enabled">เปิดใช้งาน</string>
@@ -38,14 +37,6 @@
     <string name="home_xposed_service_off">บริการระบบไม่ทำงาน</string>
     <string name="home_xposed_filter_count">HMA-OSS ได้กรองคำขอทั้งหมด %d รายการ</string>
     <string name="home_manage">จัดการ</string>
-    <string name="home_backup_and_restore">สำรองข้อมูลและกู้คืน</string>
-    <string name="home_backup_config">สำรองการตั้งค่า</string>
-    <string name="home_restore_config">กู้คืนการตั้งค่า</string>
-    <string name="home_import_successful">นำเข้าสำเร็จ</string>
-    <string name="home_import_failed">นำเข้าไม่สำเร็จ</string>
-    <string name="home_import_file_damaged">ไฟล์สำรองข้อมูลเสียหาย</string>
-    <string name="home_export_failed">ส่งออกล้มเหลว</string>
-    <string name="home_exported">สำรองการตั้งค่าแล้ว</string>
     <string name="home_new_update">มีอัปเดตใหม่: %s</string>
     <string name="home_update">อัปเดต: %s</string>
     <string name="home_migrate_data_fix_button">แก้ไขปัญหา</string>
@@ -54,14 +45,6 @@
     <string name="home_migrate_data_failed">ไม่สามารถคัดลอกข้อมูลได้ หรือพบ HMA/HMAL มากกว่าหนึ่งรายการ</string>
     <string name="home_migrate_data_completed">เสร็จสิ้น! คุณต้องรีบูตอุปกรณ์</string>
     <string name="home_migrate_uninstall_only">ถอนการติดตั้งเท่านั้น</string>
-    <!-- Backup & Restore -->
-    <string name="backup_restore_backup_settings">สำรองข้อมูลการตั้งค่า</string>
-    <string name="backup_restore_restore_settings">กู้คืนการตั้งค่า</string>
-    <string name="backup_restore_apps">การตั้งค่าแอป</string>
-    <string name="backup_restore_templates">เทมเพลต</string>
-    <string name="backup_restore_settings_templates">เทมเพลตการตั้งค่า</string>
-    <string name="backup_restore_append">เพิ่มต่อท้าย</string>
-    <string name="backup_restore_items_count">%d รายการ</string>
     <!-- App select -->
     <string name="list_show_system">แสดงแอประบบ</string>
     <string name="list_sorting">การจัดเรียง</string>

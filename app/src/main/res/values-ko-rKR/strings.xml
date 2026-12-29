@@ -11,7 +11,6 @@
     <string name="title_app_settings">앱 설정</string>
     <string name="title_about">정보</string>
     <string name="title_about_fork">이 포크 버전에 대하여</string>
-    <string name="show_crash_log">충돌 로그 표시</string>
     <string name="edit_list">목록 편집</string>
     <string name="delete">삭제</string>
     <string name="enabled">사용</string>
@@ -38,14 +37,6 @@
     <string name="home_xposed_service_off">시스템 서비스 실행 중지</string>
     <string name="home_xposed_filter_count">HMA-OSS가 총 %d개의 요청을 필터링했습니다.</string>
     <string name="home_manage">관리</string>
-    <string name="home_backup_and_restore">백업 &amp; 복원</string>
-    <string name="home_backup_config">설정 백업</string>
-    <string name="home_restore_config">설정 복원</string>
-    <string name="home_import_successful">가져오기 성공</string>
-    <string name="home_import_failed">가져오기 실패</string>
-    <string name="home_import_file_damaged">백업 파일이 손상되었습니다.</string>
-    <string name="home_export_failed">내보내기 실패</string>
-    <string name="home_exported">설정 백업 완료</string>
     <string name="home_new_update">새로운 업데이트: %s</string>
     <string name="home_update">업데이트: %s</string>
     <string name="home_migrate_data_fix_button">문제 해결</string>
@@ -54,14 +45,6 @@
     <string name="home_migrate_data_failed">데이터를 복사하는 데 실패했거나 HMA/HMAL이 두 개 이상 발견되었습니다.</string>
     <string name="home_migrate_data_completed">완료! 기기를 재부팅해야 합니다.</string>
     <string name="home_migrate_uninstall_only">제거만</string>
-    <!-- Backup & Restore -->
-    <string name="backup_restore_backup_settings">설정 백업</string>
-    <string name="backup_restore_restore_settings">설정 복원</string>
-    <string name="backup_restore_apps">앱 설정</string>
-    <string name="backup_restore_templates">템플릿</string>
-    <string name="backup_restore_settings_templates">설정 템플릿</string>
-    <string name="backup_restore_append">기존 항목에 추가</string>
-    <string name="backup_restore_items_count">%d개 항목</string>
     <!-- App select -->
     <string name="list_show_system">시스템 앱 표시</string>
     <string name="list_sorting">정렬</string>

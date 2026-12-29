@@ -11,7 +11,6 @@
     <string name="title_app_settings">Nastavení aplikace</string>
     <string name="title_about">O aplikaci</string>
     <string name="title_about_fork">About this fork</string>
-    <string name="show_crash_log">Zobrazit protokol o selhání</string>
     <string name="edit_list">Upravit seznam</string>
     <string name="delete">Smazat</string>
     <string name="enabled">Povoleno</string>
@@ -38,14 +37,6 @@
     <string name="home_xposed_service_off">Systémová služba neběží</string>
     <string name="home_xposed_filter_count">HMA-OSS odfiltroval celkem %d požadavků</string>
     <string name="home_manage">Spravovat</string>
-    <string name="home_backup_and_restore">Záloha &amp; Obnovení</string>
-    <string name="home_backup_config">Konfigurace zálohování</string>
-    <string name="home_restore_config">Konfigurace obnovení</string>
-    <string name="home_import_successful">Import dokončen</string>
-    <string name="home_import_failed">Import selhal</string>
-    <string name="home_import_file_damaged">Záložní soubor byl poškozen</string>
-    <string name="home_export_failed">Export selhal</string>
-    <string name="home_exported">Zálohovaná konfigurace</string>
     <string name="home_new_update">K dispozici nová aktualizace: %s</string>
     <string name="home_update">Aktualizace: %s</string>
     <string name="home_migrate_data_fix_button">Opravit problém</string>
@@ -54,14 +45,6 @@
     <string name="home_migrate_data_failed">Kopírování dat selhalo nebo bylo nalezeno více než jedno HMA/HMAL.</string>
     <string name="home_migrate_data_completed">Hotovo! Zařízení je třeba restartovat.</string>
     <string name="home_migrate_uninstall_only">Pouze odinstalovat</string>
-    <!-- Backup & Restore -->
-    <string name="backup_restore_backup_settings">Backup settings</string>
-    <string name="backup_restore_restore_settings">Restore settings</string>
-    <string name="backup_restore_apps">App configs</string>
-    <string name="backup_restore_templates">Šablony</string>
-    <string name="backup_restore_settings_templates">Settings templates</string>
-    <string name="backup_restore_append">Append</string>
-    <string name="backup_restore_items_count">%d items</string>
     <!-- App select -->
     <string name="list_show_system">Zobrazit systémové aplikace</string>
     <string name="list_sorting">Řazení</string>

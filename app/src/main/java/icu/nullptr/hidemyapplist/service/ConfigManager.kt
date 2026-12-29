@@ -116,12 +116,6 @@ object ConfigManager {
     val templateCount: Int
         get() = config.templates.size
 
-    fun importConfig(json: String) {
-        config = JsonConfig.parse(json)
-        config.configVersion = BuildConfig.CONFIG_VERSION
-        saveConfig()
-    }
-
     fun hasTemplate(name: String?): Boolean {
         return config.templates.containsKey(name)
     }
@@ -297,12 +291,6 @@ object ConfigManager {
                 onFinish(false)
             }
         }
-    }
-
-    fun getRawConfig(deepCopy: Boolean) = if (deepCopy) {
-        JsonConfig.parse(config.toString())
-    } else {
-        config
     }
 
     fun resetConfig() {

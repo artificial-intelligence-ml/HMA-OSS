@@ -11,7 +11,6 @@
     <string name="title_app_settings">Setări aplicație</string>
     <string name="title_about">Despre</string>
     <string name="title_about_fork">Despre acest fork</string>
-    <string name="show_crash_log">Arată jurnalul de erori</string>
     <string name="edit_list">Lista de editare</string>
     <string name="delete">Șterge</string>
     <string name="enabled">Pornit</string>
@@ -38,14 +37,6 @@
     <string name="home_xposed_service_off">Serviciul de sistem nu funcționează</string>
     <string name="home_xposed_filter_count">HMA-SSS a filtrat in total %d cereri</string>
     <string name="home_manage">Gestionează</string>
-    <string name="home_backup_and_restore">Copie de rezervă &amp; Restaurare</string>
-    <string name="home_backup_config">Copie de rezervă configurație</string>
-    <string name="home_restore_config">Restaurează configurație</string>
-    <string name="home_import_successful">Importare finalizată cu succes</string>
-    <string name="home_import_failed">Importarea a eșuat</string>
-    <string name="home_import_file_damaged">Copia de rezervă a fost deteriorată</string>
-    <string name="home_export_failed">Exportarea a eșuat</string>
-    <string name="home_exported">Configurația a fost salvată ca și copie de rezervă</string>
     <string name="home_new_update">O nouă actualizare disponibilă: %s</string>
     <string name="home_update">Actualizare: %s</string>
     <string name="home_migrate_data_fix_button">Fix the issue</string>
@@ -54,14 +45,6 @@
     <string name="home_migrate_data_failed">Failed to copy the data or found more than one HMA/HMAL.</string>
     <string name="home_migrate_data_completed">Done! You need to reboot your device.</string>
     <string name="home_migrate_uninstall_only">Uninstall only</string>
-    <!-- Backup & Restore -->
-    <string name="backup_restore_backup_settings">Copie de rezervă setări</string>
-    <string name="backup_restore_restore_settings">Restaurează copie de rezervă setări</string>
-    <string name="backup_restore_apps">Configurări aplicație</string>
-    <string name="backup_restore_templates">Șabloane</string>
-    <string name="backup_restore_settings_templates">Șabloane setări</string>
-    <string name="backup_restore_append">Atașează</string>
-    <string name="backup_restore_items_count">%d Elemente</string>
     <!-- App select -->
     <string name="list_show_system">Afișare aplicații de sistem</string>
     <string name="list_sorting">Sortare</string>

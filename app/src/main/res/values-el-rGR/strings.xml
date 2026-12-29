@@ -11,7 +11,6 @@
     <string name="title_app_settings">Ρυθμίσεις εφαρμογής</string>
     <string name="title_about">Σχετικά</string>
     <string name="title_about_fork">Σχετικά με αυτό το fork</string>
-    <string name="show_crash_log">Εμφάνιση αρχείου καταγραφής σφαλμάτων</string>
     <string name="edit_list">Επεξεργασία λίστας</string>
     <string name="delete">Διαγραφή</string>
     <string name="enabled">Ενεργοποιημένο</string>
@@ -38,14 +37,6 @@
     <string name="home_xposed_service_off">Η υπηρεσία συστήματος δεν εκτελείται</string>
     <string name="home_xposed_filter_count">Το HMA-OSS έχει φιλτράρει συνολικά %d αιτήματα</string>
     <string name="home_manage">Διαχείριση</string>
-    <string name="home_backup_and_restore">Αντίγραφο ασφαλείας &amp; Επαναφορά</string>
-    <string name="home_backup_config">Αντίγραφο ασφαλείας διαμόρφωσης</string>
-    <string name="home_restore_config">Επαναφορά διαμόρφωσης</string>
-    <string name="home_import_successful">Επιτυχής εισαγωγή</string>
-    <string name="home_import_failed">Αποτυχία εισαγωγής</string>
-    <string name="home_import_file_damaged">Το αντίγραφο ασφαλείας είναι καταστραμμένο</string>
-    <string name="home_export_failed">Αποτυχία εξαγωγής</string>
-    <string name="home_exported">Το αντίγραφο διαμόρφωσης αποθηκεύτηκε</string>
     <string name="home_new_update">Νέα ενημέρωση διαθέσιμη: %s</string>
     <string name="home_update">Ενημέρωση: %s</string>
     <string name="home_migrate_data_fix_button">Διόρθωση προβλήματος</string>
@@ -54,14 +45,6 @@
     <string name="home_migrate_data_failed">Αποτυχία αντιγραφής των δεδομένων ή βρέθηκαν περισσότερα από ένα HMA/HMAL.</string>
     <string name="home_migrate_data_completed">Τέλος! Πρέπει να επανεκκινήσετε τη συσκευή σας.</string>
     <string name="home_migrate_uninstall_only">Μόνο απεγκατάσταση</string>
-    <!-- Backup & Restore -->
-    <string name="backup_restore_backup_settings">Ρυθμίσεις αντιγράφου ασφαλείας</string>
-    <string name="backup_restore_restore_settings">Επαναφορά ρυθμίσεων</string>
-    <string name="backup_restore_apps">Διαμορφώσεις εφαρμογής</string>
-    <string name="backup_restore_templates">Πρότυπα</string>
-    <string name="backup_restore_settings_templates">Πρότυπα ρυθμίσεων</string>
-    <string name="backup_restore_append">Προσθήκη</string>
-    <string name="backup_restore_items_count">%d αντικείμενα</string>
     <!-- App select -->
     <string name="list_show_system">Εμφάνιση εφαρμογών συστήματος</string>
     <string name="list_sorting">Ταξινόμηση</string>

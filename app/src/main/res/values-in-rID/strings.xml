@@ -11,7 +11,6 @@
     <string name="title_app_settings">Pengaturan aplikasi</string>
     <string name="title_about">Tentang</string>
     <string name="title_about_fork">Tentang cabang ini</string>
-    <string name="show_crash_log">Tampilkan log kerusakan</string>
     <string name="edit_list">Sunting daftar</string>
     <string name="delete">Hapus</string>
     <string name="enabled">Aktif</string>
@@ -38,14 +37,6 @@
     <string name="home_xposed_service_off">Layanan sistem tidak berjalan</string>
     <string name="home_xposed_filter_count">HMA-OSS telah memfilter total %d permintaan</string>
     <string name="home_manage">Kelola</string>
-    <string name="home_backup_and_restore">Cadangkan &amp; Pulihkan</string>
-    <string name="home_backup_config">Cadangkan konfig</string>
-    <string name="home_restore_config">Pulihkan konfig</string>
-    <string name="home_import_successful">Impor berhasil</string>
-    <string name="home_import_failed">Impor gagal</string>
-    <string name="home_import_file_damaged">Berkas cadangan rusak</string>
-    <string name="home_export_failed">Ekspor gagal</string>
-    <string name="home_exported">Konfig dicadangkan</string>
     <string name="home_new_update">Pembaruan tersedia: %s</string>
     <string name="home_update">Pembaruan: %s</string>
     <string name="home_migrate_data_fix_button">Perbaiki masalah</string>
@@ -54,14 +45,6 @@
     <string name="home_migrate_data_failed">Gagal menyalin data atau menemukan lebih dari satu HMA/HMAL.</string>
     <string name="home_migrate_data_completed">Selesai! Anda perlu memulai ulang perangkat Anda.</string>
     <string name="home_migrate_uninstall_only">Hanya mencopot</string>
-    <!-- Backup & Restore -->
-    <string name="backup_restore_backup_settings">Pengaturan cadangan</string>
-    <string name="backup_restore_restore_settings">Setelan pemulihan</string>
-    <string name="backup_restore_apps">Konfigurasi aplikasi</string>
-    <string name="backup_restore_templates">Templat</string>
-    <string name="backup_restore_settings_templates">Templat pengaturan</string>
-    <string name="backup_restore_append">Tambahkan</string>
-    <string name="backup_restore_items_count">%d item</string>
     <!-- App select -->
     <string name="list_show_system">Tampilkan aplikasi sistem</string>
     <string name="list_sorting">Urutkan</string>

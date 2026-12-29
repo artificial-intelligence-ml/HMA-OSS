@@ -11,7 +11,6 @@
     <string name="title_app_settings">Настройки приложения</string>
     <string name="title_about">О модуле</string>
     <string name="title_about_fork">Об этом форке</string>
-    <string name="show_crash_log">Показывать краш-лог</string>
     <string name="edit_list">Редактировать список</string>
     <string name="delete">Удалить</string>
     <string name="enabled">Включена</string>
@@ -38,14 +37,6 @@
     <string name="home_xposed_service_off">Системная служба не работает</string>
     <string name="home_xposed_filter_count">HMA-OSS отфильтровал всего %d запросов</string>
     <string name="home_manage">Управление</string>
-    <string name="home_backup_and_restore">Экспорт &amp; Импорт</string>
-    <string name="home_backup_config">Экспорт</string>
-    <string name="home_restore_config">Импорт</string>
-    <string name="home_import_successful">Успешный импорт</string>
-    <string name="home_import_failed">Ошибка импорта</string>
-    <string name="home_import_file_damaged">Экспортированный файл был повреждён</string>
-    <string name="home_export_failed">Ошибка экспорта</string>
-    <string name="home_exported">Создан файл с настройками модуля</string>
     <string name="home_new_update">Доступно новое обновление: %s</string>
     <string name="home_update">Обновить: %s</string>
     <string name="home_migrate_data_fix_button">Fix the issue</string>
@@ -54,14 +45,6 @@
     <string name="home_migrate_data_failed">Failed to copy the data or found more than one HMA/HMAL.</string>
     <string name="home_migrate_data_completed">Done! You need to reboot your device.</string>
     <string name="home_migrate_uninstall_only">Uninstall only</string>
-    <!-- Backup & Restore -->
-    <string name="backup_restore_backup_settings">Backup settings</string>
-    <string name="backup_restore_restore_settings">Restore settings</string>
-    <string name="backup_restore_apps">App configs</string>
-    <string name="backup_restore_templates">Templates</string>
-    <string name="backup_restore_settings_templates">Settings templates</string>
-    <string name="backup_restore_append">Append</string>
-    <string name="backup_restore_items_count">%d items</string>
     <!-- App select -->
     <string name="list_show_system">Показать сист. приложения</string>
     <string name="list_sorting">Сортировка</string>
