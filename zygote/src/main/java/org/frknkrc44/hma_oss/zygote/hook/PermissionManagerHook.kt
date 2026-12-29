@@ -199,6 +199,7 @@ class PermissionManagerHook : PmsHookTargetBase() {
                 arrayOf("checkPermission"),
             ) { methodName, frame, hookData ->
                 if ((hookData.result as? Int) != PackageManager.PERMISSION_GRANTED) return@hookAllAfter
+                if (frame.type().parameterCount() <= 1) return@hookAllAfter
                 val targetPkg = frame.getArgument(1) as? String ?: return@hookAllAfter
                 val caller = findHidingCaller(targetPkg) ?: return@hookAllAfter
                 logD(TAG) { "@$methodName: denying permission query for $targetPkg from $caller" }
@@ -211,6 +212,7 @@ class PermissionManagerHook : PmsHookTargetBase() {
                 arrayOf("checkPermission"),
             ) { methodName, frame, hookData ->
                 if ((hookData.result as? Int) != PackageManager.PERMISSION_GRANTED) return@hookAllAfter
+                if (frame.type().parameterCount() <= 2) return@hookAllAfter
                 val targetPkg = frame.getArgument(2) as? String ?: return@hookAllAfter
                 val caller = findHidingCaller(targetPkg) ?: return@hookAllAfter
                 logD(TAG) { "@$methodName: denying permission query for $targetPkg from $caller" }
@@ -223,6 +225,7 @@ class PermissionManagerHook : PmsHookTargetBase() {
                 arrayOf("isPermissionRevokedByPolicy"),
             ) { methodName, frame, hookData ->
                 if (hookData.result != true) return@hookAllAfter
+                if (frame.type().parameterCount() <= 1) return@hookAllAfter
                 val targetPkg = frame.getArgument(1) as? String ?: return@hookAllAfter
                 val caller = findHidingCaller(targetPkg) ?: return@hookAllAfter
                 logD(TAG) { "@$methodName: hiding policy revocation for $targetPkg from $caller" }
@@ -235,6 +238,7 @@ class PermissionManagerHook : PmsHookTargetBase() {
                 arrayOf("isPermissionRevokedByPolicy"),
             ) { methodName, frame, hookData ->
                 if (hookData.result != true) return@hookAllAfter
+                if (frame.type().parameterCount() <= 2) return@hookAllAfter
                 val targetPkg = frame.getArgument(2) as? String ?: return@hookAllAfter
                 val caller = findHidingCaller(targetPkg) ?: return@hookAllAfter
                 logD(TAG) { "@$methodName: hiding policy revocation for $targetPkg from $caller" }

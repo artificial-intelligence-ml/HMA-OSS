@@ -190,6 +190,7 @@ class MiscServicesHook : IFrameworkHook {
                 arrayOf("isRoleHeld"),
             ) { methodName, frame, hookData ->
                 if (hookData.result != true) return@hookAllAfter
+                if (frame.type().parameterCount() <= 2) return@hookAllAfter
                 val pkg = frame.getArgument(2) as? String ?: return@hookAllAfter
                 val callingPkgs = getPackagesForUidLocal()
                 val caller = callingPkgs.firstOrNull { service.isHookEnabled(it) } ?: return@hookAllAfter

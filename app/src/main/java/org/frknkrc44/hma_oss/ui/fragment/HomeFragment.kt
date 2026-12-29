@@ -340,6 +340,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
 
         if (isHooks) {
+            if (!icu.nullptr.hidemyapplist.util.PackageHelper.hasNonEmptyCache() &&
+                !icu.nullptr.hidemyapplist.util.PackageHelper.refreshing
+            ) {
+                icu.nullptr.hidemyapplist.util.PackageHelper.invalidateCache()
+            }
             val scopeCount = ConfigManager.scopeCount
             val templateCount = ConfigManager.templateCount
             binding.manageApps.text2.text = if (scopeCount > 0) {

@@ -28,13 +28,15 @@ class ContentProviderAuthorityHook : IFrameworkHook {
                 "getContentProviderImpl",
                 handleAfterThrows = true,
                 hookBefore = hookBefore@{ methodName, frame, hookData ->
+                    val paramCount = frame.type().parameterCount()
+                    if (paramCount <= 2) return@hookBefore hookData.doSkipAfter()
                     val rawAuth = frame.getArgument(2) as? String ?: return@hookBefore hookData.doSkipAfter()
                     val cleanAuth = rawAuth.substringAfterLast('@')
                     if (cleanAuth == SETTINGS_AUTHORITY || cleanAuth == Constants.PROVIDER_AUTHORITY) {
                         return@hookBefore hookData.doSkipAfter()
                     }
 
-                    val callingUid = (frame.getArgument(4) as? Int) ?: Binder.getCallingUid()
+                    val callingUid = (if (paramCount > 4) frame.getArgument(4) as? Int else null) ?: Binder.getCallingUid()
                     if (callingUid == Constants.UID_SYSTEM || callingUid == service.appUid || callingUid < 0) {
                         return@hookBefore hookData.doSkipAfter()
                     }
@@ -45,8 +47,10 @@ class ContentProviderAuthorityHook : IFrameworkHook {
 
                     val authUserId = if ('@' in rawAuth) {
                         rawAuth.substringBefore('@').toIntOrNull()
+                    } else if (paramCount > 8) {
+                        (frame.getArgument(8) as? Int)?.takeIf { it >= 0 }
                     } else {
-                        frame.getArgument(8) as? Int
+                        null
                     }
                     val userId = authUserId ?: getUserFromCallingUid(callingUid)
 
