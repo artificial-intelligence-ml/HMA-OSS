@@ -285,6 +285,7 @@ class MiscServicesHook : IFrameworkHook {
                         val list = res.list
                         if (list.isEmpty()) return@hookAllAfter
                         val filtered = list.filterNot { token ->
+                            if (token == null) return@filterNot false
                             val pkg = runCatching { callMethod(token, "getPackageName") as? String }.getOrNull()
                             service.shouldHide(caller, pkg)
                         }
@@ -298,6 +299,7 @@ class MiscServicesHook : IFrameworkHook {
                     is List<*> -> {
                         if (res.isEmpty()) return@hookAllAfter
                         val filtered = res.filterNot { token ->
+                            if (token == null) return@filterNot false
                             val pkg = runCatching { callMethod(token, "getPackageName") as? String }.getOrNull()
                             service.shouldHide(caller, pkg)
                         }

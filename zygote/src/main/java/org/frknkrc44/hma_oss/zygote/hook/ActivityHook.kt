@@ -89,15 +89,19 @@ class ActivityHook : IFrameworkHook {
                     "executeRequest",
                 ) { _, frame, hookData ->
                     val request = frame.getArgument(1) ?: return@hookBefore
-                    val caller = getObjectField(request, "callingPackage") as? String ?: return@hookBefore
                     val intent = getObjectField(request, "intent") as? Intent ?: return@hookBefore
-                    val targetApp = intent.component?.packageName ?: return@hookBefore
+                    val targetApp = intent.component?.packageName ?: intent.`package` ?: return@hookBefore
+                    val directCaller = getObjectField(request, "callingPackage") as? String
+                    val caller = directCaller?.takeIf { service.shouldHideActivityLaunch(it, targetApp) }
+                        ?: runCatching {
+                            val uid = org.frknkrc44.hma_oss.zygote.util.ZLUtils.getIntField(request, "callingUid")
+                            getPackagesForUidLocal(uid).firstOrNull { service.shouldHideActivityLaunch(it, targetApp) }
+                        }.getOrNull()
+                        ?: return@hookBefore
 
-                    if (service.shouldHideActivityLaunch(caller, targetApp)) {
-                        logD(TAG) { "@executeRequest: insecure query from $caller, target: ${intent.component}" }
-                        hookData.result = fakeReturnCode
-                        service.increaseALFilterCount(caller)
-                    }
+                    logD(TAG) { "@executeRequest: insecure query from $caller, target: ${intent.component ?: targetApp}" }
+                    hookData.result = fakeReturnCode
+                    service.increaseALFilterCount(caller)
                 }
             } else {
                 hookBefore(

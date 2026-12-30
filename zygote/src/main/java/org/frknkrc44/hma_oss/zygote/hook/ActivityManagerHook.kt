@@ -348,7 +348,10 @@ class ActivityManagerHook : IFrameworkHook {
                         info.topActivity?.packageName,
                         info.baseActivity?.packageName,
                         info.origActivity?.packageName,
-                        info.realActivity?.packageName,
+                        runCatching {
+                            (org.frknkrc44.hma_oss.zygote.util.ZLUtils.getObjectField(info, "realActivity")
+                                as? android.content.ComponentName)?.packageName
+                        }.getOrNull(),
                         info.baseIntent?.component?.packageName ?: info.baseIntent?.`package`,
                     )
                 }
