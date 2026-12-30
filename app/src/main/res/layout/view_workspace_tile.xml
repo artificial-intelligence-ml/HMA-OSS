@@ -8,7 +8,7 @@
     android:clickable="true"
     android:focusable="true"
     app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
-    app:cardCornerRadius="22dp"
+    app:cardCornerRadius="14dp"
     app:cardElevation="1.5dp"
     app:cardPreventCornerOverlap="false"
     app:cardUseCompatPadding="false"

@@ -5,5 +5,5 @@
     <stroke
         android:width="0.75dp"
         android:color="#E6EAEF" />
-    <corners android:radius="26dp" />
+    <corners android:radius="18dp" />
 </shape>
