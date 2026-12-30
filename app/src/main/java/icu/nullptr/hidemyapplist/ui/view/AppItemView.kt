@@ -1,11 +1,14 @@
 package icu.nullptr.hidemyapplist.ui.view
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.util.AttributeSet
 import android.widget.LinearLayout
 import androidx.core.view.isVisible
 import dev.androidbroadcast.vbpd.CreateMethod
 import dev.androidbroadcast.vbpd.viewBinding
+import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.calmAccentColor
+import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.calmBadgeBgColor
 import icu.nullptr.hidemyapplist.util.PackageHelper
 import org.frknkrc44.hma_oss.R
 import org.frknkrc44.hma_oss.databinding.AppItemViewBinding
@@ -21,6 +24,8 @@ class AppItemView @JvmOverloads constructor(
 
     init {
         setBackgroundResource(R.drawable.bg_card_single)
+        binding.enabled.backgroundTintList = ColorStateList.valueOf(context.calmBadgeBgColor())
+        binding.enabled.setTextColor(context.calmAccentColor())
     }
 
     var showEnabled: Boolean

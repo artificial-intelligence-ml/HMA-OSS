@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/tile_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:clickable="true"
     android:focusable="true"
     app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
@@ -18,27 +18,27 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:baselineAligned="false"
         android:gravity="center_vertical"
-        android:minHeight="82dp"
+        android:minHeight="84dp"
         android:orientation="horizontal"
-        android:paddingStart="11dp"
+        android:paddingStart="10dp"
         android:paddingTop="15dp"
-        android:paddingEnd="10dp"
+        android:paddingEnd="8dp"
         android:paddingBottom="15dp">
 
         <FrameLayout
             android:id="@+id/icon_badge"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
             android:background="@drawable/bg_icon_circle"
             android:backgroundTint="?attr/colorPrimaryContainer">
 
             <ImageView
                 android:id="@+id/icon"
-                android:layout_width="21dp"
-                android:layout_height="21dp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
                 app:tint="?attr/colorOnPrimaryContainer"
@@ -48,7 +48,7 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="9dp"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:orientation="vertical">
 

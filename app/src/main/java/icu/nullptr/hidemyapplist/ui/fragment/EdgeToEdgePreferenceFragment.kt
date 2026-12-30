@@ -13,6 +13,7 @@ import androidx.preference.PreferenceGroupAdapter
 import androidx.preference.PreferenceScreen
 import androidx.preference.PreferenceViewHolder
 import androidx.recyclerview.widget.RecyclerView
+import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.calmAccentColor
 import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.themeColor
 import icu.nullptr.hidemyapplist.ui.util.applyBottomWindowInsets
 import icu.nullptr.hidemyapplist.ui.util.dpToPx
@@ -66,7 +67,7 @@ abstract class EdgeToEdgePreferenceFragment : PreferenceFragmentCompat() {
     @SuppressLint("RestrictedApi")
     override fun onCreateAdapter(preferenceScreen: PreferenceScreen): RecyclerView.Adapter<*> {
         val ctx = requireContext()
-        val colorPrimary = ctx.themeColor(androidx.appcompat.R.attr.colorPrimary)
+        val colorPrimary = ctx.calmAccentColor()
         val colorOnSurface = ctx.themeColor(com.google.android.material.R.attr.colorOnSurface)
         val colorOnSurfaceVariant = ctx.themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant)
 

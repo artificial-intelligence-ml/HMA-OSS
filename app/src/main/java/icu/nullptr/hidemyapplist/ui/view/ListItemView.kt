@@ -8,7 +8,7 @@ import androidx.annotation.DrawableRes
 import androidx.core.view.isVisible
 import dev.androidbroadcast.vbpd.CreateMethod
 import dev.androidbroadcast.vbpd.viewBinding
-import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.themeColor
+import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.calmAccentColor
 import icu.nullptr.hidemyapplist.ui.util.dpToPx
 import org.frknkrc44.hma_oss.R
 import org.frknkrc44.hma_oss.databinding.ListItemViewBinding
@@ -78,7 +78,7 @@ class ListItemView @JvmOverloads constructor(
 
         with(binding.text) {
             typeface = Typeface.DEFAULT_BOLD
-            setTextColor(context.themeColor(androidx.appcompat.R.attr.colorPrimary))
+            setTextColor(context.calmAccentColor())
 
             val padding = 6.dpToPx.toInt()
             setPaddingRelative(0, padding, 0, padding)

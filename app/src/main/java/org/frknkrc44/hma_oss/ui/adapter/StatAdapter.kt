@@ -1,11 +1,14 @@
 package org.frknkrc44.hma_oss.ui.adapter
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import icu.nullptr.hidemyapplist.common.CollectionUtils.sync
 import icu.nullptr.hidemyapplist.common.FilterHolder
+import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.calmAccentColor
+import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.calmBadgeBgColor
 import icu.nullptr.hidemyapplist.util.PackageHelper
 import org.frknkrc44.hma_oss.R
 import org.frknkrc44.hma_oss.databinding.StatItemViewBinding
@@ -93,6 +96,8 @@ class StatAdapter(private val onBeginWaitForRefresh: (StatAdapter) -> Unit) : Re
                 binding.packageName.isVisible = label != logItem.packageName
             }
 
+            binding.totalCount.backgroundTintList = ColorStateList.valueOf(context.calmBadgeBgColor())
+            binding.totalCount.setTextColor(context.calmAccentColor())
             binding.totalCount.text = numberFormat.format(logItem.totalCount)
             binding.countPkgMgr.text = context.getString(R.string.stat_chip_pm, logItem.filterCount.packageManagerCount)
             binding.countActLaunch.text = context.getString(R.string.stat_chip_al, logItem.filterCount.activityLaunchCount)

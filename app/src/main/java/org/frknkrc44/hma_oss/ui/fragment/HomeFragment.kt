@@ -31,7 +31,12 @@ import icu.nullptr.hidemyapplist.service.ConfigManager
 import icu.nullptr.hidemyapplist.service.PrefManager
 import icu.nullptr.hidemyapplist.service.ServiceClient
 import icu.nullptr.hidemyapplist.ui.util.ThemeUtils
-import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.themeColor
+import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.calmAccentColor
+import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.calmBadgeBgColor
+import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.calmCardColor
+import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.calmStrokeColor
+import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.calmTextPrimaryColor
+import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.calmTextSecondaryColor
 import icu.nullptr.hidemyapplist.ui.util.applyPageWindowInsets
 import icu.nullptr.hidemyapplist.ui.util.dpToPx
 import icu.nullptr.hidemyapplist.ui.util.isTestBuild
@@ -116,17 +121,42 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private fun styleCards() {
         val ctx = requireContext()
         val isNight = ThemeUtils.isNightMode(ctx)
-        val rawSurface = if (isNight) {
-            ctx.themeColor(com.google.android.material.R.attr.colorSurfaceContainer)
-        } else {
-            ctx.themeColor(com.google.android.material.R.attr.colorSurfaceContainerLowest)
-        }
+        val rawSurface = ctx.calmCardColor()
         val surfaceColor = if (PrefManager.systemWallpaper) {
             ColorUtils.setAlphaComponent(rawSurface, 0xCC)
         } else {
             rawSurface
         }
+        val strokeColor = ctx.calmStrokeColor()
+        val badgeBg = ctx.calmBadgeBgColor()
+        val accentFg = ctx.calmAccentColor()
+        val textPrimary = ctx.calmTextPrimaryColor()
+        val textSecondary = ctx.calmTextSecondaryColor()
         val elevationPx = if (isNight || PrefManager.systemWallpaper) 0f else 1.5f * 1.dpToPx
+
+        binding.headerTitle.setTextColor(textPrimary)
+        binding.workspaceLabel.setTextColor(textSecondary)
+
+        val badgeTint = ColorStateList.valueOf(badgeBg)
+        val iconTint = ColorStateList.valueOf(accentFg)
+
+        binding.statusPill.backgroundTintList = badgeTint
+        binding.statusDot.backgroundTintList = iconTint
+        binding.statusLabel.setTextColor(accentFg)
+
+        with(binding.statusCard) {
+            heroDivider.setBackgroundColor(strokeColor)
+            statusBadgeCircle.backgroundTintList = badgeTint
+            statusIcon.imageTintList = iconTint
+            moduleStatus.setTextColor(textPrimary)
+            serviceStatus.setTextColor(textSecondary)
+            kpiBlockedValue.setTextColor(textPrimary)
+            kpiProtectedValue.setTextColor(textPrimary)
+            kpiTemplatesValue.setTextColor(textPrimary)
+            kpiBlockedLabel.setTextColor(textSecondary)
+            kpiProtectedLabel.setTextColor(textSecondary)
+            kpiTemplatesLabel.setTextColor(textSecondary)
+        }
 
         val cards = listOf<MaterialCardView>(
             binding.statusCard.cardRoot,
@@ -139,8 +169,28 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         )
         for (card in cards) {
             card.setCardBackgroundColor(surfaceColor)
+            card.strokeColor = strokeColor
             card.cardElevation = elevationPx
         }
+
+        val tiles = listOf(
+            binding.tileManageApps,
+            binding.tileTemplates,
+            binding.tilePresets,
+            binding.tileBulkWizard,
+            binding.tileFilterStats,
+            binding.tileSettings,
+        )
+        for (tile in tiles) {
+            tile.iconBadge.backgroundTintList = badgeTint
+            tile.icon.imageTintList = iconTint
+            tile.title.setTextColor(textPrimary)
+            tile.subtitle.setTextColor(textSecondary)
+        }
+
+        binding.tileFilterStats.bar1.backgroundTintList = iconTint
+        binding.tileFilterStats.bar2.backgroundTintList = iconTint
+        binding.tileFilterStats.bar3.backgroundTintList = iconTint
     }
 
     private fun setupWorkspaceTiles() {
@@ -306,9 +356,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 pillLabelRes = R.string.home_badge_loading
             }
             else -> {
-                badgeBg = ctx.themeColor(com.google.android.material.R.attr.colorPrimaryContainer)
-                badgeFg = ctx.themeColor(com.google.android.material.R.attr.colorOnPrimaryContainer)
-                dotColor = ctx.themeColor(androidx.appcompat.R.attr.colorPrimary)
+                badgeBg = ctx.calmBadgeBgColor()
+                badgeFg = ctx.calmAccentColor()
+                dotColor = badgeFg
                 pillLabelRes = R.string.home_badge_active
             }
         }

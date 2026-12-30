@@ -14,7 +14,7 @@ import icu.nullptr.hidemyapplist.MyApp.Companion.hmaApp
 import icu.nullptr.hidemyapplist.service.PrefManager
 import icu.nullptr.hidemyapplist.service.ServiceClient
 import icu.nullptr.hidemyapplist.ui.util.ThemeUtils
-import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.themeColor
+import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.calmCanvasColor
 import icu.nullptr.hidemyapplist.util.ConfigUtils
 import org.frknkrc44.hma_oss.BuildConfig
 import org.frknkrc44.hma_oss.R
@@ -104,12 +104,7 @@ class MainActivity : AppCompatActivity() {
             val color = (alpha shl 24) or baseRgb
             window.setBackgroundDrawable(color.toDrawable())
         } else {
-            val canvasAttr = if (ThemeUtils.isNightMode(this)) {
-                com.google.android.material.R.attr.colorSurface
-            } else {
-                com.google.android.material.R.attr.colorSurfaceContainer
-            }
-            window.setBackgroundDrawable(themeColor(canvasAttr).toDrawable())
+            window.setBackgroundDrawable(calmCanvasColor().toDrawable())
         }
     }
 

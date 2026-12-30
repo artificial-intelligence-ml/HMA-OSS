@@ -16,7 +16,7 @@
             <solid android:color="?attr/colorSurfaceContainerLowest" />
             <stroke
                 android:width="0.75dp"
-                android:color="?attr/colorOutlineVariant" />
+                android:color="#E6EAEF" />
             <corners
                 android:bottomLeftRadius="6dp"
                 android:bottomRightRadius="6dp"

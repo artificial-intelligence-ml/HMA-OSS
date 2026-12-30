@@ -12,7 +12,7 @@
             <solid android:color="?attr/colorSurfaceContainerLowest" />
             <stroke
                 android:width="0.75dp"
-                android:color="?attr/colorOutlineVariant" />
+                android:color="#E6EAEF" />
             <corners android:radius="6dp" />
         </shape>
     </item>

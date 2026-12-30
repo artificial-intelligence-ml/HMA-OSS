@@ -92,11 +92,12 @@
             tools:visibility="visible">
 
             <View
+                android:id="@+id/hero_divider"
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginTop="20dp"
                 android:layout_marginBottom="16dp"
-                android:alpha="0.7"
+                android:alpha="0.85"
                 android:background="?attr/colorOutlineVariant" />
 
             <LinearLayout
@@ -133,6 +134,7 @@
                         tools:text="1,284" />
 
                     <TextView
+                        android:id="@+id/kpi_blocked_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
@@ -171,6 +173,7 @@
                         tools:text="14" />
 
                     <TextView
+                        android:id="@+id/kpi_protected_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
@@ -209,6 +212,7 @@
                         tools:text="3" />
 
                     <TextView
+                        android:id="@+id/kpi_templates_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
