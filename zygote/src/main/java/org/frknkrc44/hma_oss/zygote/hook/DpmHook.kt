@@ -124,6 +124,26 @@ class DpmHook : IFrameworkHook {
                 "getProfileOwnerPackage",
                 hook = ::applyOwnerPackageHiding,
             )
+
+            hookAllAfter(
+                arrayOf(DEVICE_POLICY_MANAGER_CLASS),
+                arrayOf("isAdminActiveForUser"),
+            ) { methodName, frame, hookData ->
+                if (hookData.result != true) return@hookAllAfter
+                if (frame.type().parameterCount() <= 1) return@hookAllAfter
+                val cn = frame.getArgument(1) as? ComponentName ?: return@hookAllAfter
+                applyDPMPackageHiding(methodName, hookData, false) { cn.packageName }
+            }
+
+            hookAllAfter(
+                arrayOf(DEVICE_POLICY_MANAGER_CLASS),
+                arrayOf("isDeviceOwnerApp", "isProfileOwnerApp", "isPackageDeviceAdminOnAnyUser"),
+            ) { methodName, frame, hookData ->
+                if (hookData.result != true) return@hookAllAfter
+                if (frame.type().parameterCount() <= 1) return@hookAllAfter
+                val pkg = frame.getArgument(1) as? String ?: return@hookAllAfter
+                applyDPMPackageHiding(methodName, hookData, false) { pkg }
+            }
         }
     }
 

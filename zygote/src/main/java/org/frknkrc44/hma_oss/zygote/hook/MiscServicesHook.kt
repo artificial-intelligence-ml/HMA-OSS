@@ -459,6 +459,216 @@ class MiscServicesHook : IFrameworkHook {
                     hookData.result = filtered.toTypedArray()
                 }
             }
+
+            // VpnManager / ConnectivityService always-on VPN & active VPN config
+            val vpnClasses = (
+                serviceClasses("vpn_management", "com.android.server.VpnManagerService").toList() +
+                    serviceClasses("connectivity").toList()
+                ).distinct().toTypedArray()
+            hookAllAfter(
+                vpnClasses,
+                arrayOf("getAlwaysOnVpnPackage"),
+            ) { methodName, _, hookData ->
+                val pkg = hookData.result as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding always-on VPN $pkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = null
+            }
+
+            hookAllAfter(
+                vpnClasses,
+                arrayOf("getVpnConfig"),
+            ) { methodName, _, hookData ->
+                val cfg = hookData.result ?: return@hookAllAfter
+                val pkg = runCatching {
+                    org.frknkrc44.hma_oss.zygote.util.ZLUtils.getObjectField(cfg, "user") as? String
+                }.getOrNull() ?: return@hookAllAfter
+                val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding VPN config of $pkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = null
+            }
+
+            // VoiceInteractionManagerService active assistant component
+            hookAllAfter(
+                serviceClasses(
+                    "voiceinteraction",
+                    "com.android.server.voiceinteraction.VoiceInteractionManagerService\$VoiceInteractionManagerServiceStub",
+                    "com.android.server.voiceinteraction.VoiceInteractionManagerService",
+                ),
+                arrayOf("getActiveServiceComponentName"),
+            ) { methodName, _, hookData ->
+                val cn = hookData.result as? ComponentName ?: return@hookAllAfter
+                val caller = findHidingCaller(cn.packageName) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding voice interaction ${cn.packageName} from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = null
+            }
+
+            // PeopleService (Android 11–17 conversations)
+            val peopleClasses = serviceClasses("people", "com.android.server.people.PeopleService\$LocalService", "com.android.server.people.PeopleService")
+            hookAllAfter(
+                peopleClasses,
+                arrayOf("isConversation"),
+            ) { methodName, frame, hookData ->
+                if (hookData.result != true) return@hookAllAfter
+                if (frame.type().parameterCount() <= 1) return@hookAllAfter
+                val pkg = frame.getArgument(1) as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding conversation state of $pkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = false
+            }
+
+            hookAllAfter(
+                peopleClasses,
+                arrayOf("getRecentConversations"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                val slice = hookData.result as? android.content.pm.ParceledListSlice<*> ?: return@hookAllAfter
+                val list = slice.list
+                if (list.isEmpty()) return@hookAllAfter
+                val filtered = list.filterNot { conv ->
+                    if (conv == null) return@filterNot false
+                    val pkg = runCatching {
+                        callMethod(conv, "getPackageName") as? String
+                    }.getOrNull() ?: runCatching {
+                        val si = callMethod(conv, "getShortcutInfo") as? android.content.pm.ShortcutInfo
+                        si?.`package`
+                    }.getOrNull()
+                    service.shouldHide(caller, pkg)
+                }
+                val count = list.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count conversations for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = android.content.pm.ParceledListSlice(filtered)
+                }
+            }
+
+            // SliceManagerService authority resolution hiding
+            val sliceClasses = serviceClasses("slice", "com.android.server.slice.SliceManagerService")
+            hookAllAfter(
+                sliceClasses,
+                arrayOf("getPinnedSpecs"),
+            ) { methodName, frame, hookData ->
+                val arr = hookData.result as? Array<*> ?: return@hookAllAfter
+                if (arr.isEmpty()) return@hookAllAfter
+                val uri = (1 ..< frame.type().parameterCount()).firstNotNullOfOrNull {
+                    frame.getArgument(it) as? android.net.Uri
+                } ?: return@hookAllAfter
+                val authority = uri.authority?.substringAfterLast('@') ?: return@hookAllAfter
+                val pkg = resolveAuthorityPkg(authority) ?: return@hookAllAfter
+                val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding slice specs for $pkg from $caller" }
+                service.increasePMFilterCount(caller)
+                val componentType = arr.javaClass.componentType ?: return@hookAllAfter
+                hookData.result = java.lang.reflect.Array.newInstance(componentType, 0)
+            }
+
+            hookAllAfter(
+                sliceClasses,
+                arrayOf("checkSlicePermission"),
+            ) { methodName, frame, hookData ->
+                if ((hookData.result as? Int) != android.content.pm.PackageManager.PERMISSION_GRANTED) return@hookAllAfter
+                val uri = (1 ..< frame.type().parameterCount()).firstNotNullOfOrNull {
+                    frame.getArgument(it) as? android.net.Uri
+                } ?: return@hookAllAfter
+                val authority = uri.authority?.substringAfterLast('@') ?: return@hookAllAfter
+                val pkg = resolveAuthorityPkg(authority) ?: return@hookAllAfter
+                val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: denying slice permission for $pkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = android.content.pm.PackageManager.PERMISSION_DENIED
+            }
+
+            // SearchManagerService global searchables
+            val searchClasses = serviceClasses("search", "com.android.server.search.SearchManagerService")
+            hookAllAfter(
+                searchClasses,
+                arrayOf("getSearchablesInGlobalSearch"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val list = hookData.result as? List<Any?> ?: return@hookAllAfter
+                if (list.isEmpty()) return@hookAllAfter
+                val filtered = list.filterNot { info ->
+                    if (info == null) return@filterNot false
+                    val pkg = runCatching {
+                        (callMethod(info, "getSearchActivity") as? ComponentName)?.packageName
+                    }.getOrNull()
+                    service.shouldHide(caller, pkg)
+                }
+                val count = list.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count searchables for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = filtered
+                }
+            }
+
+            hookAllAfter(
+                searchClasses,
+                arrayOf("getGlobalSearchActivities"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val list = hookData.result as? List<android.content.pm.ResolveInfo> ?: return@hookAllAfter
+                if (list.isEmpty()) return@hookAllAfter
+                val filtered = list.filterNot { ri ->
+                    val pkg = ri.activityInfo?.packageName ?: ri.serviceInfo?.packageName
+                    service.shouldHide(caller, pkg)
+                }
+                val count = list.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count global search activities for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = filtered
+                }
+            }
+
+            // ShortcutService direct shortcut listing
+            hookAllAfter(
+                serviceClasses("shortcut", "com.android.server.pm.ShortcutService"),
+                arrayOf("getShortcuts"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                val slice = hookData.result as? android.content.pm.ParceledListSlice<*> ?: return@hookAllAfter
+                val list = slice.list
+                if (list.isEmpty()) return@hookAllAfter
+                val filtered = list.filterNot { item ->
+                    val si = item as? android.content.pm.ShortcutInfo ?: return@filterNot false
+                    service.shouldHide(caller, si.`package`)
+                }
+                val count = list.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count direct shortcuts for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = android.content.pm.ParceledListSlice(filtered)
+                }
+            }
         }
     }
+
+    private fun resolveAuthorityPkg(authority: String): String? =
+        org.frknkrc44.hma_oss.zygote.util.ServiceUtils.binderLocalScope {
+            runCatching {
+                with(org.frknkrc44.hma_oss.zygote.util.PackageManagerUtils) {
+                    pms.resolveContentProviderCompat(
+                        authority,
+                        0L,
+                        icu.nullptr.hidemyapplist.common.Utils.getCallingUser(),
+                    )?.packageName
+                }
+            }.getOrNull()
+        }
 }

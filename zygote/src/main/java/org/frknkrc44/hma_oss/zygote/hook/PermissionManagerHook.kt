@@ -45,11 +45,15 @@ class PermissionManagerHook : PmsHookTargetBase() {
         }
 
     override fun load() {
-        val permClasses = arrayOf(
+        val permMgrStub = runCatching {
+            android.os.ServiceManager.getService("permissionmgr")?.javaClass?.name
+        }.getOrNull()
+        val permClasses = listOfNotNull(
+            permMgrStub,
             PERMISSION_MANAGER_SERVICE_CLASS,
             PMS_IPACKAGE_MANAGER_IMPL_CLASS,
             PACKAGE_MANAGER_SERVICE_CLASS,
-        )
+        ).distinct().toTypedArray()
 
         val needUidPermHook = Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN ||
                 Build.VERSION.SDK_INT_FULL < Build.VERSION_CODES_FULL.CINNAMON_BUN_2
@@ -186,13 +190,35 @@ class PermissionManagerHook : PmsHookTargetBase() {
                 }
             }
 
+            hookAllAfter(
+                permClasses,
+                arrayOf("getAppOpPermissionPackages"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val arr = hookData.result as? Array<String> ?: return@hookAllAfter
+                if (arr.isEmpty()) return@hookAllAfter
+                val filtered = arr.filterNot { service.shouldHide(caller, it) }
+                val count = arr.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count app-op permission packages for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = filtered.toTypedArray()
+                }
+            }
+
             // PermissionManagerService takes (packageName, permissionName, ...), whereas
             // IPackageManagerImpl / PackageManagerService take (permName, pkgName, ...).
             val pmsOnlyClasses = arrayOf(
                 org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PMS_IPACKAGE_MANAGER_IMPL_CLASS,
                 org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PACKAGE_MANAGER_SERVICE_CLASS,
             )
-            val permServiceClasses = arrayOf(PERMISSION_MANAGER_SERVICE_CLASS)
+            val permServiceClasses = listOfNotNull(
+                permMgrStub,
+                PERMISSION_MANAGER_SERVICE_CLASS,
+            ).distinct().toTypedArray()
 
             hookAllAfter(
                 permServiceClasses,

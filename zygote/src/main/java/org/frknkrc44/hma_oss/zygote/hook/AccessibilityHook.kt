@@ -35,7 +35,9 @@ class AccessibilityHook : IFrameworkHook {
                 @Suppress("UNCHECKED_CAST")
                 val returnedList = hookData.result as? List<AccessibilityServiceInfo> ?: return@hookAfter
 
-                val caller = callingApps.firstOrNull { callerIsSpoofed(it) } ?: return@hookAfter
+                val caller = callingApps.firstOrNull { callerIsSpoofed(it) }
+                    ?: callingApps.firstOrNull { service.isHookEnabled(it) }
+                    ?: return@hookAfter
 
                 val newList = returnedList.filterNot { accInfo ->
                     service.shouldHide(caller, accInfo.resolveInfo.getPackageName())
@@ -44,6 +46,7 @@ class AccessibilityHook : IFrameworkHook {
                 val count = returnedList.size - newList.size
                 if (count > 0) {
                     logD(TAG) { "@$methodName returning filtered list for ${callingApps.contentToString()}" }
+                    service.increasePMFilterCount(caller, count)
                     hookData.result = newList
                 }
             }
@@ -55,8 +58,8 @@ class AccessibilityHook : IFrameworkHook {
                 val callingApps = getPackagesForUidLocal()
                 if (callingApps.isEmpty()) return@hookAfter
 
-                val caller = callingApps.firstOrNull { callerIsSpoofed(it) }
-                if (caller != null) {
+                val spoofedCaller = callingApps.firstOrNull { callerIsSpoofed(it) }
+                if (spoofedCaller != null) {
                     logD(TAG) { "@$methodName returning empty list for ${callingApps.contentToString()}" }
 
                     val returnedList = java.util.ArrayList<AccessibilityServiceInfo>()
@@ -64,6 +67,28 @@ class AccessibilityHook : IFrameworkHook {
                         ParceledListSlice(returnedList)
                     } else {
                         returnedList
+                    }
+                    return@hookAfter
+                }
+
+                val caller = callingApps.firstOrNull { service.isHookEnabled(it) } ?: return@hookAfter
+                @Suppress("UNCHECKED_CAST")
+                val origList = when (val res = hookData.result) {
+                    is ParceledListSlice<*> -> res.list as? List<AccessibilityServiceInfo>
+                    is List<*> -> res as? List<AccessibilityServiceInfo>
+                    else -> null
+                } ?: return@hookAfter
+                val filtered = origList.filterNot { accInfo ->
+                    service.shouldHide(caller, accInfo.resolveInfo.getPackageName())
+                }
+                val count = origList.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName filtered $count enabled services for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = if ("Parcel" in frame.returnType.simpleName) {
+                        ParceledListSlice(filtered)
+                    } else {
+                        filtered
                     }
                 }
             }

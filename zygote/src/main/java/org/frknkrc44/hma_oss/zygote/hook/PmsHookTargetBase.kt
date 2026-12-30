@@ -373,6 +373,103 @@ abstract class PmsHookTargetBase : IFrameworkHook {
 
             hookAllAfter(
                 classes,
+                arrayOf("getAppOpPermissionPackages", "getUnsuspendablePackagesForUser"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val arr = hookData.result as? Array<String> ?: return@hookAllAfter
+                if (arr.isEmpty()) return@hookAllAfter
+                val filtered = arr.filterNot { service.shouldHide(caller, it) }
+                val count = arr.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count packages for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = filtered.toTypedArray()
+                }
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("getInstallReason"),
+            ) { methodName, frame, hookData ->
+                val reason = hookData.result as? Int ?: return@hookAllAfter
+                if (reason == PackageManager.INSTALL_REASON_UNKNOWN) return@hookAllAfter
+                if (frame.type().parameterCount() <= 1) return@hookAllAfter
+                val pkg = frame.getArgument(1) as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding install reason of $pkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = PackageManager.INSTALL_REASON_UNKNOWN
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf(
+                    "getApplicationHiddenSettingAsUser",
+                    "getBlockUninstallForUser",
+                    "isPackageAvailable",
+                    "canRequestPackageInstalls",
+                ),
+            ) { methodName, frame, hookData ->
+                if (hookData.result != true) return@hookAllAfter
+                if (frame.type().parameterCount() <= 1) return@hookAllAfter
+                val pkg = frame.getArgument(1) as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding boolean state of $pkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = false
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("getNameForUid"),
+            ) { methodName, frame, hookData ->
+                val name = hookData.result as? String ?: return@hookAllAfter
+                if (name.isEmpty()) return@hookAllAfter
+                if (frame.type().parameterCount() <= 1) return@hookAllAfter
+                val targetUid = frame.getArgument(1) as? Int ?: return@hookAllAfter
+                val caller = findHidingCallerForUid(targetUid) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding name for uid $targetUid from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = null
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("getNamesForUids"),
+            ) { methodName, frame, hookData ->
+                val callers = getPackagesForUidLocal()
+                if (callers.isEmpty()) return@hookAllAfter
+                if (frame.type().parameterCount() <= 1) return@hookAllAfter
+                val uids = frame.getArgument(1) as? IntArray ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val names = hookData.result as? Array<String?> ?: return@hookAllAfter
+                var filteredCount = 0
+                for (i in uids.indices) {
+                    if (i >= names.size) break
+                    val name = names[i]?.takeIf { it.isNotEmpty() } ?: continue
+                    val queries = if (name.startsWith("shared:")) {
+                        org.frknkrc44.hma_oss.zygote.util.PackageSettingsUtils.resolvePackageNames(
+                            name.removePrefix("shared:")
+                        ).toTypedArray()
+                    } else {
+                        arrayOf(name)
+                    }
+                    if (callers.any { service.shouldHideMultiple(it, *queries) }) {
+                        names[i] = null
+                        filteredCount++
+                    }
+                }
+                if (filteredCount > 0) {
+                    logD(TAG) { "@$methodName: filtered $filteredCount uid names for ${callers.contentToString()}" }
+                    service.increasePMFilterCount(callers.first(), filteredCount)
+                }
+            }
+
+            hookAllAfter(
+                classes,
                 arrayOf("getPreferredPackages"),
             ) { methodName, _, hookData ->
                 val caller = getPackagesForUidLocal().firstOrNull {

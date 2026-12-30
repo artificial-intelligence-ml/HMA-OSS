@@ -39,8 +39,9 @@ class SyncManagerHook : IFrameworkHook {
             }
 
             // getCurrentSyncs / getCurrentSyncsAsUser live on ContentService, and SyncInfo.authority is a public field.
+            val contentServiceClasses = arrayOf("com.android.server.content.ContentService")
             hookAllAfter(
-                arrayOf("com.android.server.content.ContentService"),
+                contentServiceClasses,
                 arrayOf("getCurrentSyncs", "getCurrentSyncsAsUser"),
             ) { methodName, _, hookData ->
                 val caller = getPackagesForUidLocal().firstOrNull {
@@ -53,11 +54,7 @@ class SyncManagerHook : IFrameworkHook {
                 val userId = getCallingUser()
                 val filtered = list.filterNot { info ->
                     val authority = (info as? SyncInfo)?.authority ?: return@filterNot false
-                    val pkg = binderLocalScope {
-                        runCatching {
-                            pms.resolveContentProviderCompat(authority, 0L, userId)?.packageName
-                        }.getOrNull()
-                    }
+                    val pkg = resolveAuthorityPackage(authority, userId)
                     service.shouldHide(caller, pkg)
                 }
                 val count = list.size - filtered.size
@@ -67,6 +64,62 @@ class SyncManagerHook : IFrameworkHook {
                     service.increasePMFilterCount(caller, count)
                 }
             }
+
+            hookAllAfter(
+                contentServiceClasses,
+                arrayOf("getSyncStatus", "getSyncStatusAsUser"),
+            ) { methodName, frame, hookData ->
+                if (hookData.result == null) return@hookAllAfter
+                if (frame.type().parameterCount() <= 2) return@hookAllAfter
+                val authority = with(org.frknkrc44.hma_oss.zygote.util.ZLUtils) {
+                    frame.getArgument(2) as? String
+                } ?: return@hookAllAfter
+                val pkg = resolveAuthorityPackage(authority, getCallingUser()) ?: return@hookAllAfter
+                val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding sync status of $pkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = null
+            }
+
+            hookAllAfter(
+                contentServiceClasses,
+                arrayOf("getPeriodicSyncs"),
+            ) { methodName, frame, hookData ->
+                val list = hookData.result as? List<*> ?: return@hookAllAfter
+                if (list.isEmpty()) return@hookAllAfter
+                if (frame.type().parameterCount() <= 2) return@hookAllAfter
+                val authority = with(org.frknkrc44.hma_oss.zygote.util.ZLUtils) {
+                    frame.getArgument(2) as? String
+                } ?: return@hookAllAfter
+                val pkg = resolveAuthorityPackage(authority, getCallingUser()) ?: return@hookAllAfter
+                val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding periodic syncs of $pkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = emptyList<Any>()
+            }
+
+            hookAllAfter(
+                contentServiceClasses,
+                arrayOf("getIsSyncable", "getIsSyncableAsUser"),
+            ) { methodName, frame, hookData ->
+                val state = hookData.result as? Int ?: return@hookAllAfter
+                if (state < 0) return@hookAllAfter
+                if (frame.type().parameterCount() <= 2) return@hookAllAfter
+                val authority = with(org.frknkrc44.hma_oss.zygote.util.ZLUtils) {
+                    frame.getArgument(2) as? String
+                } ?: return@hookAllAfter
+                val pkg = resolveAuthorityPackage(authority, getCallingUser()) ?: return@hookAllAfter
+                val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding syncable state of $pkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = -1
+            }
         }
+    }
+
+    private fun resolveAuthorityPackage(authority: String, userId: Int): String? = binderLocalScope {
+        runCatching {
+            pms.resolveContentProviderCompat(authority, 0L, userId)?.packageName
+        }.getOrNull()
     }
 }
