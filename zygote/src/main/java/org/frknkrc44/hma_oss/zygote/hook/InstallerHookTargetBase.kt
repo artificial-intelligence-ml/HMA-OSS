@@ -194,7 +194,7 @@ abstract class InstallerHookTargetBase : IFrameworkHook {
 
             hookAllAfter(
                 arrayOf(org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PACKAGE_INSTALLER_SERVICE_CLASS),
-                arrayOf("getAllSessions", "getStagedSessions"),
+                arrayOf("getAllSessions", "getStagedSessions", "getMySessions"),
             ) { methodName, _, hookData ->
                 val caller = getPackagesForUidLocal().firstOrNull {
                     service.isHookEnabled(it)

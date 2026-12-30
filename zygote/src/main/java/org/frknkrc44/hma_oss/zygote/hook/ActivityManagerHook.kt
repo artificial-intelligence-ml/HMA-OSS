@@ -257,10 +257,10 @@ class ActivityManagerHook : IFrameworkHook {
                 var hidden = 0
                 for (i in pids.indices) {
                     if (infos[i] == null) continue
-                    val pidUid = runCatching {
-                        android.system.Os.stat("/proc/${pids[i]}").st_uid
-                    }.getOrDefault(-1)
-                    if (pidUid >= 10000 && findHidingCallerForUid(pidUid, callingUid) != null) {
+                    val pidUid = pidUidOrDefault(pids[i])
+                    if (pidUid >= android.os.Process.FIRST_APPLICATION_UID &&
+                        findHidingCallerForUid(pidUid, callingUid) != null
+                    ) {
                         infos[i] = android.os.Debug.MemoryInfo()
                         hidden++
                     }
@@ -270,6 +270,99 @@ class ActivityManagerHook : IFrameworkHook {
                     service.increasePMFilterCount(caller, hidden)
                 }
             }
+
+            hookAllAfter(
+                classes,
+                arrayOf("getProcessPss"),
+            ) { methodName, frame, hookData ->
+                val callingUid = Binder.getCallingUid()
+                if (callingUid == Constants.UID_SYSTEM || callingUid == service.appUid) return@hookAllAfter
+                if (frame.type().parameterCount() <= 1) return@hookAllAfter
+                val pids = frame.getArgument(1) as? IntArray ?: return@hookAllAfter
+                val pss = hookData.result as? LongArray ?: return@hookAllAfter
+                if (pids.isEmpty() || pss.size != pids.size) return@hookAllAfter
+                val caller = getPackagesForUidLocal(callingUid).firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                var hidden = 0
+                for (i in pids.indices) {
+                    if (pss[i] == 0L) continue
+                    val pidUid = pidUidOrDefault(pids[i])
+                    if (pidUid >= android.os.Process.FIRST_APPLICATION_UID &&
+                        findHidingCallerForUid(pidUid, callingUid) != null
+                    ) {
+                        pss[i] = 0L
+                        hidden++
+                    }
+                }
+                if (hidden > 0) {
+                    logD(TAG) { "@$methodName: zeroed $hidden pss entries for $caller" }
+                    service.increasePMFilterCount(caller, hidden)
+                }
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("getPackageImportance"),
+            ) { methodName, frame, hookData ->
+                val callingUid = Binder.getCallingUid()
+                if (callingUid == Constants.UID_SYSTEM || callingUid == service.appUid) return@hookAllAfter
+                if (frame.type().parameterCount() <= 1) return@hookAllAfter
+                val targetPkg = frame.getArgument(1) as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(targetPkg, callingUid) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding importance of $targetPkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = ActivityManager.RunningAppProcessInfo.IMPORTANCE_GONE
+            }
+
+            hookAllBefore(
+                classes,
+                arrayOf("startForegroundService", "stopService"),
+            ) { methodName, frame, hookData ->
+                val callingUid = Binder.getCallingUid()
+                if (callingUid == Constants.UID_SYSTEM || callingUid == service.appUid) return@hookAllBefore
+                val intent = frame.dumpArgs(skipFirst = true).firstOrNull { it is Intent } as? Intent ?: return@hookAllBefore
+                val targetPkg = intent.component?.packageName ?: intent.`package` ?: return@hookAllBefore
+                val caller = findHidingCaller(targetPkg, callingUid) ?: return@hookAllBefore
+                if (service.shouldHideActivityLaunch(caller, targetPkg)) {
+                    logD(TAG) { "@$methodName: hiding service call for $targetPkg from $caller" }
+                    service.increaseALFilterCount(caller)
+                    hookData.result = if (methodName == "stopService") 0 else null
+                }
+            }
+
+            hookAllAfter(
+                taskClasses,
+                arrayOf("getRecentTasks"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val slice = hookData.result as? ParceledListSlice<ActivityManager.RecentTaskInfo> ?: return@hookAllAfter
+                val list = slice.list
+                if (list.isEmpty()) return@hookAllAfter
+                val filtered = list.filterNot { info ->
+                    service.shouldHideMultiple(
+                        caller,
+                        info.topActivity?.packageName,
+                        info.baseActivity?.packageName,
+                        info.origActivity?.packageName,
+                        info.realActivity?.packageName,
+                        info.baseIntent?.component?.packageName ?: info.baseIntent?.`package`,
+                    )
+                }
+                val count = list.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count recent tasks for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = ParceledListSlice(filtered)
+                }
+            }
         }
     }
+
+    private fun pidUidOrDefault(pid: Int): Int = runCatching {
+        android.system.Os.stat("/proc/$pid").st_uid
+    }.getOrDefault(-1)
 }

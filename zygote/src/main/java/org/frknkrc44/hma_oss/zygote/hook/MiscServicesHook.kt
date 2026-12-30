@@ -264,11 +264,198 @@ class MiscServicesHook : IFrameworkHook {
                 serviceClasses("crossprofileapps", "com.android.server.pm.CrossProfileAppsServiceImpl"),
                 arrayOf("getTargetUserProfiles"),
             ) { methodName, frame, hookData ->
+                if (frame.type().parameterCount() <= 1) return@hookAllAfter
                 val targetPkg = frame.getArgument(1) as? String ?: return@hookAllAfter
                 val caller = findHidingCaller(targetPkg) ?: return@hookAllAfter
                 logD(TAG) { "@$methodName: hiding cross-profile targets for $targetPkg from $caller" }
                 service.increasePMFilterCount(caller)
                 hookData.result = emptyList<Any>()
+            }
+
+            // MediaSession2 tokens (Android 10–17)
+            hookAllAfter(
+                serviceClasses("media_session", "com.android.server.media.MediaSessionService"),
+                arrayOf("getSession2Tokens"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                when (val res = hookData.result) {
+                    is android.content.pm.ParceledListSlice<*> -> {
+                        val list = res.list
+                        if (list.isEmpty()) return@hookAllAfter
+                        val filtered = list.filterNot { token ->
+                            val pkg = runCatching { callMethod(token, "getPackageName") as? String }.getOrNull()
+                            service.shouldHide(caller, pkg)
+                        }
+                        val count = list.size - filtered.size
+                        if (count > 0) {
+                            logD(TAG) { "@$methodName: filtered $count session2 tokens for $caller" }
+                            service.increasePMFilterCount(caller, count)
+                            hookData.result = android.content.pm.ParceledListSlice(filtered)
+                        }
+                    }
+                    is List<*> -> {
+                        if (res.isEmpty()) return@hookAllAfter
+                        val filtered = res.filterNot { token ->
+                            val pkg = runCatching { callMethod(token, "getPackageName") as? String }.getOrNull()
+                            service.shouldHide(caller, pkg)
+                        }
+                        val count = res.size - filtered.size
+                        if (count > 0) {
+                            logD(TAG) { "@$methodName: filtered $count session2 tokens for $caller" }
+                            service.increasePMFilterCount(caller, count)
+                            hookData.result = filtered
+                        }
+                    }
+                }
+            }
+
+            // RoleManager.isApplicationVisibleForRole(String roleName, String packageName, int userId)
+            hookAllAfter(
+                serviceClasses("role", ROLE_MANAGER_SERVICE_CLASS),
+                arrayOf("isApplicationVisibleForRole"),
+            ) { methodName, frame, hookData ->
+                if (hookData.result != true) return@hookAllAfter
+                if (frame.type().parameterCount() <= 2) return@hookAllAfter
+                val pkg = frame.getArgument(2) as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding role visibility of $pkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = false
+            }
+
+            // AudioService active playback / recording client UIDs & packages
+            val audioClasses = serviceClasses("audio", "com.android.server.audio.AudioService")
+            hookAllAfter(
+                audioClasses,
+                arrayOf("getActivePlaybackConfigurations"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val list = hookData.result as? List<Any?> ?: return@hookAllAfter
+                if (list.isEmpty()) return@hookAllAfter
+                val filtered = list.filterNot { cfg ->
+                    if (cfg == null) return@filterNot false
+                    val uid = runCatching { callMethod(cfg, "getClientUid") as? Int }.getOrNull()
+                        ?: return@filterNot false
+                    uid >= Process.FIRST_APPLICATION_UID && findHidingCallerForUid(uid) != null
+                }
+                val count = list.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count playback configs for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = filtered
+                }
+            }
+
+            hookAllAfter(
+                audioClasses,
+                arrayOf("getActiveRecordingConfigurations"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val list = hookData.result as? List<Any?> ?: return@hookAllAfter
+                if (list.isEmpty()) return@hookAllAfter
+                val filtered = list.filterNot { cfg ->
+                    if (cfg == null) return@filterNot false
+                    val pkg = runCatching { callMethod(cfg, "getClientPackageName") as? String }.getOrNull()
+                    if (pkg != null && service.shouldHide(caller, pkg)) return@filterNot true
+                    val uid = runCatching { callMethod(cfg, "getClientUid") as? Int }.getOrNull()
+                        ?: return@filterNot false
+                    uid >= Process.FIRST_APPLICATION_UID && findHidingCallerForUid(uid) != null
+                }
+                val count = list.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count recording configs for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = filtered
+                }
+            }
+
+            // CredentialManagerService (Android 14–17)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                hookAllAfter(
+                    serviceClasses("credential", "com.android.server.credentials.CredentialManagerService"),
+                    arrayOf("getCredentialProviderServices", "getCredentialProviderServicesForUser"),
+                ) { methodName, _, hookData ->
+                    val caller = getPackagesForUidLocal().firstOrNull {
+                        service.isHookEnabled(it)
+                    } ?: return@hookAllAfter
+                    @Suppress("UNCHECKED_CAST")
+                    val list = hookData.result as? List<Any?> ?: return@hookAllAfter
+                    if (list.isEmpty()) return@hookAllAfter
+                    val filtered = list.filterNot { info ->
+                        if (info == null) return@filterNot false
+                        val pkg = runCatching {
+                            (callMethod(info, "getServiceInfo") as? android.content.pm.ServiceInfo)?.packageName
+                        }.getOrNull()
+                        service.shouldHide(caller, pkg)
+                    }
+                    val count = list.size - filtered.size
+                    if (count > 0) {
+                        logD(TAG) { "@$methodName: filtered $count credential providers for $caller" }
+                        service.increasePMFilterCount(caller, count)
+                        hookData.result = filtered
+                    }
+                }
+            }
+
+            // TelecomServiceImpl default dialer package
+            hookAllAfter(
+                serviceClasses("telecom", "com.android.server.telecom.TelecomServiceImpl"),
+                arrayOf("getDefaultDialerPackage", "getDefaultDialerPackageForUser", "getSystemDialerPackage"),
+            ) { methodName, _, hookData ->
+                val pkg = hookData.result as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding dialer package $pkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = null
+            }
+
+            // BackupManagerService transports
+            val backupClasses = serviceClasses("backup", "com.android.server.backup.BackupManagerService")
+            hookAllAfter(
+                backupClasses,
+                arrayOf("listAllTransportComponents"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val arr = hookData.result as? Array<ComponentName> ?: return@hookAllAfter
+                val filtered = arr.filterNot { service.shouldHide(caller, it.packageName) }
+                val count = arr.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count backup transport components for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = filtered.toTypedArray()
+                }
+            }
+
+            hookAllAfter(
+                backupClasses,
+                arrayOf("listAllTransports"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val arr = hookData.result as? Array<String> ?: return@hookAllAfter
+                val filtered = arr.filterNot { entry ->
+                    val pkg = entry.substringBefore('/')
+                    pkg.isNotEmpty() && service.shouldHide(caller, pkg)
+                }
+                val count = arr.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count backup transports for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = filtered.toTypedArray()
+                }
             }
         }
     }

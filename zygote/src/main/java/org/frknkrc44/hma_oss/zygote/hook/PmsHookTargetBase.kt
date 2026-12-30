@@ -210,14 +210,47 @@ abstract class PmsHookTargetBase : IFrameworkHook {
                 val list = slice.list
                 if (list.isEmpty()) return@hookAllAfter
                 val filtered = list.filterNot { info ->
-                    val pkg = runCatching { info.declaringPackage.packageName }.getOrNull()
-                    service.shouldHide(caller, pkg)
+                    val declaringPkg = runCatching { info.declaringPackage.packageName }.getOrNull()
+                    service.shouldHide(caller, declaringPkg)
                 }
-                val count = list.size - filtered.size
+                var depRemoved = 0
+                val safeFiltered = ArrayList<SharedLibraryInfo>(filtered.size)
+                for (info in filtered) {
+                    val deps = runCatching { info.dependentPackages }.getOrNull()
+                    if (deps.isNullOrEmpty() || deps.none { service.shouldHide(caller, it.packageName) }) {
+                        safeFiltered.add(info)
+                        continue
+                    }
+                    val visibleDeps = deps.filterNot { service.shouldHide(caller, it.packageName) }
+                    val cloned = runCatching {
+                        val parcel = android.os.Parcel.obtain()
+                        try {
+                            info.writeToParcel(parcel, 0)
+                            parcel.setDataPosition(0)
+                            SharedLibraryInfo.CREATOR.createFromParcel(parcel)
+                        } finally {
+                            parcel.recycle()
+                        }
+                    }.getOrNull()
+                    val mutated = cloned != null && runCatching {
+                        val field = cloned.javaClass.getDeclaredField("mDependentPackages").apply {
+                            isAccessible = true
+                        }
+                        field.set(cloned, ArrayList(visibleDeps))
+                        true
+                    }.getOrDefault(false)
+                    if (mutated && cloned != null) {
+                        depRemoved += deps.size - visibleDeps.size
+                        safeFiltered.add(cloned)
+                    } else {
+                        safeFiltered.add(info)
+                    }
+                }
+                val count = (list.size - filtered.size) + depRemoved
                 if (count > 0) {
-                    logD(TAG) { "@$methodName: filtered $count shared libs for $caller" }
+                    logD(TAG) { "@$methodName: filtered $count shared lib entries for $caller" }
                     service.increasePMFilterCount(caller, count)
-                    hookData.result = ParceledListSlice(filtered)
+                    hookData.result = ParceledListSlice(safeFiltered)
                 }
             }
 
@@ -246,12 +279,96 @@ abstract class PmsHookTargetBase : IFrameworkHook {
             hookAllAfter(
                 classes,
                 arrayOf("getMimeGroup"),
+                handleAfterThrows = true,
             ) { methodName, frame, hookData ->
+                if (frame.type().parameterCount() <= 1) return@hookAllAfter
                 val pkg = frame.getArgument(1) as? String ?: return@hookAllAfter
                 val caller = findHidingCaller(pkg) ?: return@hookAllAfter
                 logD(TAG) { "@$methodName: hiding mime group of $pkg from $caller" }
                 service.increasePMFilterCount(caller)
                 hookData.throwable = IllegalArgumentException("Unknown package: $pkg")
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("getAppMetadataFd", "getAppMetadataSource"),
+                handleAfterThrows = true,
+            ) { methodName, frame, hookData ->
+                if (frame.type().parameterCount() <= 1) return@hookAllAfter
+                val pkg = frame.getArgument(1) as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding app metadata of $pkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.throwable = android.os.ParcelableException(
+                    PackageManager.NameNotFoundException("Package $pkg unavailable")
+                )
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("isPackageStateProtected"),
+            ) { methodName, frame, hookData ->
+                if (hookData.result != true) return@hookAllAfter
+                if (frame.type().parameterCount() <= 1) return@hookAllAfter
+                val pkg = frame.getArgument(1) as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding protected state of $pkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = false
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("getDistractingPackageRestrictions"),
+            ) { methodName, frame, hookData ->
+                if (frame.type().parameterCount() <= 1) return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val pkgs = frame.getArgument(1) as? Array<String?> ?: return@hookAllAfter
+                val res = hookData.result as? IntArray ?: return@hookAllAfter
+                var filtered = 0
+                var lastCaller: String? = null
+                for (i in pkgs.indices) {
+                    if (i >= res.size || res[i] == 0) continue
+                    val caller = findHidingCaller(pkgs[i]) ?: continue
+                    res[i] = 0
+                    lastCaller = caller
+                    filtered++
+                }
+                if (filtered > 0) {
+                    logD(TAG) { "@$methodName: cleared $filtered distracting restrictions for $lastCaller" }
+                    service.increasePMFilterCount(lastCaller, filtered)
+                }
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("getSigningKeySet"),
+            ) { methodName, frame, hookData ->
+                if (hookData.result == null) return@hookAllAfter
+                if (frame.type().parameterCount() <= 1) return@hookAllAfter
+                val pkg = frame.getArgument(1) as? String ?: return@hookAllAfter
+                val caller = findHidingCaller(pkg) ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding signing keyset of $pkg from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = null
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("getUidForSharedUser"),
+            ) { methodName, frame, hookData ->
+                val uid = hookData.result as? Int ?: return@hookAllAfter
+                if (uid < 0) return@hookAllAfter
+                if (frame.type().parameterCount() <= 1) return@hookAllAfter
+                val sharedUser = frame.getArgument(1) as? String ?: return@hookAllAfter
+                val pkgs = org.frknkrc44.hma_oss.zygote.util.PackageSettingsUtils.resolvePackageNames(sharedUser)
+                if (pkgs.isEmpty()) return@hookAllAfter
+                val caller = getPackagesForUidLocal().firstOrNull { c ->
+                    pkgs.all { service.shouldHide(c, it) }
+                } ?: return@hookAllAfter
+                logD(TAG) { "@$methodName: hiding shared user $sharedUser from $caller" }
+                service.increasePMFilterCount(caller)
+                hookData.result = -1
             }
 
             hookAllAfter(

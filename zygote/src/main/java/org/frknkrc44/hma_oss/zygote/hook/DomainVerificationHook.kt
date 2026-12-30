@@ -13,11 +13,13 @@ class DomainVerificationHook : IFrameworkHook {
     override val TAG = "DomainVerificationHook"
 
     override fun load() {
+        val classes = arrayOf(DOMAIN_VERIFICATION_SERVICE_CLASS)
         hooker.apply {
             hookAllBefore(
-                arrayOf(DOMAIN_VERIFICATION_SERVICE_CLASS),
-                arrayOf("getDomainVerificationUserState"),
+                classes,
+                arrayOf("getDomainVerificationUserState", "getDomainVerificationInfo"),
             ) { methodName, frame, hookData ->
+                if (frame.type().parameterCount() <= 1) return@hookAllBefore
                 val targetPkg = frame.getArgument(1) as? String ?: return@hookAllBefore
                 val caller = findHidingCaller(targetPkg) ?: return@hookAllBefore
                 logD(TAG) { "@$methodName: hiding domain verification state of $targetPkg from $caller" }
@@ -25,6 +27,25 @@ class DomainVerificationHook : IFrameworkHook {
                 hookData.throwable = ParcelableException(
                     PackageManager.NameNotFoundException("Package $targetPkg unavailable")
                 )
+            }
+
+            hookAllAfter(
+                classes,
+                arrayOf("queryValidVerificationPackageNames", "getOwnersForDomain"),
+            ) { methodName, _, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAllAfter
+                @Suppress("UNCHECKED_CAST")
+                val list = hookData.result as? List<String> ?: return@hookAllAfter
+                if (list.isEmpty()) return@hookAllAfter
+                val filtered = list.filterNot { service.shouldHide(caller, it) }
+                val count = list.size - filtered.size
+                if (count > 0) {
+                    logD(TAG) { "@$methodName: filtered $count domain verification entries for $caller" }
+                    service.increasePMFilterCount(caller, count)
+                    hookData.result = filtered
+                }
             }
         }
     }

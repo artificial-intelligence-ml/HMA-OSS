@@ -105,6 +105,7 @@ class RootAppsPreset(private val appPresets: AppPresets) : BasePreset(NAME) {
 
     val libNames = arrayOf(
         "libkernelsu.so",
+        "libksud.so",
         "libapd.so",
         "libmagisk.so",
         "libmagiskboot.so",
