@@ -190,7 +190,7 @@
 
     <string name="settings_theme">Theme</string>
     <string name="settings_system_theme_color">Dynamic colors</string>
-    <string name="settings_dynamic_colors_summary">Use wallpaper colors (Android 12+); turn off for Mint</string>
+    <string name="settings_dynamic_colors_summary">Match your wallpaper colors</string>
     <string name="settings_pure_black_dark_theme">Pure black dark theme</string>
     <string name="settings_pure_black_dark_theme_summary">Use the pure black theme if dark theme is enabled</string>
 

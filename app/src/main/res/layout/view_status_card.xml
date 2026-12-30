@@ -33,15 +33,15 @@
 
             <FrameLayout
                 android:id="@+id/status_badge_circle"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
                 android:background="@drawable/bg_icon_circle"
                 android:backgroundTint="?attr/colorPrimaryContainer">
 
                 <ImageView
                     android:id="@+id/status_icon"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_shield_check"

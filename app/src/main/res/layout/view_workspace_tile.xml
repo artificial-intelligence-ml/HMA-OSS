@@ -29,15 +29,15 @@
 
         <FrameLayout
             android:id="@+id/icon_badge"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:background="@drawable/bg_icon_circle"
             android:backgroundTint="?attr/colorPrimaryContainer">
 
             <ImageView
                 android:id="@+id/icon"
-                android:layout_width="19dp"
-                android:layout_height="19dp"
+                android:layout_width="21dp"
+                android:layout_height="21dp"
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
                 app:tint="?attr/colorOnPrimaryContainer"
