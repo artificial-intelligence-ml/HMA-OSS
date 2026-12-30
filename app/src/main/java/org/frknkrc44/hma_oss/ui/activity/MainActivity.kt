@@ -50,7 +50,7 @@ class MainActivity : AppCompatActivity() {
         val binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        val useLightSystemBars = !ThemeUtils.isNightMode(this) && !PrefManager.systemWallpaper
+        val useLightSystemBars = !ThemeUtils.isNightMode(this)
         WindowInsetsControllerCompat(window, binding.root).apply {
             isAppearanceLightStatusBars = useLightSystemBars
             isAppearanceLightNavigationBars = useLightSystemBars
@@ -96,7 +96,11 @@ class MainActivity : AppCompatActivity() {
     fun applyWallpaperBackgroundColor(value: Int = PrefManager.systemWallpaperAlpha) {
         if (PrefManager.systemWallpaper) {
             val alpha = value.coerceIn(0x40, 0xE8)
-            val baseRgb = if (ThemeUtils.isUsingBlackTheme(this)) 0x000000 else 0x060A14
+            val baseRgb = when {
+                ThemeUtils.isUsingBlackTheme(this) -> 0x000000
+                ThemeUtils.isNightMode(this) -> 0x0D1210
+                else -> 0xF4F6F8
+            }
             val color = (alpha shl 24) or baseRgb
             window.setBackgroundDrawable(color.toDrawable())
         } else {

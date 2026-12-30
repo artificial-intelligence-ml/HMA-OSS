@@ -73,9 +73,12 @@ class StatsFragment : Fragment(R.layout.fragment_logs) {
                 }
             }
             R.id.menu_info -> {
-                startActivity(Intent(Intent.ACTION_VIEW).apply {
-                    data = WikiUtils.filterCategoriesURL
-                })
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW).apply {
+                        data = WikiUtils.filterCategoriesURL
+                    })
+                } catch (_: android.content.ActivityNotFoundException) {
+                }
             }
         }
     }

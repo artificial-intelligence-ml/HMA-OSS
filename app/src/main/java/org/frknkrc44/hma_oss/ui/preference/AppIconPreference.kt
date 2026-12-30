@@ -13,6 +13,7 @@ import android.view.ViewGroup
 import android.widget.RadioGroup
 import android.widget.RelativeLayout
 import androidx.appcompat.widget.AppCompatRadioButton
+import androidx.core.graphics.ColorUtils
 import androidx.preference.Preference
 import androidx.preference.PreferenceViewHolder
 import icu.nullptr.hidemyapplist.data.AppConstants.allAppIcons
@@ -29,14 +30,14 @@ class AppIconPreference(context: Context, attrs: AttributeSet?) : Preference(con
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
         super.onBindViewHolder(holder)
 
-        (holder.itemView as ViewGroup).apply {
-            val summary = findViewById<View>(android.R.id.summary)
-            val parent = summary.parent as ViewGroup
+        (holder.itemView as? ViewGroup)?.apply {
+            val summary = findViewById<View>(android.R.id.summary) ?: return@apply
+            val parent = summary.parent as? ViewGroup ?: return@apply
             parent.removeView(summary)
 
             val view = LayoutInflater.from(context).inflate(R.layout.preference_app_icon, parent, false)
             view.id = android.R.id.summary
-            (view.layoutParams as RelativeLayout.LayoutParams).addRule(RelativeLayout.BELOW, android.R.id.title)
+            (view.layoutParams as? RelativeLayout.LayoutParams)?.addRule(RelativeLayout.BELOW, android.R.id.title)
 
             val appIconSelector: RadioGroup = view.findViewById(R.id.app_icon_selector)
 
@@ -74,9 +75,10 @@ class AppIconPreference(context: Context, attrs: AttributeSet?) : Preference(con
 
                         buttonTintList = if (isChecked) {
                             ColorStateList.valueOf(
-                                (context.themeColor(
-                                    androidx.appcompat.R.attr.colorPrimaryDark
-                                ) - 0x88000000).toInt()
+                                ColorUtils.setAlphaComponent(
+                                    context.themeColor(androidx.appcompat.R.attr.colorPrimary),
+                                    0x77,
+                                )
                             )
                         } else {
                             null

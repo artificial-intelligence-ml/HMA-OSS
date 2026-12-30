@@ -41,7 +41,7 @@ class StatAdapter(private val onBeginWaitForRefresh: (StatAdapter) -> Unit) : Re
             notifyItemInserted(insertIndex)
         } else {
             val item = logs[position]
-            if (item.totalCount == filterCount.totalCount && item.refreshing == refreshing) return
+            if (item.filterCount == filterCount && item.refreshing == refreshing) return
 
             logs[position] = StatItem(packageName, filterCount, refreshing)
 

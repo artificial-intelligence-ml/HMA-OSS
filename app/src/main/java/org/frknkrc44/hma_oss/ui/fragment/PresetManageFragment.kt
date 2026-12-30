@@ -72,7 +72,8 @@ class PresetManageFragment : Fragment(R.layout.fragment_preset_manage) {
     }
 
     private fun navigateToPreset(presetInfo: ConfigManager.PresetInfo) {
-        when (presetInfo.type!!) {
+        val type = presetInfo.type ?: return
+        when (type) {
             ConfigManager.PTType.APP -> {
                 val args = AppPresetFragmentArgs(presetInfo.name, presetInfo.translation)
                 navigate(R.id.nav_preset_inner_manage, args.toBundle())
@@ -83,7 +84,9 @@ class PresetManageFragment : Fragment(R.layout.fragment_preset_manage) {
             }
             ConfigManager.PTType.IGNORED_APPS -> {
                 setFragmentResultListener("app_select") { _, bundle ->
-                    ConfigManager.ignoredPackagesForPresets = bundle.getStringArrayList("checked")!!.toSet()
+                    bundle.getStringArrayList("checked")?.toSet()?.let {
+                        ConfigManager.ignoredPackagesForPresets = it
+                    }
                     clearFragmentResultListener("app_select")
                 }
                 val args = ScopeFragmentArgs(

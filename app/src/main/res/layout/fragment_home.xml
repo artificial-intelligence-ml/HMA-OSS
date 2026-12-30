@@ -116,7 +116,7 @@
                         android:id="@+id/tile_manage_apps"
                         layout="@layout/view_workspace_tile"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:layout_weight="1" />
 
                     <Space
@@ -127,7 +127,7 @@
                         android:id="@+id/tile_templates"
                         layout="@layout/view_workspace_tile"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:layout_weight="1" />
                 </LinearLayout>
 
@@ -143,7 +143,7 @@
                         android:id="@+id/tile_presets"
                         layout="@layout/view_workspace_tile"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:layout_weight="1" />
 
                     <Space
@@ -154,7 +154,7 @@
                         android:id="@+id/tile_bulk_wizard"
                         layout="@layout/view_workspace_tile"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:layout_weight="1" />
                 </LinearLayout>
 
@@ -170,7 +170,7 @@
                         android:id="@+id/tile_filter_stats"
                         layout="@layout/view_workspace_tile"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:layout_weight="1" />
 
                     <Space
@@ -182,7 +182,7 @@
                         android:id="@+id/tile_settings"
                         layout="@layout/view_workspace_tile"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:layout_weight="1" />
                 </LinearLayout>
             </LinearLayout>

@@ -111,12 +111,14 @@ class AppSettingsV2Fragment : Fragment(R.layout.fragment_settings) {
 
     val subtitle: String by lazy {
         if (viewModel.pack.mode != AppConstants.APP_CONFIG_MODE_SINGLE) {
-            if (!viewModel.pack.customSubtitle.isNullOrEmpty()) {
-                return@lazy viewModel.pack.customSubtitle!!
-            } else if (viewModel.pack.bulkApps.isNullOrEmpty()) {
+            val customSub = viewModel.pack.customSubtitle
+            val bulkApps = viewModel.pack.bulkApps
+            if (!customSub.isNullOrEmpty()) {
+                return@lazy customSub
+            } else if (bulkApps.isNullOrEmpty()) {
                 return@lazy getString(R.string.title_bulk_config_wizard)
             } else {
-                return@lazy viewModel.pack.bulkApps!!.joinToString(", ") {
+                return@lazy bulkApps.joinToString(", ") {
                     PackageHelper.loadAppLabel(it)
                 }
             }
@@ -470,7 +472,8 @@ class AppSettingsV2Fragment : Fragment(R.layout.fragment_settings) {
                 }
 
                 val presets = presetNames.zip(presetTranslations).toMap().toSortedMap()
-                val checked = presets.keys.map {
+                val presetKeys = presets.keys.toTypedArray()
+                val checked = presetKeys.map {
                     pack.config.applyPresets.contains(it)
                 }.toBooleanArray()
                 val presetValues = presets.values.toTypedArray()
@@ -479,8 +482,8 @@ class AppSettingsV2Fragment : Fragment(R.layout.fragment_settings) {
                     .setMultiChoiceItems(presetValues, checked) { _, i, value -> checked[i] = value }
                     .setNegativeButton(android.R.string.cancel, null)
                     .setPositiveButton(android.R.string.ok) { _, _ ->
-                        pack.config.applyPresets = presetValues.mapIndexedNotNullTo(mutableSetOf()) { i, name ->
-                            if (checked[i]) presets.filterValues { v -> v == name }.keys.first() else null
+                        pack.config.applyPresets = presetKeys.mapIndexedNotNullTo(mutableSetOf()) { i, key ->
+                            if (checked[i]) key else null
                         }
                         updateApplyPresets()
                     }
@@ -531,7 +534,8 @@ class AppSettingsV2Fragment : Fragment(R.layout.fragment_settings) {
                 }
 
                 val presets = presetNames.zip(presetTranslations).toMap().toSortedMap()
-                val checked = presets.keys.map {
+                val presetKeys = presets.keys.toTypedArray()
+                val checked = presetKeys.map {
                     pack.config.applySettingsPresets.contains(it)
                 }.toBooleanArray()
                 val presetValues = presets.values.toTypedArray()
@@ -540,8 +544,8 @@ class AppSettingsV2Fragment : Fragment(R.layout.fragment_settings) {
                     .setMultiChoiceItems(presetValues, checked) { _, i, value -> checked[i] = value }
                     .setNegativeButton(android.R.string.cancel, null)
                     .setPositiveButton(android.R.string.ok) { _, _ ->
-                        pack.config.applySettingsPresets = presetValues.mapIndexedNotNullTo(mutableSetOf()) { i, name ->
-                            if (checked[i]) presets.filterValues { v -> v == name }.keys.first() else null
+                        pack.config.applySettingsPresets = presetKeys.mapIndexedNotNullTo(mutableSetOf()) { i, key ->
+                            if (checked[i]) key else null
                         }
                         updateApplySettingsPresets()
                     }
@@ -562,8 +566,10 @@ class AppSettingsV2Fragment : Fragment(R.layout.fragment_settings) {
             }
             findPreference<Preference>("extraAppList")?.setOnPreferenceClickListener {
                 parent.setFragmentResultListener("app_select") { _, bundle ->
-                    pack.config.extraAppList = bundle.getStringArrayList("checked")!!.toMutableSet()
-                    updateExtraAppList(pack.config.useWhitelist)
+                    bundle.getStringArrayList("checked")?.toMutableSet()?.let {
+                        pack.config.extraAppList = it
+                        updateExtraAppList(pack.config.useWhitelist)
+                    }
                     parent.clearFragmentResultListener("app_select")
                 }
 
@@ -577,8 +583,10 @@ class AppSettingsV2Fragment : Fragment(R.layout.fragment_settings) {
             }
             findPreference<Preference>("extraOppositeAppList")?.setOnPreferenceClickListener {
                 parent.setFragmentResultListener("app_opposite_select") { _, bundle ->
-                    pack.config.extraOppositeAppList = bundle.getStringArrayList("checked")!!.toMutableSet()
-                    updateExtraOppositeAppList(pack.config.useWhitelist)
+                    bundle.getStringArrayList("checked")?.toMutableSet()?.let {
+                        pack.config.extraOppositeAppList = it
+                        updateExtraOppositeAppList(pack.config.useWhitelist)
+                    }
                     parent.clearFragmentResultListener("app_opposite_select")
                 }
 

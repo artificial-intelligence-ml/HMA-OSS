@@ -45,7 +45,7 @@ class BulkConfigWizardFragment : Fragment(R.layout.fragment_bulk_config_wizard) 
 
         binding.appliedApps.setOnClickListener {
             setFragmentResultListener("app_select") { _, bundle ->
-                viewModel.appliedAppList.value = bundle.getStringArrayList("checked")!!
+                bundle.getStringArrayList("checked")?.let { viewModel.appliedAppList.value = it }
                 clearFragmentResultListener("app_select")
             }
             val args = ScopeFragmentArgs(
@@ -104,9 +104,12 @@ class BulkConfigWizardFragment : Fragment(R.layout.fragment_bulk_config_wizard) 
     private fun onMenuOptionSelected(item: MenuItem) {
         when (item.itemId) {
             R.id.menu_info -> {
-                startActivity(Intent(Intent.ACTION_VIEW).apply {
-                    data = WikiUtils.bulkConfigWizardURL
-                })
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW).apply {
+                        data = WikiUtils.bulkConfigWizardURL
+                    })
+                } catch (_: android.content.ActivityNotFoundException) {
+                }
             }
         }
     }

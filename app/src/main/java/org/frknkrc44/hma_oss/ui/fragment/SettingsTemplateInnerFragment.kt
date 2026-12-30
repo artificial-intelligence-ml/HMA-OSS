@@ -126,13 +126,14 @@ class SettingsTemplateInnerFragment : BaseSettingsPTFragment() {
         val pkgMgr = requireContext().packageManager
         val immService = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         val immMap = immService.inputMethodList.associate { it.loadLabel(pkgMgr) to it.component }
+        if (immMap.isEmpty()) return
 
         MaterialAlertDialogBuilder(requireContext()).apply {
             setTitle(R.string.settings_preset_input_method)
             setNegativeButton(android.R.string.cancel, null)
 
             val mapKeys = immMap.keys.toTypedArray()
-            setItems(mapKeys) { _, which -> onSelected(immMap[mapKeys[which]]!!) }
+            setItems(mapKeys) { _, which -> immMap[mapKeys[which]]?.let(onSelected) }
         }.show()
     }
 

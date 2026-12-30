@@ -47,7 +47,12 @@ class TemplateSettingsFragment : Fragment(R.layout.fragment_template_settings) {
             return
         }
         val name = viewModel.name
-        if (name.isNullOrEmpty() || (name != viewModel.originalName && ConfigManager.hasTemplate(name))) {
+        if (name.isNullOrEmpty()) {
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.template_name_invalid)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+        } else if (name != viewModel.originalName && ConfigManager.hasTemplate(name)) {
             MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.template_name_invalid)
                 .setMessage(R.string.template_name_already_exist)

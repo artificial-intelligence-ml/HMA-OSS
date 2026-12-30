@@ -304,7 +304,10 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
             findPreference<Preference>("translation")?.let {
                 it.summary = getString(R.string.settings_translate_summary, getString(R.string.app_name))
                 it.setOnPreferenceClickListener {
-                    startActivity(Intent(Intent.ACTION_VIEW, Constants.TRANSLATE_URL.toUri()))
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW, Constants.TRANSLATE_URL.toUri()))
+                    } catch (_: android.content.ActivityNotFoundException) {
+                    }
                     true
                 }
             }
@@ -358,8 +361,9 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
                             progressDialog.show()
 
                             ConfigManager.clearUninstalledAppConfigs { isSuccess ->
-                                runCatching {
+                                try {
                                     if (progressDialog.isShowing) progressDialog.dismiss()
+                                } catch (_: Throwable) {
                                 }
                                 if (isSuccess && isAdded && view != null) {
                                     showToast(android.R.string.ok)

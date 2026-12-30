@@ -63,14 +63,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         binding.root.background = null
 
         val headerTop = binding.headerBar.paddingTop
-        val headerLeft = binding.headerBar.paddingLeft
-        val headerRight = binding.headerBar.paddingRight
         ViewCompat.setOnApplyWindowInsetsListener(binding.headerBar) { bar, insets ->
             val topBars = insets.getInsets(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout())
             bar.setPadding(
-                headerLeft + topBars.left,
+                bar.paddingLeft,
                 headerTop + topBars.top,
-                headerRight + topBars.right,
+                bar.paddingRight,
                 bar.paddingBottom,
             )
             insets
@@ -366,8 +364,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     kpiTemplatesValue.text = numberFormat.format(ConfigManager.templateCount)
 
                     cardRoot.setOnLongClickListener {
-                        ServiceClient.reloadConfigFromFile()
-                        showToast(android.R.string.ok)
+                        viewLifecycleOwner.lifecycleScope.launch {
+                            withContext(Dispatchers.IO) { ServiceClient.reloadConfigFromFile() }
+                            if (isAdded && view != null) showToast(android.R.string.ok)
+                        }
                         true
                     }
                 }
@@ -456,12 +456,15 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 .setTitle(getString(R.string.home_new_update, updateInfo.versionName))
                 .setMessage(updateInfo.content)
                 .setPositiveButton(getString(R.string.home_update, updateInfo.versionName)) { _, _ ->
-                    startActivity(
-                        Intent(
-                            Intent.ACTION_VIEW,
-                            updateInfo.downloadUrl.toUri()
+                    try {
+                        startActivity(
+                            Intent(
+                                Intent.ACTION_VIEW,
+                                updateInfo.downloadUrl.toUri()
+                            )
                         )
-                    )
+                    } catch (_: android.content.ActivityNotFoundException) {
+                    }
                 }
                 .setNegativeButton(android.R.string.cancel, null)
                 .setOnDismissListener {

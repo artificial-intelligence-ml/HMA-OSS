@@ -79,9 +79,7 @@ class EditSettingFragment : Fragment(R.layout.fragment_edit_setting) {
             autoCompleteTextView?.setSimpleItems(values)
             autoCompleteTextView?.setText(args.database, false)
 
-            if (args.database != null) {
-                fillSettingNames(args.database!!)
-            }
+            args.database?.let { fillSettingNames(it) }
 
             autoCompleteTextView?.setOnItemClickListener { _, _, _, _ ->
                 fillSettingNames(autoCompleteTextView.text.toString())
@@ -129,9 +127,10 @@ class EditSettingFragment : Fragment(R.layout.fragment_edit_setting) {
         with(binding.settingName) {
             isEnabled = true
 
-            settingsItems.tryEmit(ServiceClient.listAllSettings(databaseName))
+            val items = runCatching { ServiceClient.listAllSettings(databaseName) }.getOrDefault(emptyArray())
+            settingsItems.tryEmit(items)
 
-            (editText as MaterialAutoCompleteTextView).setSimpleItems(settingsItems.get().orEmpty())
+            (editText as? MaterialAutoCompleteTextView)?.setSimpleItems(settingsItems.get().orEmpty())
         }
     }
 }
